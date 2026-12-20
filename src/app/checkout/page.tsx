@@ -254,7 +254,7 @@ export default function CheckoutPage() {
                 <div className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-xs">
                   <p className="font-semibold text-[#111111]">Pay with Google Pay (UPI)</p>
                   <p className="text-[#666666]">
-                    Merchant UPI ID: <strong>ssri83954@okicici</strong> • Amount:{" "}
+                    Merchant UPI ID: <strong>epraveen952@oksbi</strong> • Amount:{" "}
                     <strong>{formatINR(completedOrder.totalAmount)}</strong>
                   </p>
                   <a
@@ -498,7 +498,7 @@ export default function CheckoutPage() {
                           Pay via Google Pay (UPI) to Sree Velan Watch House
                         </p>
                         <p className="text-[#666666] mt-0.5">
-                          Merchant UPI ID: <strong>ssri83954@okicici</strong>
+                          Merchant UPI ID: <strong>epraveen952@oksbi</strong>
                         </p>
                       </div>
                       <p className="text-[#666666] max-w-[220px]">

@@ -286,7 +286,7 @@ export async function POST(req: NextRequest) {
       cookieStore.delete(GUEST_COOKIE);
     }
 
-    const upiDeepLink = `upi://pay?pa=ssri83954@okicici&pn=${encodeURIComponent("Sree Velan Watch House")}&tn=${encodeURIComponent(`Order ${orderNumber}`)}&am=${totalAmount}&cu=INR`;
+    const upiDeepLink = `upi://pay?pa=epraveen952@oksbi&pn=${encodeURIComponent("Sree Velan Watch House")}&tn=${encodeURIComponent(`Order ${orderNumber}`)}&am=${totalAmount}&cu=INR`;
 
     return NextResponse.json({
       ok: true,
