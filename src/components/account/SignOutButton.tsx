@@ -1,0 +1,25 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
+
+export function SignOutButton() {
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleSignOut}
+      className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#E5E2DC] hover:border-[#111111] text-xs uppercase tracking-wider"
+    >
+      <LogOut className="w-3.5 h-3.5" />
+      Sign Out
+    </button>
+  );
+}

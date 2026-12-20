@@ -1,0 +1,145 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMsg(null);
+
+    try {
+      const endpoint = mode === "signin" ? "/api/auth/login" : "/api/auth/register";
+      const payload =
+        mode === "signin" ? { email, password } : { fullName, email, password };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setMsg({ ok: false, text: data.error || "Authentication failed." });
+      } else {
+        const requested = new URLSearchParams(window.location.search).get("next");
+        const destination =
+          requested && requested.startsWith("/") && !requested.startsWith("//")
+            ? requested
+            : "/account";
+        router.push(destination);
+        router.refresh();
+      }
+    } catch (err) {
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : "Authentication error",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-[#FAF8F3] min-h-[80vh] py-16 px-4 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white border border-[#E3DFD4] p-8 space-y-6 shadow-[0_20px_48px_rgba(11,27,52,0.06)]">
+        <div className="text-center">
+          <h1 className="font-editorial text-3xl font-medium text-[#0B1B34]">
+            {mode === "signin" ? "Sign In to Your Account" : "Create Collector Account"}
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-2 border border-[#E3DFD4] text-xs font-semibold uppercase tracking-wider">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signin");
+              setMsg(null);
+            }}
+            className={`py-3 transition-colors ${
+              mode === "signin" ? "bg-[#0B1B34] text-[#DFC073]" : "bg-white text-[#434E61]"
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signup");
+              setMsg(null);
+            }}
+            className={`py-3 transition-colors ${
+              mode === "signup" ? "bg-[#0B1B34] text-[#DFC073]" : "bg-white text-[#434E61]"
+            }`}
+          >
+            Register
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === "signup" && (
+            <input
+              type="text"
+              required
+              placeholder="Full Name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full px-4 py-3 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+            />
+          )}
+          <input
+            type="email"
+            required
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-4 py-3 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            placeholder="Password (min. 6 characters)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-4 py-3 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+          />
+
+          {msg && (
+            <p
+              className={`p-3 text-xs ${
+                msg.ok
+                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                  : "bg-red-50 text-red-700 border border-red-200"
+              }`}
+            >
+              {msg.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 bg-[#111111] text-white text-xs font-medium tracking-[0.18em] uppercase disabled:opacity-50"
+          >
+            {loading
+              ? "Please wait..."
+              : mode === "signin"
+              ? "Sign In"
+              : "Create Account"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,432 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdminUser } from "@/lib/auth";
+import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
+import { getDiscountPercent, slugify } from "@/lib/format";
+
+async function guardAdmin() {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  }
+  try {
+    await requireAdminUser();
+    return null;
+  } catch (err) {
+    const code = err instanceof Error && err.message === "FORBIDDEN" ? 403 : 401;
+    return NextResponse.json({ error: "Admin access required" }, { status: code });
+  }
+}
+
+function idFilter(id: string) {
+  return { _id: id } as never;
+}
+
+export async function POST(req: NextRequest) {
+  const denied = await guardAdmin();
+  if (denied) return denied;
+
+  try {
+    const { resource, data } = await req.json();
+    const db = await getDb();
+    const now = new Date();
+
+    switch (resource) {
+      case "brand": {
+        const doc = {
+          _id: newId(),
+          name: data.name,
+          slug: slugify(data.slug || data.name),
+          country: data.country || null,
+          description: data.description || null,
+          logoUrl: data.logoUrl || null,
+          bannerUrl: data.bannerUrl || null,
+          isFeatured: Boolean(data.isFeatured ?? true),
+          isActive: data.isActive !== false,
+          sortOrder: Number(data.sortOrder || 0),
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("brands").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "category": {
+        const doc = {
+          _id: newId(),
+          name: data.name,
+          slug: slugify(data.slug || data.name),
+          description: data.description || null,
+          imageUrl: data.imageUrl || null,
+          sortOrder: Number(data.sortOrder || 0),
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("categories").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "banner": {
+        const doc = {
+          _id: newId(),
+          placement: data.placement,
+          title: data.title,
+          subtitle: data.subtitle || null,
+          description: data.description || null,
+          imageUrl: data.imageUrl || null,
+          ctaLabel: data.ctaLabel || null,
+          ctaHref: data.ctaHref || null,
+          productId: data.productId || null,
+          isActive: data.isActive !== false,
+          sortOrder: Number(data.sortOrder || 0),
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("banners").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "coupon": {
+        const minOrderAmount = Number(data.minOrderAmount ?? data.minOrderValue ?? 0);
+        const doc = {
+          _id: newId(),
+          code: String(data.code).toUpperCase().trim(),
+          description: data.description || null,
+          discountType: data.discountType || "PERCENTAGE",
+          discountValue: Number(data.discountValue),
+          minOrderAmount,
+          minOrderValue: minOrderAmount,
+          maxDiscount: data.maxDiscount ? Number(data.maxDiscount) : null,
+          usageLimit: data.usageLimit ? Number(data.usageLimit) : null,
+          usedCount: 0,
+          isActive: data.isActive !== false,
+          expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("coupons").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "blog": {
+        const doc = {
+          _id: newId(),
+          title: data.title,
+          slug: slugify(data.slug || data.title),
+          excerpt: data.excerpt,
+          content: data.content,
+          coverImage: data.coverImage || "/images/watchmaker-craft.jpg",
+          category: data.category || "Watch Guide",
+          authorName: data.authorName || "Aurelia Editorial",
+          readTime: data.readTime || "4 min read",
+          isPublished: data.isPublished !== false,
+          publishedAt: new Date(data.publishedAt || Date.now()),
+          seoTitle: data.seoTitle || data.title,
+          seoDescription: data.seoDescription || data.excerpt,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("blog_posts").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "store": {
+        const doc = {
+          _id: newId(),
+          name: data.name,
+          city: data.city,
+          state: data.state,
+          address: data.address,
+          phone: data.phone,
+          email: data.email || null,
+          hours: data.hours || "10:30 AM – 8:30 PM (Open All Days)",
+          mapUrl:
+            data.mapUrl || `https://maps.google.com/?q=${encodeURIComponent(data.address)}`,
+          imageUrl: data.imageUrl || "/images/boutique-showroom.jpg",
+          isFlagship: Boolean(data.isFlagship),
+          isActive: data.isActive !== false,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("store_locations").insertOne(doc as never);
+        return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
+      }
+      case "product": {
+        const price = Number(data.price);
+        const discountPrice = data.discountPrice ? Number(data.discountPrice) : null;
+        const discountPercent = getDiscountPercent(price, discountPrice);
+        const productId = newId();
+        const product = {
+          _id: productId,
+          name: data.name,
+          slug: slugify(data.slug || data.name),
+          sku: data.sku,
+          brandId: data.brandId,
+          categoryId: data.categoryId,
+          gender: data.gender || "UNISEX",
+          shortSummary: data.shortSummary || null,
+          description: data.description,
+          price,
+          discountPrice,
+          discountPercent,
+          warranty: data.warranty || "2 Years Official Manufacturer Warranty",
+          isTrending: Boolean(data.isTrending),
+          isFeatured: data.isFeatured !== false,
+          isLuxury: Boolean(data.isLuxury),
+          isActive: data.isActive !== false,
+          ratingAvg: 4.8,
+          reviewCount: 0,
+          seoTitle: data.seoTitle || `${data.name} | Aurelia Horology`,
+          seoDescription: data.seoDescription || data.shortSummary || null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.collection("products").insertOne(product as never);
+
+        const imageUrls: string[] = Array.isArray(data.imageUrls)
+          ? data.imageUrls.filter(Boolean)
+          : [data.imageUrl || "/images/watch-steel-blue.jpg"];
+
+        await db.collection("product_images").insertMany(
+          imageUrls.map((url: string, idx: number) => ({
+            _id: newId(),
+            productId,
+            url,
+            alt: `${data.name} image ${idx + 1}`,
+            isPrimary: idx === 0,
+            sortOrder: idx,
+            createdAt: now,
+          })) as never[]
+        );
+
+        await db.collection("specifications").insertOne({
+          _id: newId(),
+          productId,
+          movement: data.movement || "Automatic",
+          caliber: data.caliber || null,
+          powerReserve: data.powerReserve || null,
+          caseMaterial: data.caseMaterial || "316L Stainless Steel",
+          caseDiameter: data.caseDiameter || "40 mm",
+          caseThickness: data.caseThickness || null,
+          dialColor: data.dialColor || "Black",
+          strapMaterial: data.strapMaterial || "Stainless Steel",
+          strapColor: data.strapColor || null,
+          claspType: data.claspType || null,
+          glassType: data.glassType || "Sapphire Crystal",
+          waterResistance: data.waterResistance || "100m / 10 ATM",
+          extraSpecs: null,
+        } as never);
+
+        await db.collection("inventories").insertOne({
+          _id: newId(),
+          productId,
+          quantity: Number(data.stock ?? data.stockQuantity ?? 10),
+          reserved: 0,
+          lowStockThreshold: Number(data.lowStockThreshold ?? 3),
+          updatedAt: now,
+        } as never);
+
+        return NextResponse.json({ ok: true, item: { ...product, id: productId } }, { status: 201 });
+      }
+      default:
+        return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
+    }
+  } catch (err) {
+    console.error("Admin POST error:", err);
+    return NextResponse.json({ error: "Failed to create resource" }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const denied = await guardAdmin();
+  if (denied) return denied;
+  try {
+    const { resource, id, data } = await req.json();
+    if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+    const db = await getDb();
+    const now = new Date();
+
+    const setFields = (obj: Record<string, unknown>) => {
+      const cleaned: Record<string, unknown> = { updatedAt: now };
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== undefined) cleaned[k] = v;
+      }
+      return cleaned;
+    };
+
+    switch (resource) {
+      case "brand":
+        await db.collection("brands").updateOne(idFilter(id), {
+          $set: setFields({
+            name: data.name,
+            slug: data.name ? slugify(data.slug || data.name) : undefined,
+            country: data.country,
+            description: data.description,
+            isFeatured: data.isFeatured !== undefined ? Boolean(data.isFeatured) : undefined,
+            isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
+          }),
+        });
+        break;
+      case "category":
+        await db.collection("categories").updateOne(idFilter(id), {
+          $set: setFields({
+            name: data.name,
+            slug: data.name ? slugify(data.slug || data.name) : undefined,
+            description: data.description,
+          }),
+        });
+        break;
+      case "banner":
+        await db.collection("banners").updateOne(idFilter(id), {
+          $set: setFields({
+            placement: data.placement,
+            title: data.title,
+            subtitle: data.subtitle,
+            description: data.description,
+            imageUrl: data.imageUrl,
+            ctaLabel: data.ctaLabel,
+            ctaHref: data.ctaHref,
+            isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
+          }),
+        });
+        break;
+      case "coupon":
+        await db.collection("coupons").updateOne(idFilter(id), {
+          $set: setFields({
+            isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
+          }),
+        });
+        break;
+      case "blog":
+        await db.collection("blog_posts").updateOne(idFilter(id), {
+          $set: setFields({
+            isPublished: data.isPublished !== undefined ? Boolean(data.isPublished) : undefined,
+          }),
+        });
+        break;
+      case "store":
+        await db.collection("store_locations").updateOne(idFilter(id), {
+          $set: setFields({
+            isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
+          }),
+        });
+        break;
+      case "inventory":
+        await db.collection("inventories").updateOne(
+          { productId: id } as never,
+          {
+            $set: { quantity: Math.max(0, Number(data.quantity)), updatedAt: now },
+            $setOnInsert: { _id: newId(), productId: id, reserved: 0, lowStockThreshold: 3 },
+          },
+          { upsert: true }
+        );
+        break;
+      case "order":
+        await db.collection("orders").updateOne(idFilter(id), {
+          $set: setFields({
+            status: data.status,
+            paymentStatus: data.paymentStatus,
+            trackingNumber: data.trackingNumber,
+            trackingCourier: data.trackingCourier,
+          }),
+        });
+        break;
+      case "enquiry":
+        await db.collection("service_enquiries").updateOne(idFilter(id), {
+          $set: setFields({ status: data.status }),
+        });
+        break;
+      case "review":
+        await db.collection("reviews").updateOne(idFilter(id), {
+          $set: setFields({
+            isApproved: data.isApproved !== undefined ? Boolean(data.isApproved) : undefined,
+            isVerified: data.isVerified !== undefined ? Boolean(data.isVerified) : undefined,
+          }),
+        });
+        break;
+      case "product": {
+        const price = data.price !== undefined ? Number(data.price) : undefined;
+        const discountPrice =
+          data.discountPrice !== undefined
+            ? data.discountPrice
+              ? Number(data.discountPrice)
+              : null
+            : undefined;
+        await db.collection("products").updateOne(idFilter(id), {
+          $set: setFields({
+            name: data.name,
+            description: data.description,
+            seoTitle: data.seoTitle,
+            seoDescription: data.seoDescription,
+            price,
+            discountPrice,
+            discountPercent:
+              price !== undefined && discountPrice !== undefined
+                ? getDiscountPercent(price, discountPrice)
+                : undefined,
+            isTrending: data.isTrending !== undefined ? Boolean(data.isTrending) : undefined,
+            isLuxury: data.isLuxury !== undefined ? Boolean(data.isLuxury) : undefined,
+            isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
+          }),
+        });
+        break;
+      }
+      default:
+        return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Admin PATCH error:", err);
+    return NextResponse.json({ error: "Failed to update resource" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const denied = await guardAdmin();
+  if (denied) return denied;
+  try {
+    let resource = req.nextUrl.searchParams.get("resource");
+    let id = req.nextUrl.searchParams.get("id");
+    if (!resource || !id) {
+      const body = await req.json().catch(() => null);
+      resource = body?.resource ?? resource;
+      id = body?.id ?? id;
+    }
+    if (!resource || !id) {
+      return NextResponse.json({ error: "Missing resource or id" }, { status: 400 });
+    }
+    const db = await getDb();
+
+    switch (resource) {
+      case "brand":
+        await db.collection("brands").deleteOne(idFilter(id));
+        break;
+      case "category":
+        await db.collection("categories").deleteOne(idFilter(id));
+        break;
+      case "banner":
+        await db.collection("banners").deleteOne(idFilter(id));
+        break;
+      case "coupon":
+        await db.collection("coupons").deleteOne(idFilter(id));
+        break;
+      case "blog":
+        await db.collection("blog_posts").deleteOne(idFilter(id));
+        break;
+      case "store":
+        await db.collection("store_locations").deleteOne(idFilter(id));
+        break;
+      case "review":
+        await db.collection("reviews").deleteOne(idFilter(id));
+        break;
+      case "product":
+        await db.collection("product_images").deleteMany({ productId: id } as never);
+        await db.collection("specifications").deleteMany({ productId: id } as never);
+        await db.collection("inventories").deleteMany({ productId: id } as never);
+        await db.collection("cart_items").deleteMany({ productId: id } as never);
+        await db.collection("wishlists").deleteMany({ productId: id } as never);
+        await db.collection("products").deleteOne(idFilter(id));
+        break;
+      default:
+        return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Admin DELETE error:", err);
+    return NextResponse.json({ error: "Failed to delete resource" }, { status: 500 });
+  }
+}

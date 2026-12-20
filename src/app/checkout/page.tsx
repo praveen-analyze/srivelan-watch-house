@@ -1,0 +1,633 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, Lock, ShieldCheck, Smartphone, Tag } from "lucide-react";
+import { useStore } from "@/components/providers/StoreProvider";
+import { formatINR, getEffectivePrice } from "@/lib/format";
+
+export default function CheckoutPage() {
+  const { cart, cartSubtotal, clearCart } = useStore();
+  const [express, setExpress] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(true);
+  const [user, setUser] = useState<{
+    email: string;
+    fullName: string | null;
+    phone: string | null;
+  } | null>(null);
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState({
+    fullName: "",
+    phone: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "India",
+  });
+  const paymentMethod = "GPAY" as const;
+  const [upiId, setUpiId] = useState("");
+  const [upiRef, setUpiRef] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountAmount: number;
+  } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [completedOrder, setCompletedOrder] = useState<{
+    orderNumber: string;
+    totalAmount: number;
+    paymentMethod: string;
+    upiDeepLink?: string | null;
+  } | null>(null);
+  const [paymentReceived, setPaymentReceived] = useState(false);
+  const [confirmUtr, setConfirmUtr] = useState("");
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  // Signed-in MongoDB shoppers get their details pre-filled so GPay checkout
+  // is a single confirm step. Guests can still enter the same details manually.
+  useEffect(() => {
+    let cancelled = false;
+    const isExpress =
+      new URLSearchParams(window.location.search).get("express") === "1";
+    (async () => {
+      const [meRes, addrRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/addresses", { cache: "no-store" }),
+      ]);
+      const me = meRes.ok ? await meRes.json() : null;
+      const addrData = addrRes.ok ? await addrRes.json() : null;
+      if (cancelled) return;
+
+      setExpress(isExpress);
+      const profile = me?.user ?? null;
+      const a = addrData?.addresses?.[0] ?? null;
+      setUser(profile);
+
+      const nextAddress = {
+        fullName: a?.fullName || profile?.fullName || "",
+        phone: a?.phone || profile?.phone || "",
+        addressLine1: a?.addressLine1 || "",
+        addressLine2: a?.addressLine2 || "",
+        city: a?.city || "",
+        state: a?.state || "",
+        postalCode: a?.postalCode || "",
+        country: a?.country || "India",
+      };
+      if (profile?.email) setEmail(profile.email);
+      setAddress(nextAddress);
+
+      const ready = Boolean(
+        profile?.email &&
+          nextAddress.fullName &&
+          nextAddress.phone &&
+          nextAddress.addressLine1 &&
+          nextAddress.city &&
+          nextAddress.state &&
+          /^\d{6}$/.test(nextAddress.postalCode)
+      );
+      if (isExpress) setDetailsOpen(!ready);
+    })().catch(() => null);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // After the order is created, hand off to the GPay/UPI app immediately.
+  // The confirmation screen stays available as a fallback on desktop.
+  useEffect(() => {
+    if (!completedOrder?.upiDeepLink) return;
+    const id = window.setTimeout(() => {
+      try {
+        window.location.href = completedOrder.upiDeepLink as string;
+      } catch {
+        // Keep the visible GPay link on the confirmation screen.
+      }
+    }, 400);
+    return () => window.clearTimeout(id);
+  }, [completedOrder]);
+
+  const shipping = cartSubtotal >= 5000 || cartSubtotal === 0 ? 0 : 250;
+  const discount = appliedCoupon?.discountAmount ?? 0;
+  const grandTotal = Math.max(0, cartSubtotal - discount + shipping);
+
+  const handleApplyCoupon = async () => {
+    if (!couponInput.trim()) return;
+    setCouponMessage(null);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput.trim(), subtotal: cartSubtotal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAppliedCoupon(null);
+        setCouponMessage(data.error || "Invalid coupon");
+      } else {
+        setAppliedCoupon({ code: data.code, discountAmount: data.discountAmount });
+        setCouponMessage(`Applied ${data.code}: Saved ${formatINR(data.discountAmount)}`);
+      }
+    } catch {
+      setCouponMessage("Unable to validate coupon right now.");
+    }
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (cart.length === 0) return;
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          paymentMethod: "GPAY",
+          upiId,
+          upiRef,
+          couponCode: appliedCoupon?.code,
+          shippingAddress: address,
+          items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          saveAddress: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Checkout failed. Please review your details.");
+        setSubmitting(false);
+        return;
+      }
+
+      await clearCart();
+      setCompletedOrder({
+        orderNumber: data.orderNumber,
+        totalAmount: data.totalAmount,
+        paymentMethod: "Google Pay (GPay / UPI)",
+        upiDeepLink: data.upiDeepLink ?? null,
+      });
+      setConfirmUtr(upiRef);
+      setPaymentReceived(false);
+      setPaymentError(null);
+      setSubmitting(false);
+    } catch {
+      setError("Network error while placing order.");
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmPayment = async () => {
+    if (!completedOrder) return;
+    setConfirmingPayment(true);
+    setPaymentError(null);
+    try {
+      const res = await fetch("/api/checkout/confirm-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderNumber: completedOrder.orderNumber,
+          email,
+          upiRef: confirmUtr || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPaymentError(data.error || "Unable to confirm payment.");
+      } else {
+        setPaymentReceived(true);
+      }
+    } catch {
+      setPaymentError("Network error while confirming payment.");
+    } finally {
+      setConfirmingPayment(false);
+    }
+  };
+
+  if (completedOrder) {
+    return (
+      <div className="bg-white min-h-screen py-16">
+        <div className="max-w-xl mx-auto px-4 border border-[#E5E2DC] bg-[#FAF8F5] p-10 text-center space-y-5">
+          {paymentReceived ? (
+            <>
+              <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" />
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#C5A059]">
+                Payment Received
+              </p>
+              <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+                Order Successful
+              </h1>
+              <p className="text-sm text-[#555555]">
+                Your order <strong>{completedOrder.orderNumber}</strong> for{" "}
+                <strong>{formatINR(completedOrder.totalAmount)}</strong> has been paid via Google Pay
+                and is confirmed. Thank you for your purchase.
+              </p>
+              <div className="p-4 bg-white border border-[#E5E2DC] space-y-1.5 text-xs text-[#555555]">
+                <p className="font-semibold text-[#111111]">What happens next?</p>
+                <p>A confirmation and GST invoice will be sent to {email || "your email"}.</p>
+                <p>Your watch is packed and dispatched within 1–2 business days.</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <Smartphone className="w-12 h-12 text-[#C5A059] mx-auto" />
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#C5A059]">
+                Order Created · Payment Pending
+              </p>
+              <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+                Complete Your GPay Payment
+              </h1>
+              <p className="text-sm text-[#555555]">
+                Order <strong>{completedOrder.orderNumber}</strong> for{" "}
+                <strong>{formatINR(completedOrder.totalAmount)}</strong> is reserved. Pay in Google Pay,
+                then confirm below to see your success message.
+              </p>
+
+              {completedOrder.upiDeepLink && (
+                <div className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-xs">
+                  <p className="font-semibold text-[#111111]">Pay with Google Pay (UPI)</p>
+                  <p className="text-[#666666]">
+                    Merchant UPI ID: <strong>ssri83954@okicici</strong> • Amount:{" "}
+                    <strong>{formatINR(completedOrder.totalAmount)}</strong>
+                  </p>
+                  <a
+                    href={completedOrder.upiDeepLink}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#111111] text-white uppercase tracking-wider text-[11px]"
+                  >
+                    <Smartphone className="w-4 h-4 text-[#C5A059]" />
+                    Open Google Pay / UPI App
+                  </a>
+                </div>
+              )}
+
+              <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-left">
+                <label className="block text-xs font-semibold text-[#111111]">
+                  GPay UTR / Reference (optional)
+                  <input
+                    type="text"
+                    value={confirmUtr}
+                    onChange={(e) => setConfirmUtr(e.target.value)}
+                    placeholder="Paste the UPI reference from GPay"
+                    className="mt-2 w-full px-3 py-2 text-xs border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={confirmingPayment}
+                  className="w-full py-3 bg-[#111111] text-white text-[11px] font-semibold tracking-[0.18em] uppercase disabled:opacity-50"
+                >
+                  {confirmingPayment ? "Confirming..." : "I've Completed the GPay Payment"}
+                </button>
+                {paymentError && (
+                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
+                    {paymentError}
+                  </p>
+                )}
+              </form>
+            </>
+          )}
+
+          <div className="flex flex-wrap justify-center gap-3 pt-4">
+            <Link
+              href={`/orders/track?order=${completedOrder.orderNumber}`}
+              className="px-6 py-3 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase"
+            >
+              Track Order
+            </Link>
+            <Link
+              href="/shop"
+              className="px-6 py-3 border border-[#111111] text-xs tracking-[0.18em] uppercase"
+            >
+              Continue Shopping
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white min-h-screen py-10 sm:py-14">
+      <div className="atelier-container">
+        <div className="pb-6 border-b border-[#E3DFD4] mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#0B1B34]">
+              {express ? "GPay Quick Checkout" : "Complete Your Order"}
+            </h1>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#434E61]">
+            <Lock className="w-4 h-4 text-[#876314]" />
+            256-Bit SSL
+          </span>
+        </div>
+
+        {cart.length === 0 ? (
+          <div className="p-12 border border-[#E5E2DC] bg-[#FAF8F5] text-center">
+            <p className="font-editorial text-2xl">Your bag is empty.</p>
+            <Link
+              href="/shop"
+              className="inline-block mt-4 px-6 py-3 bg-[#111111] text-white text-xs uppercase tracking-widest"
+            >
+              Explore Watches
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-7 space-y-8">
+              {/* Contact & Shipping */}
+              <div className="p-6 border border-[#E5E2DC] space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-editorial text-2xl font-medium">
+                    {express ? "Delivery Details" : "1. Delivery Details"}
+                  </h2>
+                  {express && !detailsOpen && (
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#876314]">
+                      GPay Express
+                    </span>
+                  )}
+                </div>
+
+                {express && !detailsOpen && (
+                  <div className="bg-[#FAF8F5] border border-[#E5E2DC] p-4 text-xs space-y-1">
+                    <p className="font-semibold text-[#111111]">
+                      Delivering to {address.fullName}
+                    </p>
+                    <p className="text-[#666666]">
+                      {address.addressLine1}
+                      {address.addressLine2 ? `, ${address.addressLine2}` : ""},{" "}
+                      {address.city}, {address.state} {address.postalCode}
+                    </p>
+                    <p className="text-[#666666]">
+                      {address.phone} · {email}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDetailsOpen(true)}
+                      className="mt-2 font-semibold uppercase tracking-wider text-[#876314]"
+                    >
+                      Edit delivery details
+                    </button>
+                  </div>
+                )}
+
+                {express && !user && detailsOpen && (
+                  <p className="text-xs text-[#666666]">
+                    <Link
+                      href="/login?next=%2Fcheckout%3Fexpress%3D1"
+                      className="font-semibold text-[#876314] underline"
+                    >
+                      Sign in
+                    </Link>{" "}
+                    to prefill your details for one-tap GPay checkout.
+                  </p>
+                )}
+
+                {detailsOpen && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email for Order Confirmation *"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Full Name *"
+                    value={address.fullName}
+                    onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    placeholder="Mobile Number *"
+                    value={address.phone}
+                    onChange={(e) => setAddress({ ...address, phone: e.target.value })}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Address Line 1 (House / Street) *"
+                    value={address.addressLine1}
+                    onChange={(e) =>
+                      setAddress({ ...address, addressLine1: e.target.value })
+                    }
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Landmark / Apartment (Optional)"
+                    value={address.addressLine2}
+                    onChange={(e) =>
+                      setAddress({ ...address, addressLine2: e.target.value })
+                    }
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="City *"
+                    value={address.city}
+                    onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="State *"
+                    value={address.state}
+                    onChange={(e) => setAddress({ ...address, state: e.target.value })}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    placeholder="6-Digit PIN Code *"
+                    value={address.postalCode}
+                    onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    type="text"
+                    readOnly
+                    value={address.country}
+                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] bg-[#FAF8F5]"
+                  />
+                </div>
+                )}
+              </div>
+
+              {/* Payment Method */}
+              <div className="p-6 border border-[#E5E2DC] space-y-4">
+                <h2 className="font-editorial text-2xl font-medium">
+                  {express ? "GPay Payment" : "2. Payment Method"}
+                </h2>
+
+                <div className="p-4 border border-[#111111] bg-[#FAF8F5] flex items-start gap-3">
+                  <Smartphone className="w-5 h-5 text-[#C5A059] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#111111] flex items-center gap-1.5">
+                      Google Pay
+                      <span className="px-1.5 py-0.5 bg-[#111111] text-[#C5A059] text-[9px] uppercase tracking-wider">
+                        GPay
+                      </span>
+                    </p>
+                    <p className="text-xs text-[#666666] mt-0.5">
+                      Instant GPay UPI app &amp; QR checkout — our only payment option
+                    </p>
+                  </div>
+                </div>
+
+                {paymentMethod === "GPAY" && (
+                  <div className="p-4 bg-[#FAF8F5] border border-[#C5A059]/40 space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[#111111]">
+                          Pay via Google Pay (UPI) to Sree Velan Watch House
+                        </p>
+                        <p className="text-[#666666] mt-0.5">
+                          Merchant UPI ID: <strong>ssri83954@okicici</strong>
+                        </p>
+                      </div>
+                      <p className="text-[#666666] max-w-[220px]">
+                        Confirm your order below — GPay opens automatically with
+                        this amount and order reference.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <input
+                        type="text"
+                        placeholder="Your GPay UPI ID (e.g. name@okaxis)"
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        className="px-3 py-2 bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="UPI Ref / UTR Number (Optional if paying on link)"
+                        value={upiRef}
+                        onChange={(e) => setUpiRef(e.target.value)}
+                        className="px-3 py-2 bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Order Summary */}
+            <div className="lg:col-span-5">
+              <div className="p-6 border border-[#E5E2DC] bg-[#FAF8F5] space-y-5 sticky top-24">
+                <h2 className="font-editorial text-2xl font-medium">
+                  Order Summary
+                </h2>
+
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                  {cart.map((item) => (
+                    <div
+                      key={item.productId}
+                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E5E2DC]"
+                    >
+                      <div>
+                        <p className="font-medium text-[#111111]">{item.name}</p>
+                        <p className="text-[#666666]">Qty: {item.quantity}</p>
+                      </div>
+                      <span className="font-semibold">
+                        {formatINR(
+                          getEffectivePrice(item.price, item.discountPrice) * item.quantity
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Coupon */}
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Promo code (e.g. AURELIA10)"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E5E2DC] outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      className="px-4 py-2 bg-[#111111] text-white text-[11px] uppercase tracking-wider"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponMessage && (
+                    <p className="text-xs text-[#A6823E]">{couponMessage}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2 text-sm border-t border-[#E5E2DC] pt-4">
+                  <div className="flex justify-between">
+                    <span className="text-[#666666]">Subtotal</span>
+                    <span>{formatINR(cartSubtotal)}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Coupon ({appliedCoupon?.code})</span>
+                      <span>-{formatINR(discount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-[#666666]">Insured Shipping</span>
+                    <span>{shipping === 0 ? "Complimentary" : formatINR(shipping)}</span>
+                  </div>
+                  <div className="flex justify-between pt-3 border-t border-[#E5E2DC] text-lg font-semibold">
+                    <span>Total Payable</span>
+                    <span>{formatINR(grandTotal)}</span>
+                  </div>
+                </div>
+
+                {error && (
+                  <p className="p-3 bg-red-50 border border-red-200 text-xs text-red-700">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-4 bg-[#111111] hover:bg-[#1A1A1A] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.2em] uppercase"
+                >
+                  {submitting
+                    ? "Processing Order..."
+                    : express
+                    ? `Pay ${formatINR(grandTotal)} with GPay`
+                    : `Confirm GPay Order (${formatINR(grandTotal)})`}
+                </button>
+
+                <p className="text-[11px] text-[#666666] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#C5A059] shrink-0" />
+                  Official warranty &amp; server-verified order integrity guaranteed.
+                </p>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
