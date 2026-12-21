@@ -12,7 +12,7 @@ import { shippingFor } from "@/lib/shipping";
 const GUEST_COOKIE = "aurelia_guest_cart";
 
 // Merchant UPI ID the customer pays to. Set UPI_ID in the environment.
-const MERCHANT_UPI_ID = process.env.UPI_ID || "epraveen952@oksbi";
+const MERCHANT_UPI_ID = process.env.UPI_ID || "skgowtham324-1@oksbi";
 const MERCHANT_NAME = process.env.UPI_PAYEE_NAME || "Sree Velan Watch House";
 
 const checkoutSchema = z.object({

@@ -502,7 +502,7 @@ export default function CheckoutPage() {
                           Pay via Google Pay (UPI) to Sree Velan Watch House
                         </p>
                         <p className="text-[#666666] mt-0.5">
-                          Merchant UPI ID: <strong>epraveen952@oksbi</strong>
+                          Merchant UPI ID: <strong>skgowtham324-1@oksbi</strong>
                         </p>
                       </div>
                       <p className="text-[#666666] max-w-[220px]">
