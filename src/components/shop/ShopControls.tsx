@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
+import { BUDGET_TIERS } from "@/lib/budget";
 import type { ShopFacets } from "@/lib/catalog";
 
 interface ShopSidebarProps {
@@ -10,13 +11,7 @@ interface ShopSidebarProps {
   total: number;
 }
 
-const BUDGET_OPTIONS = [
-  { label: "Under ₹5,000", value: "under-5000" },
-  { label: "Under ₹10,000", value: "under-10000" },
-  { label: "Under ₹20,000", value: "under-20000" },
-  { label: "Under ₹30,000", value: "under-30000" },
-  { label: "Premium (₹30,000+)", value: "premium" },
-];
+const BUDGET_OPTIONS = BUDGET_TIERS.map((t) => ({ label: t.label, value: t.value }));
 
 export function ShopControls({ facets, total }: ShopSidebarProps) {
   const router = useRouter();
@@ -38,26 +33,11 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
     router.push("/shop");
   };
 
-  const activeBrands = (searchParams.get("brand") ?? "")
-    .split(",")
-    .filter(Boolean);
-
-  const toggleBrand = (slug: string) => {
-    const next = activeBrands.includes(slug)
-      ? activeBrands.filter((s) => s !== slug)
-      : [...activeBrands, slug];
-    updateParam("brand", next.length ? next.join(",") : null);
-  };
-
   const currentSort = searchParams.get("sort") ?? "featured";
   const currentGender = searchParams.get("gender") ?? "";
   const currentCategory = searchParams.get("category") ?? "";
   const currentBudget = searchParams.get("budget") ?? "";
-  const currentMovement = searchParams.get("movement") ?? "";
   const currentStrap = searchParams.get("strapMaterial") ?? "";
-  const currentCase = searchParams.get("caseMaterial") ?? "";
-  const currentDial = searchParams.get("dialColor") ?? "";
-  const currentWR = searchParams.get("waterResistance") ?? "";
   const inStockOnly = searchParams.get("inStock") === "true";
 
   const hasFilters = Array.from(searchParams.keys()).some((k) => k !== "sort" && k !== "page");
@@ -125,7 +105,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
       {/* Budget / Price Range */}
       <div className="space-y-2">
         <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Budget Tier
+          Price
         </p>
         <div className="space-y-1.5">
           {BUDGET_OPTIONS.map((b) => (
@@ -147,29 +127,6 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
         </div>
       </div>
 
-      {/* Brands */}
-      <div className="space-y-2">
-        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Brands
-        </p>
-        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-          {facets.brands.map((b) => (
-            <label
-              key={b.slug}
-              className="flex items-center gap-2.5 text-xs text-[#0F172A] cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={activeBrands.includes(b.slug)}
-                onChange={() => toggleBrand(b.slug)}
-                className="accent-[#0B1B34] w-3.5 h-3.5"
-              />
-              <span>{b.name}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
       {/* Category */}
       <div className="space-y-1.5">
         <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
@@ -184,25 +141,6 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
           {facets.categories.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Movement */}
-      <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Movement
-        </label>
-        <select
-          value={currentMovement}
-          onChange={(e) => updateParam("movement", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E3DFD4] bg-white outline-none focus:border-[#0B1B34]"
-        >
-          <option value="">All Movements</option>
-          {facets.movements.map((m) => (
-            <option key={m} value={m}>
-              {m}
             </option>
           ))}
         </select>
@@ -227,62 +165,6 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
         </select>
       </div>
 
-      {/* Case Material */}
-      <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Case Material
-        </label>
-        <select
-          value={currentCase}
-          onChange={(e) => updateParam("caseMaterial", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E3DFD4] bg-white outline-none focus:border-[#0B1B34]"
-        >
-          <option value="">All Case Materials</option>
-          {facets.caseMaterials.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Dial Colour */}
-      <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Dial Colour
-        </label>
-        <select
-          value={currentDial}
-          onChange={(e) => updateParam("dialColor", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E3DFD4] bg-white outline-none focus:border-[#0B1B34]"
-        >
-          <option value="">All Dial Colours</option>
-          {facets.dialColors.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Water Resistance */}
-      <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#434E61]">
-          Water Resistance
-        </label>
-        <select
-          value={currentWR}
-          onChange={(e) => updateParam("waterResistance", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E3DFD4] bg-white outline-none focus:border-[#0B1B34]"
-        >
-          <option value="">Any Rating</option>
-          {facets.waterResistances.map((w) => (
-            <option key={w} value={w}>
-              {w}
-            </option>
-          ))}
-        </select>
-      </div>
     </div>
   );
 

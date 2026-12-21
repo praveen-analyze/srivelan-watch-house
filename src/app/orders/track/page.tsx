@@ -57,10 +57,10 @@ export default function OrderTrackingPage() {
         <div className="text-center space-y-2">
           <PackageSearch className="w-8 h-8 text-[#C5A059] mx-auto" />
           <h1 className="font-editorial text-4xl font-medium">
-            Track Your Timepiece Order
+            Track Your Order
           </h1>
           <p className="text-sm text-[#666666]">
-            Enter your Sree Velan order reference and email address to view live dispatch progress.
+            Enter your order number and email address to see your order status.
           </p>
         </div>
 

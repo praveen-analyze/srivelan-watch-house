@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ChevronDown,
   Heart,
   Menu,
   Search,
@@ -13,15 +12,10 @@ import {
   User,
   X,
 } from "lucide-react";
-import type { WatchBrand, WatchCategory } from "@/lib/types";
+import { BUDGET_TIERS } from "@/lib/budget";
 import { useStore } from "@/components/providers/StoreProvider";
 
-interface SiteHeaderProps {
-  brands: WatchBrand[];
-  categories: WatchCategory[];
-}
-
-export function SiteHeader({ brands, categories }: SiteHeaderProps) {
+export function SiteHeader() {
   const {
     cartCount,
     wishlistIds,
@@ -30,22 +24,20 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
     setAssistantOpen,
   } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeMega, setActiveMega] = useState<"brands" | "collections" | null>(
-    null
-  );
 
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Shop", href: "/shop" },
     { label: "Men's", href: "/shop?gender=MEN" },
     { label: "Women's", href: "/shop?gender=WOMEN" },
-    { label: "Luxury", href: "/shop?luxury=true" },
+    { label: "Kids", href: "/shop?category=kids" },
+    { label: "Under ₹200", href: "/shop?budget=under-200" },
+    { label: "Contact", href: "/contact" },
   ];
 
   return (
     <header
       className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E3DFD4]"
-      onMouseLeave={() => setActiveMega(null)}
     >
       <div className="atelier-container h-20 grid grid-cols-[1fr_auto] lg:grid-cols-[auto_1fr_auto] items-center gap-4 xl:gap-8">
         {/* Left: Mobile menu + Brand Crest */}
@@ -74,7 +66,7 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
                 Sree Velan
               </span>
               <span className="text-[9px] tracking-[0.22em] uppercase text-[#876314] font-semibold mt-0.5 truncate">
-                Watch House • Sales &amp; Service
+                Watch House • Budget Watches
               </span>
             </div>
           </Link>
@@ -89,48 +81,12 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
             <Link
               key={link.href}
               href={link.href}
-              onMouseEnter={() => setActiveMega(null)}
               className="relative py-7 hover:text-[#876314] transition-colors whitespace-nowrap"
             >
               {link.label}
             </Link>
           ))}
 
-          <button
-            type="button"
-            onMouseEnter={() => setActiveMega("brands")}
-            onClick={() =>
-              setActiveMega((m) => (m === "brands" ? null : "brands"))
-            }
-            className={`inline-flex items-center gap-1 py-7 transition-colors whitespace-nowrap ${
-              activeMega === "brands" ? "text-[#876314]" : "hover:text-[#876314]"
-            }`}
-          >
-            Brands
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onMouseEnter={() => setActiveMega("collections")}
-            onClick={() =>
-              setActiveMega((m) => (m === "collections" ? null : "collections"))
-            }
-            className={`inline-flex items-center gap-1 py-7 transition-colors whitespace-nowrap ${
-              activeMega === "collections" ? "text-[#876314]" : "hover:text-[#876314]"
-            }`}
-          >
-            Collections
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-
-          <Link
-            href="/contact"
-            onMouseEnter={() => setActiveMega(null)}
-            className="py-7 hover:text-[#876314] transition-colors whitespace-nowrap"
-          >
-            Contact
-          </Link>
         </nav>
 
         {/* Right: Utility Actions */}
@@ -138,11 +94,11 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
           <button
             type="button"
             onClick={() => setAssistantOpen(true)}
-            title="AI Watch Concierge"
+            title="Ask our AI watch helper"
             className="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 bg-[#0B1B34] hover:bg-[#13294D] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors mr-1"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#DFC073]" />
-            Concierge
+            Ask AI
           </button>
 
           <button
@@ -191,106 +147,6 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
         </div>
       </div>
 
-      {/* Desktop Mega Menu */}
-      {activeMega && (
-        <div className="hidden lg:block absolute inset-x-0 top-full bg-white border-b border-[#E3DFD4] shadow-[0_24px_48px_rgba(11,27,52,0.12)]">
-          <div className="atelier-container py-9">
-            {activeMega === "brands" ? (
-              <div className="grid grid-cols-12 gap-10">
-                <div className="col-span-8">
-                  <h3 className="font-editorial text-xl font-medium text-[#0B1B34] mb-4">
-                    Authorized Watch Houses
-                  </h3>
-                  <div className="grid grid-cols-3 gap-x-8 gap-y-2.5">
-                    {brands.map((b) => (
-                      <Link
-                        key={b.id}
-                        href={`/shop?brand=${b.slug}`}
-                        onClick={() => setActiveMega(null)}
-                        className="group flex items-baseline justify-between py-2 border-b border-[#EEEAE0] hover:border-[#0B1B34] transition-colors"
-                      >
-                        <span className="text-sm font-medium text-[#0F172A] group-hover:text-[#876314]">
-                          {b.name}
-                        </span>
-                        <span className="text-[11px] uppercase tracking-wider text-[#434E61]">
-                          {b.country}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="col-span-4 bg-[#0B1B34] text-white p-7 flex flex-col justify-between border border-[#C9A44C]/30">
-                  <div>
-                    <h3 className="font-editorial text-2xl font-medium text-[#DFC073]">
-                      Best Offer Prices, Official Warranty
-                    </h3>
-                    <p className="text-sm text-white/80 mt-2.5 leading-relaxed">
-                      Every watch ships factory-sealed with stamped manufacturer warranty and pan-India insured courier protection.
-                    </p>
-                  </div>
-                  <Link
-                    href="/shop"
-                    onClick={() => setActiveMega(null)}
-                    className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#DFC073] hover:text-white"
-                  >
-                    Browse All Timepieces →
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-12 gap-10">
-                <div className="col-span-4">
-                  <h3 className="font-editorial text-xl font-medium text-[#0B1B34] mb-4">
-                    By Complication &amp; Style
-                  </h3>
-                  <div className="space-y-2.5">
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/shop?category=${cat.slug}`}
-                        onClick={() => setActiveMega(null)}
-                        className="block py-1 text-sm font-medium text-[#0F172A] hover:text-[#876314]"
-                      >
-                        {cat.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <h3 className="font-editorial text-xl font-medium text-[#0B1B34] mb-4">
-                    By Budget Tier
-                  </h3>
-                  <div className="space-y-2.5 text-sm">
-                    <Link href="/shop?budget=under-5000" onClick={() => setActiveMega(null)} className="block py-1 text-[#0F172A] hover:text-[#876314]">Under ₹5,000</Link>
-                    <Link href="/shop?budget=under-10000" onClick={() => setActiveMega(null)} className="block py-1 text-[#0F172A] hover:text-[#876314]">Under ₹10,000</Link>
-                    <Link href="/shop?budget=under-20000" onClick={() => setActiveMega(null)} className="block py-1 text-[#0F172A] hover:text-[#876314]">Under ₹20,000</Link>
-                    <Link href="/shop?budget=under-30000" onClick={() => setActiveMega(null)} className="block py-1 text-[#0F172A] hover:text-[#876314]">Under ₹30,000</Link>
-                    <Link href="/shop?budget=premium" onClick={() => setActiveMega(null)} className="block py-1 font-semibold text-[#876314] hover:text-[#0B1B34]">Premium Collection (₹30,000+)</Link>
-                  </div>
-                </div>
-                <div className="col-span-4 bg-[#FAF8F3] p-7 border border-[#E3DFD4] flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-editorial text-2xl text-[#0B1B34]">
-                      Trending Watch Edit
-                    </h3>
-                    <p className="text-sm text-[#434E61] mt-2 leading-relaxed">
-                      Explore top-rated Powermatic 80 automatics, solar Speedtimers, and 200m divers.
-                    </p>
-                  </div>
-                  <Link
-                    href="/shop?trending=true"
-                    onClick={() => setActiveMega(null)}
-                    className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1B34] hover:text-[#876314]"
-                  >
-                    View Trending Watches →
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-[90] lg:hidden flex">
@@ -315,13 +171,7 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
               </div>
 
               <div className="mt-6 space-y-1 text-sm font-semibold uppercase tracking-wider text-[#0B1B34]">
-                {[
-                  ...navLinks,
-                  { label: "Watch Services", href: "/services" },
-                  { label: "Our Showrooms", href: "/stores" },
-                  { label: "Watch Stories", href: "/blog" },
-                  { label: "Contact", href: "/contact" },
-                ].map((link) => (
+                {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
@@ -335,17 +185,17 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
 
               <div className="mt-6">
                 <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#876314] mb-3">
-                  Featured Brands
+                  Shop by Price
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  {brands.slice(0, 8).map((b) => (
+                  {BUDGET_TIERS.map((t) => (
                     <Link
-                      key={b.id}
-                      href={`/shop?brand=${b.slug}`}
+                      key={t.value}
+                      href={`/shop?budget=${t.value}`}
                       onClick={() => setMobileOpen(false)}
                       className="py-2 px-3 bg-[#FAF8F3] border border-[#E3DFD4] text-[#0B1B34] font-medium"
                     >
-                      {b.name}
+                      {t.label}
                     </Link>
                   ))}
                 </div>
@@ -362,7 +212,7 @@ export function SiteHeader({ brands, categories }: SiteHeaderProps) {
                 className="w-full py-3 bg-[#0B1B34] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2"
               >
                 <Sparkles className="w-4 h-4 text-[#DFC073]" />
-                AI Watch Concierge
+                Ask AI Watch Helper
               </button>
               <Link
                 href="/account"

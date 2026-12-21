@@ -7,6 +7,7 @@ import { getEffectivePrice } from "@/lib/format";
 import { generateOrderNumber } from "@/lib/order-number";
 import { expireStaleOrders } from "@/lib/inventory";
 import { rateLimit } from "@/lib/rate-limit";
+import { shippingFor } from "@/lib/shipping";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
 
@@ -219,7 +220,7 @@ export async function POST(req: NextRequest) {
       couponCode = coupon.code;
     }
 
-    const shippingAmount = subtotal >= 5000 ? 0 : 250;
+    const shippingAmount = shippingFor(subtotal);
     const totalAmount = Math.max(1, subtotal - discountAmount + shippingAmount);
     const orderNumber = generateOrderNumber();
     orderId = newId();

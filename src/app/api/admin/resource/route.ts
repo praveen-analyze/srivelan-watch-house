@@ -3,6 +3,7 @@ import { requireAdminUser } from "@/lib/auth";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getDiscountPercent, slugify } from "@/lib/format";
 import { transitionOrderStock } from "@/lib/inventory";
+import { PRICE_MAX, PRICE_MIN } from "@/lib/budget";
 
 const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
 const PAYMENT_STATUSES = ["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"];
@@ -187,7 +188,8 @@ export async function POST(req: NextRequest) {
         str(data.brandId, "Brand", 80);
         str(data.categoryId, "Category", 80);
         str(data.description, "Description", 20000);
-        const price = num(data.price, "Price", 1);
+        const price = num(data.price, "Price", PRICE_MIN);
+        need(price <= PRICE_MAX, `Price must be between ₹${PRICE_MIN} and ₹${PRICE_MAX}`);
         if (data.discountPrice) need(num(data.discountPrice, "Discount price", 0) < price, "Discount price must be lower than price");
         need(await db.collection("brands").findOne(idFilter(data.brandId)), "Selected brand does not exist");
         need(await db.collection("categories").findOne(idFilter(data.categoryId)), "Selected category does not exist");
@@ -207,7 +209,7 @@ export async function POST(req: NextRequest) {
           price,
           discountPrice,
           discountPercent,
-          warranty: data.warranty || "2 Years Official Manufacturer Warranty",
+          warranty: data.warranty || "Store warranty",
           isTrending: Boolean(data.isTrending),
           isFeatured: data.isFeatured !== false,
           isLuxury: Boolean(data.isLuxury),
@@ -240,18 +242,18 @@ export async function POST(req: NextRequest) {
         await db.collection("specifications").insertOne({
           _id: newId(),
           productId,
-          movement: data.movement || "Automatic",
+          movement: data.movement || "Quartz",
           caliber: data.caliber || null,
           powerReserve: data.powerReserve || null,
-          caseMaterial: data.caseMaterial || "316L Stainless Steel",
+          caseMaterial: data.caseMaterial || "Alloy",
           caseDiameter: data.caseDiameter || "40 mm",
           caseThickness: data.caseThickness || null,
           dialColor: data.dialColor || "Black",
-          strapMaterial: data.strapMaterial || "Stainless Steel",
+          strapMaterial: data.strapMaterial || "Synthetic Leather",
           strapColor: data.strapColor || null,
           claspType: data.claspType || null,
-          glassType: data.glassType || "Sapphire Crystal",
-          waterResistance: data.waterResistance || "100m / 10 ATM",
+          glassType: data.glassType || "Mineral Glass",
+          waterResistance: data.waterResistance || "Splash resistant",
           extraSpecs: null,
         } as never);
 
@@ -406,7 +408,8 @@ export async function PATCH(req: NextRequest) {
         });
         break;
       case "product": {
-        const price = data.price !== undefined ? Number(data.price) : undefined;
+        const price = data.price !== undefined ? num(data.price, "Price", PRICE_MIN) : undefined;
+        need(price === undefined || price <= PRICE_MAX, `Price must be between ₹${PRICE_MIN} and ₹${PRICE_MAX}`);
         const discountPrice =
           data.discountPrice !== undefined
             ? data.discountPrice

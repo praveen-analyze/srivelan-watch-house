@@ -22,7 +22,7 @@ export function WatchAssistantDrawer() {
     {
       role: "assistant",
       content:
-        "Welcome to Sree Velan Watch House. Tell me your budget, occasion (formal, diver, daily office, or gifting), or preferred dial/movement, and I will curate authentic watches for you.",
+        "Welcome to Sree Velan Watch House. Tell me your budget (₹50 to ₹500), who the watch is for, or the style you like, and I will suggest watches from our shop.",
     },
   ]);
 
@@ -56,7 +56,7 @@ export function WatchAssistantDrawer() {
           role: "assistant",
           content:
             data.reply ??
-            "I found a few authentic watches from our collection that match your preferences.",
+            "Here are a few watches from our shop that match what you asked for.",
           products: data.products ?? [],
         },
       ]);
@@ -65,7 +65,7 @@ export function WatchAssistantDrawer() {
         ...prev,
         {
           role: "assistant",
-          content: "I could not reach the concierge service right now. Please try again.",
+          content: "I could not reach the helper right now. Please try again.",
         },
       ]);
     } finally {
@@ -76,8 +76,8 @@ export function WatchAssistantDrawer() {
   const quickChips = [
     "Best automatic under ₹30,000",
     "Formal wedding watch for men",
-    "Luxury gift watch for women",
-    "Explain Powermatic 80 vs Solar",
+    "Gift watch for women under ₹300",
+    "Analog vs digital watch, which is better?",
   ];
 
   return (
@@ -93,7 +93,7 @@ export function WatchAssistantDrawer() {
             <Sparkles className="w-5 h-5 text-[#DFC073]" />
             <div>
               <h2 className="font-editorial text-xl font-medium">
-                Sree Velan Watch Concierge
+                Sree Velan Watch Helper
               </h2>
               <p className="text-[10px] tracking-[0.18em] uppercase text-white/75">
                 Personalized Watch Advisory

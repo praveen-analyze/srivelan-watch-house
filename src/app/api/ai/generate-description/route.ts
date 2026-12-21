@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
     try {
-      const prompt = `Write luxury watch copy in JSON with keys shortSummary, description, seoTitle, seoDescription for:\nWatch: ${name}\nBrand: ${brand}\nMovement: ${movement}\nCase: ${caseMaterial}\nDial: ${dialColor}\nWater Resistance: ${waterResistance}`;
+      const prompt = `Write simple, friendly copy for a budget watch (priced Rs 50 to Rs 500) in JSON with keys shortSummary, description, seoTitle, seoDescription for:\nWatch: ${name}\nBrand: ${brand}\nMovement: ${movement}\nCase: ${caseMaterial}\nDial: ${dialColor}\nWater Resistance: ${waterResistance}`;
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
         {
@@ -44,10 +44,10 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({
-    shortSummary: `${brand} ${name} crafted in ${caseMaterial || "stainless steel"} with a ${dialColor || "refined"} dial and ${movement || "precision"} caliber.`,
-    description: `Engineered with ${brand}'s signature attention to proportion and durability, the ${name} pairs a ${caseMaterial || "316L stainless steel"} housing with a crisp ${dialColor || "sunburst"} dial and ${waterResistance || "100m"} water resistance—backed by an official manufacturer warranty at Sree Velan Watch House.`,
-    seoTitle: `${name} | Buy Authentic ${brand} Watches | Sree Velan Watch House`,
-    seoDescription: `Shop the ${brand} ${name} with ${movement || "precision"} movement and ${waterResistance || "100m"} water resistance. Official warranty & insured delivery.`,
+    shortSummary: `${brand} ${name} with a ${caseMaterial || "durable"} case, ${dialColor || "clear"} dial and ${movement || "quartz"} movement.`,
+    description: `The ${name} pairs a ${caseMaterial || "light alloy"} case with a ${dialColor || "clear"} dial and ${waterResistance || "splash"} water resistance. Easy on your pocket, from Sree Velan Watch House.`,
+    seoTitle: `${name} | Budget ${brand} Watches | Sree Velan Watch House`,
+    seoDescription: `Shop the ${brand} ${name} with ${movement || "quartz"} movement. Budget friendly price, delivery across India.`,
   });
 }
 

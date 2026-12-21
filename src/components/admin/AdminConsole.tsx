@@ -193,12 +193,12 @@ export function AdminConsole() {
     price: "",
     discountPrice: "",
     stock: "10",
-    movement: "Swiss Automatic",
-    caseMaterial: "316L Stainless Steel",
+    movement: "Quartz",
+    caseMaterial: "Alloy",
     caseDiameter: "40 mm",
-    dialColor: "Navy Blue",
-    strapMaterial: "Stainless Steel",
-    waterResistance: "100m / 10 ATM",
+    dialColor: "Black",
+    strapMaterial: "Synthetic Leather",
+    waterResistance: "Splash resistant",
     imageUrl: "/images/watch-steel-blue.jpg",
     shortSummary: "",
     description: "",
@@ -210,13 +210,13 @@ export function AdminConsole() {
   const [aiGenerating, setAiGenerating] = useState(false);
 
   // Simple creation states for other modules
-  const [newBrand, setNewBrand] = useState({ name: "", country: "Switzerland", description: "" });
+  const [newBrand, setNewBrand] = useState({ name: "", country: "India", description: "" });
   const [newCat, setNewCat] = useState({ name: "", description: "" });
   const [newCoupon, setNewCoupon] = useState({
     code: "",
     discountType: "PERCENTAGE",
     discountValue: "10",
-    minOrderAmount: "5000",
+    minOrderAmount: "200",
   });
   const [newBanner, setNewBanner] = useState({
     placement: "ANNOUNCEMENT",
@@ -324,7 +324,7 @@ export function AdminConsole() {
     setAiGenerating(true);
     try {
       const brandName =
-        data?.brands.find((b) => b.id === prodForm.brandId)?.name || "Swiss";
+        data?.brands.find((b) => b.id === prodForm.brandId)?.name || "Sree Velan";
       const res = await fetch("/api/ai/generate-description", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -356,7 +356,7 @@ export function AdminConsole() {
   if (loading) {
     return (
       <div className="p-12 text-center text-sm text-[#666666]">
-        Loading Sree Velan Executive Admin Console...
+        Loading Sree Velan Admin Console...
       </div>
     );
   }
@@ -420,7 +420,7 @@ export function AdminConsole() {
                 {[
                   { label: "Total Revenue", val: formatINR(data.analytics.totalRevenue) },
                   { label: "Orders Placed", val: data.analytics.totalOrders },
-                  { label: "Active Timepieces", val: data.analytics.totalProducts },
+                  { label: "Active Watches", val: data.analytics.totalProducts },
                   { label: "Low Stock Alerts", val: data.analytics.lowStockCount },
                   { label: "Registered Clients", val: data.analytics.totalCustomers },
                   { label: "New Service Requests", val: data.analytics.pendingEnquiries },
@@ -464,7 +464,7 @@ export function AdminConsole() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-editorial text-2xl font-medium">
-                    Add New Timepiece
+                    Add New Watch
                   </h2>
                   <button
                     type="button"
@@ -487,7 +487,7 @@ export function AdminConsole() {
                   />
                   <input
                     required
-                    placeholder="SKU (e.g. AUR-TIS-09) *"
+                    placeholder="SKU (e.g. SVW-ANA-005) *"
                     value={prodForm.sku}
                     onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
                     className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
@@ -542,7 +542,7 @@ export function AdminConsole() {
                     className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
                   />
                   <input
-                    placeholder="Image URL"
+                    placeholder="Image path, e.g. /images/my-watch.jpg"
                     value={prodForm.imageUrl}
                     onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })}
                     className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
@@ -591,7 +591,7 @@ export function AdminConsole() {
                 <table className="w-full text-xs text-left">
                   <thead className="bg-[#FAF8F5] border-b border-[#E5E2DC] uppercase tracking-wider text-[10px]">
                     <tr>
-                      <th className="p-3">Timepiece</th>
+                      <th className="p-3">Watch</th>
                       <th className="p-3">Brand</th>
                       <th className="p-3">Price</th>
                       <th className="p-3">Flags</th>
@@ -711,7 +711,7 @@ export function AdminConsole() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (await mutate("POST", { resource: "brand", data: newBrand })) {
-                    setNewBrand({ name: "", country: "Switzerland", description: "" });
+                    setNewBrand({ name: "", country: "India", description: "" });
                   }
                 }}
                 className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-4 gap-3"
@@ -909,7 +909,7 @@ export function AdminConsole() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (await mutate("POST", { resource: "coupon", data: newCoupon })) {
-                    setNewCoupon({ code: "", discountType: "PERCENTAGE", discountValue: "10", minOrderAmount: "5000" });
+                    setNewCoupon({ code: "", discountType: "PERCENTAGE", discountValue: "10", minOrderAmount: "200" });
                   }
                 }}
                 className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-5 gap-3"
@@ -1024,7 +1024,7 @@ export function AdminConsole() {
                   className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
                 />
                 <input
-                  placeholder="Image URL"
+                  placeholder="Image path, e.g. /images/my-watch.jpg"
                   value={newBanner.imageUrl}
                   onChange={(e) => setNewBanner({ ...newBanner, imageUrl: e.target.value })}
                   className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
@@ -1163,7 +1163,7 @@ export function AdminConsole() {
               >
                 <input
                   required
-                  placeholder="Boutique Name *"
+                  placeholder="Shop Name *"
                   value={newStore.name}
                   onChange={(e) => setNewStore({ ...newStore, name: e.target.value })}
                   className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"

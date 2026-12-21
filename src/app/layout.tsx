@@ -34,17 +34,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Sree Velan Watch House | Sales & Service — Best Offer Prices",
+    default: "Sree Velan Watch House | Stylish Watches from ₹50 to ₹500",
     template: "%s | Sree Velan Watch House",
   },
   description:
-    "Sree Velan Watch House — Authentic Swiss, Japanese & everyday watches at Best Offer Prices with official warranty, GPay/UPI checkout, and certified watch servicing.",
+    "Sree Velan Watch House — budget friendly analog, digital, sports and kids watches from ₹50 to ₹500. Easy GPay / UPI checkout and delivery across India.",
   openGraph: {
     type: "website",
     siteName: "Sree Velan Watch House",
-    title: "Sree Velan Watch House | Sales & Service",
+    title: "Sree Velan Watch House | Watches from ₹50",
     description:
-      "Authentic watches at best offer prices with official warranty, certified servicing, and pan-India delivery.",
+      "Budget friendly watches for men, women and kids. Nothing above ₹500.",
   },
 };
 
@@ -55,7 +55,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { announcements, brands, categories } = await getHomepageData();
+  const { announcements } = await getHomepageData();
 
   return (
     <html
@@ -66,7 +66,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-[#0F172A]">
         <StoreProvider>
           <AnnouncementBar announcements={announcements} />
-          <SiteHeader brands={brands} categories={categories} />
+          <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <SearchOverlay />

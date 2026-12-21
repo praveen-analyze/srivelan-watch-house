@@ -116,7 +116,7 @@ export async function GET() {
       id: r._id,
       product: rpMap.get(r.productId)
         ? { name: rpMap.get(r.productId).name, slug: rpMap.get(r.productId).slug }
-        : { name: "Timepiece", slug: "" },
+        : { name: "Watch", slug: "" },
     }));
 
     const totalRevenue = hydratedOrders

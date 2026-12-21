@@ -109,7 +109,7 @@ export default async function AccountPage() {
 
             <div className="border border-[#E5E2DC] p-5 bg-[#FAFAF8]">
               <p className="text-xs font-semibold text-[#1A1A1A] uppercase tracking-wider mb-2">Need help?</p>
-              <p className="text-xs text-gray-500 mb-3">Our concierge can assist with orders, sizing, and service.</p>
+              <p className="text-xs text-gray-500 mb-3">Contact us for help with your orders.</p>
               <Link href="/contact" className="text-xs text-[#B8860B] hover:underline">Contact support</Link>
             </div>
           </section>

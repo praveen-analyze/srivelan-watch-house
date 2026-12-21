@@ -10,22 +10,14 @@ function parseNaturalLanguageFilters(query: string): {
   const filters: ShopFilterParams = { limit: 6 };
   const notes: string[] = [];
 
-  const kMatch = lower.match(/(?:under|below|<)\s*₹?\s*(\d+)\s*k/);
-  const numMatch = lower.match(/(?:under|below|<)\s*₹?\s*([\d,]+)/);
+  const kMatch = lower.match(/(?:under|below|within|less than|<)\s*(?:₹|rs\.?)?\s*(\d+)\s*k/);
+  const numMatch = lower.match(/(?:under|below|within|less than|<)\s*(?:₹|rs\.?)?\s*([\d,]+)/);
   if (kMatch) {
     filters.maxPrice = Number(kMatch[1]) * 1000;
     notes.push(`Max ₹${filters.maxPrice.toLocaleString("en-IN")}`);
   } else if (numMatch) {
     filters.maxPrice = Number(numMatch[1].replace(/,/g, ""));
     notes.push(`Max ₹${filters.maxPrice.toLocaleString("en-IN")}`);
-  }
-
-  for (const brand of ["tissot", "seiko", "citizen", "casio", "rado", "longines", "titan", "fossil", "michael-kors", "omega"]) {
-    if (lower.includes(brand.replace("-", " "))) {
-      filters.brand = brand;
-      notes.push(`Brand: ${brand.toUpperCase()}`);
-      break;
-    }
   }
 
   if (/\b(women|ladies|her)\b/.test(lower)) {
@@ -36,26 +28,26 @@ function parseNaturalLanguageFilters(query: string): {
     notes.push("Men's");
   }
 
-  if (lower.includes("automatic")) {
-    filters.category = "automatic";
-    notes.push("Automatic");
-  } else if (lower.includes("diver")) {
-    filters.category = "diver";
-    notes.push("Diver");
-  } else if (lower.includes("chrono")) {
-    filters.category = "chronograph";
-    notes.push("Chronograph");
-  } else if (lower.includes("dress") || lower.includes("gold")) {
-    filters.category = "dress";
-    notes.push("Dress");
+  if (/\b(kid|kids|child|children)\b/.test(lower)) {
+    filters.category = "kids";
+    notes.push("Kids");
+  } else if (lower.includes("digital")) {
+    filters.category = "digital";
+    notes.push("Digital");
+  } else if (lower.includes("sport")) {
+    filters.category = "sports";
+    notes.push("Sports");
+  } else if (lower.includes("analog") || lower.includes("analogue")) {
+    filters.category = "analog";
+    notes.push("Analog");
   }
 
-  if (lower.includes("blue")) {
-    filters.q = "Blue";
-    notes.push("Blue Dial");
-  } else if (lower.includes("black")) {
-    filters.q = "Black";
-    notes.push("Black Dial");
+  for (const colour of ["black", "blue", "brown", "silver", "gold", "pink"]) {
+    if (lower.includes(colour)) {
+      filters.q = colour.charAt(0).toUpperCase() + colour.slice(1);
+      notes.push(`${filters.q} colour`);
+      break;
+    }
   }
 
   // Fallback keyword search if no structured facet matched

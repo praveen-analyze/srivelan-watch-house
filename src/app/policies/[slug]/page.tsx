@@ -6,50 +6,49 @@ const POLICY_MAP: Record<
   { title: string; subtitle: string; body: string[] }
 > = {
   shipping: {
-    title: "Shipping & Insured Delivery Policy",
-    subtitle: "Complimentary insured delivery on orders above ₹5,000",
+    title: "Shipping Policy",
+    subtitle: "Free delivery on orders of ₹300 or more",
     body: [
-      "All orders placed before 2:00 PM IST on business days are inspected by our horology team and dispatched the same day in tamper-evident insured packaging.",
-      "Metro deliveries (Bengaluru, Mumbai, Delhi NCR, Chennai, Hyderabad, Pune, Kolkata) arrive within 1–2 business days. Rest of India deliveries arrive within 3–5 business days.",
+      "We deliver across India. Orders of ₹300 or more ship free; smaller orders pay a flat ₹40 delivery charge.",
+      "Your order is packed and dispatched after your GPay / UPI payment has been verified. Delivery time depends on your location.",
     ],
   },
   returns: {
-    title: "14-Day Returns & Exchanges",
-    subtitle: "Peace-of-mind purchasing on unworn watches",
+    title: "Returns & Exchanges",
+    subtitle: "Help if something is wrong with your watch",
     body: [
-      "Unworn watches with all original protective plastics, hangtags, presentation boxes, manuals, and blank/stamped warranty cards may be returned or exchanged within 14 days of delivery.",
-      "Custom-sized bracelets or engraved casebacks are eligible for exchange only if defective.",
+      "If your watch arrives damaged or not working, contact us with your order number within 7 days of delivery and we will replace it or refund you.",
+      "Watches that have been worn or damaged after delivery cannot be returned.",
     ],
   },
   refund: {
     title: "Refund Policy",
-    subtitle: "Prompt original-method refunds",
+    subtitle: "Refunds go back to your UPI account",
     body: [
-      "Once a returned timepiece clears our horologist authenticity & condition inspection, refunds are initiated within 48 hours to your original GPay / UPI instrument or linked bank account.",
+      "Once we approve a return, the refund is sent to the GPay / UPI account you paid from.",
     ],
   },
   warranty: {
-    title: "Official Manufacturer Warranty",
-    subtitle: "Global & national brand service coverage",
+    title: "Warranty",
+    subtitle: "Store warranty on every watch",
     body: [
-      "Every watch includes the manufacturer's official warranty (2 to 5 years depending on the maison) covering movement and manufacturing defects.",
-      "Warranty does not cover physical impact, unauthorized third-party opening, or strap wear.",
+      "If your watch stops working because of a manufacturing defect, contact us and we will help you. Warranty does not cover physical damage, water damage beyond the rating, or strap wear.",
     ],
   },
   privacy: {
     title: "Privacy Policy",
-    subtitle: "Data protection & encrypted account security",
+    subtitle: "How we use your details",
     body: [
-      "Sree Velan Watch House collects only the details required to process your watch purchases, warranty registration, and servicing appointments.",
+      "Sree Velan Watch House collects only the details needed to process your orders and deliveries.",
       "Payments are completed inside the Google Pay (UPI) app. We never store your UPI PIN or card details on our servers.",
     ],
   },
   terms: {
     title: "Terms & Conditions",
-    subtitle: "Storefront terms of use",
+    subtitle: "Terms of use",
     body: [
-      "All prices listed on Sree Velan Watch House are in Indian Rupees (INR) inclusive of applicable GST.",
-      "We reserve the right to verify high-value orders and limit quantities on limited-edition releases.",
+      "All prices on Sree Velan Watch House are in Indian Rupees (INR).",
+      "Orders are confirmed after your payment has been verified. We may cancel orders that are not paid or cannot be delivered.",
     ],
   },
 };

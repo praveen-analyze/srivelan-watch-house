@@ -80,7 +80,7 @@ export function SearchOverlay() {
   };
 
   const quickPrompts = [
-    "Blue dial automatic under ₹30,000",
+    "Men analog watch under ₹300",
     "Tissot PRX",
     "200m diver watch",
     "Gold dress watch for women",
@@ -107,8 +107,8 @@ export function SearchOverlay() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               smartMode
-                ? 'Ask naturally: "Swiss automatic watch under ₹70,000 with blue dial"'
-                : "Search watches by brand, model, SKU, dial colour..."
+                ? 'Ask naturally: "black digital watch under ₹200"'
+                : "Search watches by name, type, colour..."
             }
             className="flex-1 text-sm sm:text-base outline-none text-[#111111] placeholder:text-[#999999]"
           />
@@ -158,7 +158,7 @@ export function SearchOverlay() {
             </div>
           ) : loading ? (
             <p className="text-sm text-[#666666] py-6 text-center">
-              Searching horology catalog...
+              Searching watches...
             </p>
           ) : (
             <div className="space-y-4">

@@ -10,6 +10,7 @@ import {
   DEV_REVIEWS,
   DEV_STORES,
 } from "@/lib/sample-dev-fallback";
+import { budgetMax } from "@/lib/budget";
 import type {
   BlogArticle,
   GenderType,
@@ -281,17 +282,11 @@ const getShopFacetsFromDb = unstable_cache(async (): Promise<ShopFacets> => {
     dialColors: unique(scoped.map((s) => s.dialColor)),
     waterResistances: unique(scoped.map((s) => s.waterResistance)),
   };
-}, ["shop-facets"], { revalidate: 3600, tags: ["catalog"] });
+}, ["shop-facets"], { revalidate: 60, tags: ["catalog"] });
 
 function getBudgetBounds(budget?: string): { min?: number; max?: number } {
-  switch (budget) {
-    case "under-5000": return { max: 5000 };
-    case "under-10000": return { max: 10000 };
-    case "under-20000": return { max: 20000 };
-    case "under-30000": return { max: 30000 };
-    case "premium": return { min: 30001 };
-    default: return {};
-  }
+  const max = budgetMax(budget);
+  return max === undefined ? {} : { max };
 }
 
 export const queryShopProducts = cache(async (params: ShopFilterParams): Promise<{

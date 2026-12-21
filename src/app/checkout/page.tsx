@@ -1,5 +1,6 @@
 "use client";
 
+import { shippingFor } from "@/lib/shipping";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Lock, ShieldCheck, Smartphone, Tag } from "lucide-react";
@@ -113,7 +114,7 @@ export default function CheckoutPage() {
     return () => window.clearTimeout(id);
   }, [completedOrder]);
 
-  const shipping = cartSubtotal >= 5000 || cartSubtotal === 0 ? 0 : 250;
+  const shipping = cartSubtotal === 0 ? 0 : shippingFor(cartSubtotal);
   const discount = appliedCoupon?.discountAmount ?? 0;
   const grandTotal = Math.max(0, cartSubtotal - discount + shipping);
 

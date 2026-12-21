@@ -9,9 +9,9 @@ function extractIntentFilters(text: string): {
   const lower = text.toLowerCase();
   const filters: ShopFilterParams = { limit: 3 };
 
-  // Extract budget numbers like "30000", "30,000", "30k"
-  const kMatch = lower.match(/under\s*₹?\s*(\d+)\s*k/);
-  const numMatch = lower.match(/under\s*₹?\s*([\d,]+)/);
+  // Budget like "under 300", "below ₹200", "within 500"
+  const kMatch = lower.match(/(?:under|below|within|less than)\s*(?:₹|rs\.?)?\s*(\d+)\s*k/);
+  const numMatch = lower.match(/(?:under|below|within|less than)\s*(?:₹|rs\.?)?\s*([\d,]+)/);
   if (kMatch) {
     filters.maxPrice = Number(kMatch[1]) * 1000;
   } else if (numMatch) {
@@ -24,32 +24,21 @@ function extractIntentFilters(text: string): {
     filters.gender = "MEN";
   }
 
-  if (lower.includes("automatic") || lower.includes("mechanical")) {
-    filters.category = "automatic";
-  } else if (lower.includes("diver") || lower.includes("swim")) {
-    filters.category = "diver";
-  } else if (lower.includes("chrono")) {
-    filters.category = "chronograph";
-  } else if (lower.includes("dress") || lower.includes("formal") || lower.includes("wedding")) {
-    filters.category = "dress";
-  } else if (lower.includes("luxury") || lower.includes("swiss")) {
-    filters.luxury = true;
+  if (/\b(kid|kids|child|children)\b/.test(lower) || /\b(boy|girl)\b/.test(lower)) {
+    filters.category = "kids";
+  } else if (lower.includes("digital") || /\bled\b/.test(lower) || lower.includes("alarm")) {
+    filters.category = "digital";
+  } else if (lower.includes("sport") || lower.includes("gym") || /\brun/.test(lower)) {
+    filters.category = "sports";
+  } else if (lower.includes("analog") || lower.includes("formal") || lower.includes("office") || lower.includes("classic")) {
+    filters.category = "analog";
   }
 
-  for (const brand of ["tissot", "seiko", "citizen", "casio", "rado", "longines", "titan", "fossil", "omega"]) {
-    if (lower.includes(brand)) {
-      filters.brand = brand;
-      break;
-    }
-  }
-
-  let occasionNote = "our curated collection";
-  if (lower.includes("wedding") || lower.includes("formal")) {
-    occasionNote = "formal and milestone occasions";
-  } else if (lower.includes("gift")) {
-    occasionNote = "memorable gifting";
+  let occasionNote = "your budget";
+  if (lower.includes("gift")) {
+    occasionNote = "a gift";
   } else if (lower.includes("office") || lower.includes("daily")) {
-    occasionNote = "daily office elegance";
+    occasionNote = "everyday wear";
   }
 
   return { filters, occasionNote };
@@ -93,7 +82,7 @@ export async function POST(req: NextRequest) {
                 {
                   parts: [
                     {
-                      text: `You are a refined luxury horologist concierge at Sree Velan Watch House. Answer the client's question concisely (2-3 sentences) referencing ONLY these real available watches:\n${catalogContext}\n\nClient message: ${message}`,
+                      text: `You are a friendly helper at Sree Velan Watch House, a budget watch shop where every watch costs between Rs 50 and Rs 500. Answer the customer's question simply in 2-3 sentences, referencing ONLY these real available watches:\n${catalogContext}\n\nClient message: ${message}`,
                     },
                   ],
                 },
@@ -114,12 +103,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const lower = message.toLowerCase();
-    let reply = `For ${occasionNote}, I recommend starting with these authentic timepieces from our vault—each backed by an official manufacturer warranty.`;
-    if (lower.includes("powermatic") && lower.includes("solar")) {
-      reply =
-        "Powermatic 80 is a Swiss mechanical automatic caliber offering an 80-hour weekend-proof reserve powered by wrist motion, whereas Solar (such as Seiko Solar or Citizen Eco-Drive) converts ambient light into quartz precision with months of reserve and zero battery changes.";
-    }
+    const reply = `For ${occasionNote}, here are some watches from our shop. Every watch costs between ₹50 and ₹500.`;
 
     return NextResponse.json({ reply, products });
   } catch {

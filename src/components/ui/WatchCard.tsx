@@ -43,11 +43,6 @@ export function WatchCard({ product }: WatchCardProps) {
               -{discountPct}% Offer
             </span>
           )}
-          {product.isLuxury && (
-            <span className="bg-white/95 text-[#0B1B34] border border-[#E3DFD4] text-[10px] font-semibold tracking-[0.14em] uppercase px-2.5 py-1">
-              Collector
-            </span>
-          )}
         </div>
 
         {/* Wishlist & Quick View */}

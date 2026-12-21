@@ -2,25 +2,25 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Answers on watch authenticity, official warranty, insured shipping, and returns.",
+  description: "Answers on prices, delivery, payment and returns.",
 };
 
 const FAQS = [
   {
-    q: "Are all watches sold at Sree Velan Watch House 100% authentic?",
-    a: "Yes. Sree Velan Watch House is an authorized retail partner. Every timepiece ships in original manufacturer packaging with a stamped official warranty card and GST invoice.",
+    q: "What is the price range of your watches?",
+    a: "Every watch in our shop costs between ₹50 and ₹500.",
   },
   {
-    q: "How is my watch packaged and insured during transit?",
-    a: "All shipments are sealed in tamper-evident boxes and fully insured up to doorstep delivery. Metro cities typically receive orders within 1–2 business days.",
-  },
-  {
-    q: "Do you offer bracelet sizing prior to dispatch?",
-    a: "Yes. Simply note your wrist circumference in centimetres in your order instructions or contact our concierge immediately after checkout.",
+    q: "How is my order delivered?",
+    a: "We pack your watch carefully and send it to your address anywhere in India. Delivery is free on orders of ₹300 or more; smaller orders pay a ₹40 delivery charge.",
   },
   {
     q: "What payment methods are accepted?",
-    a: "We accept payments via Google Pay (GPay / UPI). After placing your order, open the payment link in the GPay app to complete the payment.",
+    a: "We accept payments via Google Pay (GPay / UPI). After placing your order, pay in your UPI app and enter the 12-digit UTR reference. We confirm your order once we verify the payment.",
+  },
+  {
+    q: "What if I do not receive my watch or it has a problem?",
+    a: "Contact us with your order number and we will help you with a replacement or refund as per our returns policy.",
   },
 ];
 

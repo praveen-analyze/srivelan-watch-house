@@ -38,7 +38,7 @@ export default function WishlistPage() {
             <Heart className="w-8 h-8 text-[#C5A059] mx-auto" />
             <h2 className="font-editorial text-2xl">No Saved Watches Yet</h2>
             <p className="text-xs text-[#666666]">
-              Tap the heart icon on any timepiece to curate your personal wishlist.
+              Tap the heart icon on any watch to save it here.
             </p>
             <Link
               href="/shop"

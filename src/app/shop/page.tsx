@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { queryShopProducts } from "@/lib/catalog";
+import { budgetLabel } from "@/lib/budget";
 import { WatchCard } from "@/components/ui/WatchCard";
 import { ShopControls, ShopSortSelect } from "@/components/shop/ShopControls";
 
@@ -10,66 +11,33 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop Watches",
   description:
-    "Explore authentic Swiss, Japanese & everyday watches at Best Offer Prices, filtered by brand, movement, dial colour, strap, and budget.",
+    "Budget friendly analog, digital, sports and kids watches. Every watch is between ₹50 and ₹500.",
 };
 
 function getCollectionHeading(params: Record<string, string | undefined>) {
   if (params.q) {
-    return {
-      title: `Search: "${params.q}"`,
-      description: "Matching authentic timepieces across our authorized catalog.",
-    };
+    return { title: `Search: "${params.q}"`, description: "Watches matching your search." };
   }
-  if (params.brand) {
-    const names = params.brand
-      .split(",")
-      .map((s) => s.replace(/-/g, " ").toUpperCase())
-      .join(" & ");
+  if (params.category) {
+    const name = params.category.replace(/-/g, " ");
     return {
-      title: `${names} Watches`,
-      description:
-        "Authorized timepieces supplied with factory packaging and official manufacturer warranty.",
+      title: `${name.charAt(0).toUpperCase() + name.slice(1)} Watches`,
+      description: "Budget friendly watches, all between ₹50 and ₹500.",
     };
   }
   if (params.gender === "MEN") {
-    return {
-      title: "Men's Watch Collection",
-      description:
-        "Architectural steel sport watches, mechanical divers, and classic dress chronographs.",
-    };
+    return { title: "Men's Watches", description: "Analog, digital and sports watches for men." };
   }
   if (params.gender === "WOMEN") {
-    return {
-      title: "Women's Watch Collection",
-      description:
-        "Mother-of-pearl dials, rose-gold minimalism, and timeless Swiss dress silhouettes.",
-    };
-  }
-  if (params.luxury === "true") {
-    return {
-      title: "Luxury Swiss & Heritage Watches",
-      description:
-        "Collector-grade chronometers, high-tech ceramic divers, and heirloom mechanical calibers.",
-    };
+    return { title: "Women's Watches", description: "Slim straps and bracelet styles for women." };
   }
   if (params.budget) {
-    const map: Record<string, string> = {
-      "under-5000": "Watches Under ₹5,000",
-      "under-10000": "Watches Under ₹10,000",
-      "under-20000": "Watches Under ₹20,000",
-      "under-30000": "Watches Under ₹30,000",
-      premium: "Premium Collection (₹30,000+)",
-    };
     return {
-      title: map[params.budget] ?? "Curated Watch Selection",
-      description: "Filtered directly by verified catalog pricing.",
+      title: `Watches ${budgetLabel(params.budget)?.toLowerCase() ?? "in your budget"}`,
+      description: "Watches that fit your budget.",
     };
   }
-  return {
-    title: "All Authorized Timepieces",
-    description:
-      "Browse Swiss mechanical icons, Japanese solar chronographs, and everyday classics at Best Offer prices.",
-  };
+  return { title: "All Watches", description: "Every watch in our shop costs between ₹50 and ₹500." };
 }
 
 export default async function ShopPage({
@@ -151,7 +119,7 @@ export default async function ShopPage({
 
             <div className="flex items-center gap-4 shrink-0">
               <span className="tabular-nums text-xs font-semibold uppercase tracking-[0.14em] text-[#434E61]">
-                {total} {total === 1 ? "Timepiece" : "Timepieces"}
+                {total} {total === 1 ? "Watch" : "Watches"}
               </span>
               <ShopSortSelect />
             </div>
@@ -170,7 +138,7 @@ export default async function ShopPage({
                 No watches match these exact filters
               </h2>
               <p className="text-sm text-[#434E61]">
-                Try clearing one or more specification filters to view more available timepieces.
+                Try clearing one or more filters to see more watches.
               </p>
               <Link
                 href="/shop"

@@ -1,5 +1,6 @@
 "use client";
 
+import { shippingFor } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
@@ -8,7 +9,7 @@ import { formatINR, getEffectivePrice } from "@/lib/format";
 
 export default function CartPage() {
   const { cart, cartSubtotal, updateCartQuantity, removeFromCart } = useStore();
-  const shipping = cartSubtotal >= 5000 || cartSubtotal === 0 ? 0 : 250;
+  const shipping = cartSubtotal === 0 ? 0 : shippingFor(cartSubtotal);
   const total = cartSubtotal + shipping;
 
   return (
@@ -27,7 +28,7 @@ export default function CartPage() {
               Your Shopping Bag is Empty
             </h2>
             <p className="text-sm text-[#666666] max-w-md mx-auto">
-              Explore our curated collection of Swiss mechanical watches, solar chronographs, and everyday classics.
+              Browse our watches. Every watch is between ₹50 and ₹500.
             </p>
             <Link
               href="/shop"
@@ -145,7 +146,7 @@ export default function CartPage() {
                 <div className="flex items-start gap-2 text-xs text-[#555555]">
                   <ShieldCheck className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
                   <span>
-                    Every timepiece ships with an official stamped warranty & insured delivery.
+                    Every watch is packed carefully and delivered across India.
                   </span>
                 </div>
 

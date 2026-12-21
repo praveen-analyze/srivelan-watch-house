@@ -1,18 +1,22 @@
-# Sree Velan Watch House — Budget Watch E-Commerce Platform
+# Sree Velan Watch House — Budget Watch Store
 
-A full-stack watch retail store built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **MongoDB (`mongodb` Node.js driver)**, **Google Pay (GPay / UPI) only**, and **AI Watch Advisory**. All watches are priced under ₹5,000.
+A simple online watch shop built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **MongoDB** and **Google Pay (GPay / UPI)** checkout. **Every watch costs between ₹50 and ₹500.**
 
 ## Key Features
-- **17-Section Storefront**: Announcement bar, sticky mega-menu header, hero carousel, brand roster, Men/Women/Trending edits, brand-tabbed trending watches, featured brand collections, all watches under ₹5,000, shoppable lifestyle feed, brand heritage story, trust pillars, watch servicing form, boutique showrooms, editorial journal, verified reviews, newsletter, and multi-column footer.
-- **Shop & Product Detail**: Multi-facet filtering (brand, price/budget, gender, category, movement, strap, case material, dial colour, water resistance, stock), sorting, pagination, pointer-zoom image gallery, technical specifications datasheet, delivery PIN code checker, customer reviews, and JSON-LD `Product` schema.
-- **Full E-Commerce & GPay Payments**: Guest & authenticated MongoDB-backed shopping bag, wishlist, coupon validation, **GPay-only** express checkout with UPI deep link, UTR capture, post-payment confirmation, atomic inventory reservation, and order tracking. Razorpay and COD are not offered.
-- **MongoDB Session Authentication & Executive Admin Console (`/admin`)**: Password hashing (`crypto.scryptSync`) + MongoDB `sessions` & `profiles` collections with `ADMIN` role enforcement across all 14 admin modules.
-- **AI Horology Capabilities**: AI Watch Concierge drawer (`/api/ai/assistant`), AI Natural-Language Smart Search (`/api/ai/smart-search`), and Admin AI Description & SEO Generator (`/api/ai/generate-description`).
+- **Storefront**: home page with price shortcuts (under ₹100 / ₹200 / ₹300 / ₹500), category tabs (Analog, Digital, Sports, Kids), shop page with filters, product pages, wishlist and cart.
+- **Checkout**: guest or signed-in, GPay / UPI deep link. The customer submits the 12-digit UTR after paying; an admin verifies it and marks the order paid. Stock is held for 30 minutes while payment is pending.
+- **Delivery charge**: ₹40, free on orders of ₹300 or more (edit in `src/lib/shipping.ts`).
+- **Admin console (`/admin`)**: products (price must be ₹50–₹500), stock, orders and payment verification, coupons, banners, enquiries.
+- **AI helper**: simple watch suggestions and natural-language search (optional Gemini key).
+
+## Catalogue
+Starter watches, categories, banners and the `WELCOME10` coupon live in `src/lib/store-data.ts`. Edit that file, then run `npm run db:seed`.
+Running the seed also removes the old luxury starter products and hides any other product priced above ₹500.
 
 ## Setup Instructions
 
 1. **Configure Environment Variables**:
-   Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `MONGODB_DB`, and optional `GEMINI_API_KEY`. No payment gateway keys are needed — GPay uses a UPI deep link.
+   Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `MONGODB_DB`, `UPI_ID` (your GPay/UPI ID), `NEXT_PUBLIC_SITE_URL` and optional `GEMINI_API_KEY`. No payment gateway keys are needed.
 
 2. **Seed MongoDB Collections & Indexes**:
    ```bash

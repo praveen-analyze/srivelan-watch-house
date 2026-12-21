@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_SHIPPING_ABOVE } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
@@ -18,7 +19,7 @@ export function CartDrawer() {
 
   if (!cartDrawerOpen) return null;
 
-  const freeShippingThreshold = 5000;
+  const freeShippingThreshold = FREE_SHIPPING_ABOVE;
   const remaining = Math.max(0, freeShippingThreshold - cartSubtotal);
 
   return (
@@ -69,14 +70,14 @@ export function CartDrawer() {
                 Your bag is currently empty
               </p>
               <p className="text-xs text-[#666666] mt-1 max-w-xs">
-                Explore authentic Swiss, Japanese, and modern dress timepieces curated with official warranties.
+                Browse our watches. Every watch is between ₹50 and ₹500.
               </p>
               <Link
                 href="/shop"
                 onClick={() => setCartDrawerOpen(false)}
                 className="mt-6 px-6 py-3 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase"
               >
-                Discover Timepieces
+                Shop Watches
               </Link>
             </div>
           ) : (

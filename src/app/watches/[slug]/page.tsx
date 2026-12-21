@@ -214,7 +214,7 @@ export default async function ProductDetailPage({
           <section className="pt-14 border-t border-[#E3DFD4]">
             <div className="flex items-end justify-between mb-8">
               <h2 className="font-editorial text-3xl font-medium text-[#0B1B34]">
-                Related Timepieces
+                Related Watches
               </h2>
               <Link
                 href="/shop"

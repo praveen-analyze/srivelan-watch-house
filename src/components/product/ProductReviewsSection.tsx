@@ -70,7 +70,7 @@ export function ProductReviewsSection({
 
           {reviews.length === 0 ? (
             <p className="text-sm text-[#666666] py-6 border border-[#E5E2DC] bg-[#FAF8F5] px-5">
-              Be the first collector to review this timepiece.
+              Be the first to review this watch.
             </p>
           ) : (
             <div className="space-y-4">

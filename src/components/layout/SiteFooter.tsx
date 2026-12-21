@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -24,24 +24,16 @@ export function SiteFooter() {
                   Sree Velan
                 </span>
                 <p className="text-[10px] tracking-[0.26em] uppercase text-[#DFC073] mt-0.5">
-                  Watch House • Sales &amp; Service
+                  Watch House • Budget Watches
                 </p>
               </div>
             </div>
 
             <p className="text-sm text-white/75 leading-relaxed max-w-sm">
-              Trusted watch house offering Best Offer Prices across authentic Swiss, Japanese, and everyday wristwatches, backed by official warranties and certified servicing.
+              Simple, stylish watches for men, women and kids. Every watch is between ₹50 and ₹500.
             </p>
 
             <div className="space-y-2.5 text-xs text-white/80 pt-1">
-              <p className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-[#DFC073] shrink-0" />
-                <span>42 Lavelle Road, Bengaluru 560001</span>
-              </p>
-              <p className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#DFC073] shrink-0" />
-                <span className="tabular-nums">+91 80 4123 8900 (Mon–Sun, 10:30 AM – 8:30 PM)</span>
-              </p>
               <p className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#DFC073] shrink-0" />
                 <span>ssri83954@gmail.com</span>
@@ -57,9 +49,6 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm text-white/80">
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact Desk</Link></li>
-              <li><Link href="/stores" className="hover:text-white transition-colors">Our Stores</Link></li>
-              <li><Link href="/services" className="hover:text-white transition-colors">Watch Services</Link></li>
-              <li><Link href="/blog" className="hover:text-white transition-colors">Watch Stories</Link></li>
               <li><Link href="/admin" className="hover:text-[#DFC073] transition-colors">Admin Console</Link></li>
             </ul>
           </div>
@@ -73,7 +62,7 @@ export function SiteFooter() {
               <li><Link href="/policies/shipping" className="hover:text-white transition-colors">Shipping Policy</Link></li>
               <li><Link href="/policies/returns" className="hover:text-white transition-colors">Returns &amp; Exchanges</Link></li>
               <li><Link href="/policies/refund" className="hover:text-white transition-colors">Refund Policy</Link></li>
-              <li><Link href="/policies/warranty" className="hover:text-white transition-colors">Official Warranty Guide</Link></li>
+              <li><Link href="/policies/warranty" className="hover:text-white transition-colors">Warranty</Link></li>
               <li><Link href="/orders/track" className="hover:text-white transition-colors">Track Your Order</Link></li>
               <li><Link href="/faq" className="hover:text-white transition-colors">FAQs</Link></li>
             </ul>
@@ -87,9 +76,9 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm text-white/80">
               <li><Link href="/shop?gender=MEN" className="hover:text-white transition-colors">Men&apos;s Watches</Link></li>
               <li><Link href="/shop?gender=WOMEN" className="hover:text-white transition-colors">Women&apos;s Watches</Link></li>
-              <li><Link href="/shop?luxury=true" className="hover:text-white transition-colors">Luxury Swiss Watches</Link></li>
-              <li><Link href="/shop?budget=under-5000" className="hover:text-white transition-colors">Best Offers Under ₹5,000</Link></li>
-              <li><Link href="/shop" className="hover:text-white transition-colors">All Authorized Brands</Link></li>
+              <li><Link href="/shop?category=kids" className="hover:text-white transition-colors">Kids&apos; Watches</Link></li>
+              <li><Link href="/shop?budget=under-200" className="hover:text-white transition-colors">Under ₹200</Link></li>
+              <li><Link href="/shop" className="hover:text-white transition-colors">All Watches</Link></li>
             </ul>
           </div>
         </div>
@@ -105,7 +94,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 border border-[#C9A44C]/40 text-[10px] uppercase tracking-wider text-[#DFC073]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              GPay / UPI Verified
+              GPay / UPI accepted
             </span>
             {["GPAY", "UPI"].map((badge) => (
               <span
