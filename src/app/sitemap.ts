@@ -5,10 +5,14 @@ export const revalidate = 600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const [{ products }, posts] = await Promise.all([
-    queryShopProducts({ limit: 48 }),
-    getAllBlogPosts(),
-  ]);
+  // Never let a database problem fail the build or the sitemap: fall back to static routes.
+  let products: Awaited<ReturnType<typeof queryShopProducts>>["products"] = [];
+  let posts: Awaited<ReturnType<typeof getAllBlogPosts>> = [];
+  try {
+    [{ products }, posts] = await Promise.all([queryShopProducts({ limit: 48 }), getAllBlogPosts()]);
+  } catch (err) {
+    console.warn("Sitemap: catalog unavailable, emitting static routes only:", err instanceof Error ? err.message : err);
+  }
 
   const staticRoutes = [
     "",
