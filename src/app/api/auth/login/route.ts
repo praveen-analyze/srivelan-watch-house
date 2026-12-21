@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
@@ -10,6 +11,8 @@ const loginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "login", 10, 15 * 60 * 1000);
+  if (limited) return limited;
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "MongoDB is not configured. Set MONGODB_URI in .env." },

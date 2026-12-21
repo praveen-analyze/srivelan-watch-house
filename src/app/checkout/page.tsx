@@ -42,6 +42,7 @@ export default function CheckoutPage() {
     totalAmount: number;
     paymentMethod: string;
     upiDeepLink?: string | null;
+    merchantUpiId?: string | null;
   } | null>(null);
   const [paymentReceived, setPaymentReceived] = useState(false);
   const [confirmUtr, setConfirmUtr] = useState("");
@@ -153,7 +154,7 @@ export default function CheckoutPage() {
           email,
           paymentMethod: "GPAY",
           upiId,
-          upiRef,
+          upiRef: /^\d{12}$/.test(upiRef.trim()) ? upiRef.trim() : undefined,
           couponCode: appliedCoupon?.code,
           shippingAddress: address,
           items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
@@ -173,6 +174,7 @@ export default function CheckoutPage() {
         totalAmount: data.totalAmount,
         paymentMethod: "Google Pay (GPay / UPI)",
         upiDeepLink: data.upiDeepLink ?? null,
+        merchantUpiId: data.merchantUpiId ?? null,
       });
       setConfirmUtr(upiRef);
       setPaymentReceived(false);
@@ -219,20 +221,20 @@ export default function CheckoutPage() {
             <>
               <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" />
               <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#C5A059]">
-                Payment Received
+                Payment Submitted
               </p>
               <h1 className="font-editorial text-4xl font-medium text-[#111111]">
-                Order Successful
+                Payment Under Verification
               </h1>
               <p className="text-sm text-[#555555]">
                 Your order <strong>{completedOrder.orderNumber}</strong> for{" "}
-                <strong>{formatINR(completedOrder.totalAmount)}</strong> has been paid via Google Pay
-                and is confirmed. Thank you for your purchase.
+                <strong>{formatINR(completedOrder.totalAmount)}</strong> has been submitted. We are matching your UTR with our bank
+                statement and will confirm your order by email shortly. Thank you for your purchase.
               </p>
               <div className="p-4 bg-white border border-[#E5E2DC] space-y-1.5 text-xs text-[#555555]">
                 <p className="font-semibold text-[#111111]">What happens next?</p>
-                <p>A confirmation and GST invoice will be sent to {email || "your email"}.</p>
-                <p>Your watch is packed and dispatched within 1–2 business days.</p>
+                <p>Once verified, a confirmation and GST invoice will be sent to {email || "your email"}.</p>
+                <p>Your watch is packed and dispatched within 1–2 business days of verification.</p>
               </div>
             </>
           ) : (
@@ -246,15 +248,15 @@ export default function CheckoutPage() {
               </h1>
               <p className="text-sm text-[#555555]">
                 Order <strong>{completedOrder.orderNumber}</strong> for{" "}
-                <strong>{formatINR(completedOrder.totalAmount)}</strong> is reserved. Pay in Google Pay,
-                then confirm below to see your success message.
+                <strong>{formatINR(completedOrder.totalAmount)}</strong> is reserved for 30 minutes. Pay in Google Pay,
+                then enter the UTR below. Unpaid orders are cancelled automatically.
               </p>
 
               {completedOrder.upiDeepLink && (
                 <div className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-xs">
                   <p className="font-semibold text-[#111111]">Pay with Google Pay (UPI)</p>
                   <p className="text-[#666666]">
-                    Merchant UPI ID: <strong>epraveen952@oksbi</strong> • Amount:{" "}
+                    Merchant UPI ID: <strong>{completedOrder.merchantUpiId ?? "shown in your UPI app"}</strong> • Amount:{" "}
                     <strong>{formatINR(completedOrder.totalAmount)}</strong>
                   </p>
                   <a
@@ -269,12 +271,14 @@ export default function CheckoutPage() {
 
               <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-left">
                 <label className="block text-xs font-semibold text-[#111111]">
-                  GPay UTR / Reference (optional)
+                  GPay UTR / Reference (12 digits, required)
                   <input
                     type="text"
                     value={confirmUtr}
-                    onChange={(e) => setConfirmUtr(e.target.value)}
-                    placeholder="Paste the UPI reference from GPay"
+                    onChange={(e) => setConfirmUtr(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                    placeholder="12-digit UPI reference from GPay"
+                    inputMode="numeric"
+                    required
                     className="mt-2 w-full px-3 py-2 text-xs border border-[#E5E2DC] outline-none focus:border-[#111111]"
                   />
                 </label>
@@ -283,7 +287,7 @@ export default function CheckoutPage() {
                   disabled={confirmingPayment}
                   className="w-full py-3 bg-[#111111] text-white text-[11px] font-semibold tracking-[0.18em] uppercase disabled:opacity-50"
                 >
-                  {confirmingPayment ? "Confirming..." : "I've Completed the GPay Payment"}
+                  {confirmingPayment ? "Confirming..." : "Submit Payment Reference"}
                 </button>
                 {paymentError && (
                   <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
@@ -517,7 +521,7 @@ export default function CheckoutPage() {
                       />
                       <input
                         type="text"
-                        placeholder="UPI Ref / UTR Number (Optional if paying on link)"
+                        placeholder="UTR (leave empty — enter it after paying)"
                         value={upiRef}
                         onChange={(e) => setUpiRef(e.target.value)}
                         className="px-3 py-2 bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"

@@ -40,7 +40,7 @@ const POLICY_MAP: Record<
     title: "Privacy Policy",
     subtitle: "Data protection & encrypted account security",
     body: [
-      "Aurelia Horology collects only the details required to process your watch purchases, warranty registration, and servicing appointments.",
+      "Sree Velan Watch House collects only the details required to process your watch purchases, warranty registration, and servicing appointments.",
       "Payments are completed inside the Google Pay (UPI) app. We never store your UPI PIN or card details on our servers.",
     ],
   },
@@ -48,7 +48,7 @@ const POLICY_MAP: Record<
     title: "Terms & Conditions",
     subtitle: "Storefront terms of use",
     body: [
-      "All prices listed on Aurelia Horology are in Indian Rupees (INR) inclusive of applicable GST.",
+      "All prices listed on Sree Velan Watch House are in Indian Rupees (INR) inclusive of applicable GST.",
       "We reserve the right to verify high-value orders and limit quantities on limited-edition releases.",
     ],
   },

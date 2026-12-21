@@ -30,7 +30,7 @@ export async function createSessionForUser(userId: string): Promise<string> {
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false,
+    secure: process.env.NODE_ENV === "production" || (process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false),
     path: "/",
     maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
   });

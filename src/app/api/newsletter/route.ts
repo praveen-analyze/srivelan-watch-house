@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 
@@ -7,6 +8,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "newsletter", 5, 10 * 60 * 1000);
+  if (limited) return limited;
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database connection required to save newsletter subscribers." },
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      message: "Thank you for joining the Aurelia Collector Circle.",
+      message: "Thank you for joining the Sree Velan Collector Circle.",
     });
   } catch (err) {
     console.error("Newsletter error:", err);

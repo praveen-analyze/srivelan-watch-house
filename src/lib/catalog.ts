@@ -229,6 +229,8 @@ export const getHomepageData = cache(async (): Promise<{
       usingFallbackPreview: false,
     };
   } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     console.warn("Database query failed, falling back for preview:", err);
     return {
       announcements: DEV_BANNERS.filter((b) => b.placement === "ANNOUNCEMENT"),
@@ -378,7 +380,7 @@ export const queryShopProducts = cache(async (params: ShopFilterParams): Promise
       where.$and = [...(where.$and || []), { $or: [{ discountPrice: { $ne: null, ...cond } }, { $and: [{ $or: [{ discountPrice: null }, { discountPrice: { $exists: false } }] }, { price: cond }] }] }];
     }
 
-    const facetsPromise = getShopFacetsFromDb().catch(() => buildFacets(DEV_PRODUCTS, DEV_BRANDS, DEV_CATEGORIES));
+    const facetsPromise = getShopFacetsFromDb().catch((e) => { if (process.env.NODE_ENV === "production") throw e; return buildFacets(DEV_PRODUCTS, DEV_BRANDS, DEV_CATEGORIES); });
     let sort: Record<string, 1 | -1> = { isTrending: -1, isFeatured: -1, createdAt: -1 };
     if (params.sort === "newest") sort = { createdAt: -1 };
     else if (params.sort === "rating") sort = { ratingAvg: -1 };
@@ -408,6 +410,8 @@ export const queryShopProducts = cache(async (params: ShopFilterParams): Promise
     const facets = await facetsPromise;
     return { products: products.map((p) => mapProductDoc(p, rel)), total, page, totalPages: Math.max(1, Math.ceil(total / limit)), facets };
   } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     console.warn("Shop query failed, using dev fallback:", err);
     const res = filterInMemory(DEV_PRODUCTS);
     return { ...res, page, facets: buildFacets(DEV_PRODUCTS, DEV_BRANDS, DEV_CATEGORIES) };
@@ -446,7 +450,9 @@ export const getProductBySlug = cache(async (slug: string): Promise<{ product: W
     const mapped = mapProductDoc(row, rel);
     mapped.reviews = reviews.map((r) => ({ id: r._id, authorName: r.authorName, rating: r.rating, title: r.title ?? null, comment: r.comment, isVerified: r.isVerified, createdAt: new Date(r.createdAt).toISOString() }));
     return { product: mapped, related: relatedRows.map((p) => mapProductDoc(p, rel2)) };
-  } catch {
+  } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     const product = DEV_PRODUCTS.find((p) => p.slug === slug) ?? null;
     return { product, related: product ? DEV_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4) : [] };
   }
@@ -458,7 +464,9 @@ export const getAllBlogPosts = cache(async (): Promise<BlogArticle[]> => {
     const db = await getDb();
     const posts = await db.collection<any>("blog_posts").find({ isPublished: true }).sort({ publishedAt: -1 }).toArray();
     return posts.map((p: any) => ({ id: p._id, title: p.title, slug: p.slug, excerpt: p.excerpt, content: p.content, coverImage: p.coverImage, category: p.category, authorName: p.authorName, readTime: p.readTime, publishedAt: new Date(p.publishedAt).toISOString(), seoTitle: p.seoTitle ?? null, seoDescription: p.seoDescription ?? null }));
-  } catch {
+  } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     return DEV_BLOGS;
   }
 });
@@ -470,7 +478,9 @@ export const getBlogPostBySlug = cache(async (slug: string): Promise<BlogArticle
     const p: any = await db.collection("blog_posts").findOne({ slug });
     if (!p || !p.isPublished) return null;
     return { id: p._id, title: p.title, slug: p.slug, excerpt: p.excerpt, content: p.content, coverImage: p.coverImage, category: p.category, authorName: p.authorName, readTime: p.readTime, publishedAt: new Date(p.publishedAt).toISOString(), seoTitle: p.seoTitle ?? null, seoDescription: p.seoDescription ?? null };
-  } catch {
+  } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     return DEV_BLOGS.find((b) => b.slug === slug) ?? null;
   }
 });
@@ -481,7 +491,9 @@ export const getAllStores = cache(async (): Promise<StoreShowroom[]> => {
     const db = await getDb();
     const stores = await db.collection<any>("store_locations").find({ isActive: true }).sort({ isFlagship: -1, city: 1 }).toArray();
     return stores.map((s: any) => ({ id: s._id, name: s.name, city: s.city, state: s.state, address: s.address, phone: s.phone, email: s.email ?? null, hours: s.hours, mapUrl: s.mapUrl, imageUrl: s.imageUrl, isFlagship: s.isFlagship }));
-  } catch {
+  } catch (err) {
+    // Sample data is for local development only; never mask a production outage with fake products.
+    if (process.env.NODE_ENV === "production") throw err;
     return DEV_STORES;
   }
 });

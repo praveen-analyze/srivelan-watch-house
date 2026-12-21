@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireAdminUser } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -21,10 +21,10 @@ export async function POST(req: NextRequest) {
     try {
       const prompt = `Write luxury watch copy in JSON with keys shortSummary, description, seoTitle, seoDescription for:\nWatch: ${name}\nBrand: ${brand}\nMovement: ${movement}\nCase: ${caseMaterial}\nDial: ${dialColor}\nWater Resistance: ${waterResistance}`;
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json" },
@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     shortSummary: `${brand} ${name} crafted in ${caseMaterial || "stainless steel"} with a ${dialColor || "refined"} dial and ${movement || "precision"} caliber.`,
-    description: `Engineered with ${brand}'s signature attention to proportion and durability, the ${name} pairs a ${caseMaterial || "316L stainless steel"} housing with a crisp ${dialColor || "sunburst"} dial and ${waterResistance || "100m"} water resistanceâ€”backed by an official manufacturer warranty at Aurelia Horology.`,
-    seoTitle: `${name} | Buy Authentic ${brand} Watches | Aurelia Horology`,
+    description: `Engineered with ${brand}'s signature attention to proportion and durability, the ${name} pairs a ${caseMaterial || "316L stainless steel"} housing with a crisp ${dialColor || "sunburst"} dial and ${waterResistance || "100m"} water resistance—backed by an official manufacturer warranty at Sree Velan Watch House.`,
+    seoTitle: `${name} | Buy Authentic ${brand} Watches | Sree Velan Watch House`,
     seoDescription: `Shop the ${brand} ${name} with ${movement || "precision"} movement and ${waterResistance || "100m"} water resistance. Official warranty & insured delivery.`,
   });
 }

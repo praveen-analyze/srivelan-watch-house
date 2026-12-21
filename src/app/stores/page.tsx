@@ -8,7 +8,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Our Boutiques & Showrooms",
   description:
-    "Visit Aurelia Horology luxury watch salons in Bengaluru, Chennai, Mumbai, and Hyderabad.",
+    "Visit Sree Velan Watch House luxury watch salons in Bengaluru, Chennai, Mumbai, and Hyderabad.",
 };
 
 export default async function StoresPage() {

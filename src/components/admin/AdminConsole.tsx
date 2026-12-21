@@ -356,7 +356,7 @@ export function AdminConsole() {
   if (loading) {
     return (
       <div className="p-12 text-center text-sm text-[#666666]">
-        Loading Aurelia Executive Admin Console...
+        Loading Sree Velan Executive Admin Console...
       </div>
     );
   }
@@ -845,6 +845,18 @@ export function AdminConsole() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <select
+                      value={o.paymentStatus}
+                      title="Payment status — set to PAID only after matching the UTR in your bank statement"
+                      onChange={(e) =>
+                        mutate("PATCH", { resource: "order", id: o.id, data: { paymentStatus: e.target.value } })
+                      }
+                      className="px-3 py-1.5 border border-[#E5E2DC] bg-white"
+                    >
+                      {["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"].map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
                     <select
                       value={o.status}
                       onChange={(e) =>

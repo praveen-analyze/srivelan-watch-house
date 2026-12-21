@@ -3,14 +3,26 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { generateOrderNumber, getEffectivePrice } from "@/lib/format";
+import { getEffectivePrice } from "@/lib/format";
+import { generateOrderNumber } from "@/lib/order-number";
+import { expireStaleOrders } from "@/lib/inventory";
+import { rateLimit } from "@/lib/rate-limit";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
+
+// Merchant UPI ID the customer pays to. Set UPI_ID in the environment.
+const MERCHANT_UPI_ID = process.env.UPI_ID || "epraveen952@oksbi";
+const MERCHANT_NAME = process.env.UPI_PAYEE_NAME || "Sree Velan Watch House";
 
 const checkoutSchema = z.object({
   paymentMethod: z.literal("GPAY"),
   upiId: z.string().trim().optional(),
-  upiRef: z.string().trim().optional(),
+  upiRef: z
+    .string()
+    .trim()
+    .regex(/^\d{12}$/, "UTR must be the 12-digit UPI reference number")
+    .optional()
+    .or(z.literal("")),
   couponCode: z.string().trim().optional(),
   email: z.string().trim().email("Valid email is required"),
   shippingAddress: z.object({
@@ -42,8 +54,44 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const limited = rateLimit(req, "checkout", 10, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  // Things we must undo if anything fails after they were applied.
+  const reservedSoFar: Array<{ productId: string; quantity: number }> = [];
+  let couponIdUsed: string | null = null;
+  let orderId: string | null = null;
+  const db = isDatabaseConfigured() ? await getDb().catch(() => null) : null;
+
+  const rollback = async () => {
+    if (!db) return;
+    const at = new Date();
+    for (const rev of reservedSoFar) {
+      await db
+        .collection("inventories")
+        .updateOne({ productId: rev.productId } as never, {
+          $inc: { reserved: -rev.quantity },
+          $set: { updatedAt: at },
+        })
+        .catch(() => undefined);
+    }
+    if (couponIdUsed) {
+      await db
+        .collection("coupons")
+        .updateOne({ _id: couponIdUsed } as never, { $inc: { usedCount: -1 } })
+        .catch(() => undefined);
+    }
+    if (orderId) {
+      await db.collection("order_items").deleteMany({ orderId } as never).catch(() => undefined);
+      await db.collection("payments").deleteMany({ orderId } as never).catch(() => undefined);
+      await db.collection("orders").deleteOne({ _id: orderId } as never).catch(() => undefined);
+    }
+  };
+
   try {
-    const parsed = checkoutSchema.safeParse(await req.json());
+    if (!db) throw new Error("DB_UNAVAILABLE");
+
+    const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid checkout payload" },
@@ -52,10 +100,17 @@ export async function POST(req: NextRequest) {
     }
 
     const payload = parsed.data;
-    const db = await getDb();
     const user = await getCurrentUserProfile();
 
-    const productIds = payload.items.map((i) => i.productId);
+    // Give back stock held by abandoned, unpaid orders before checking availability.
+    await expireStaleOrders(db).catch((e) => console.error("Expire stale orders failed:", e));
+
+    // Merge duplicate product lines so stock is checked against the combined quantity.
+    const merged = new Map<string, number>();
+    for (const i of payload.items) merged.set(i.productId, (merged.get(i.productId) ?? 0) + i.quantity);
+    const items = [...merged.entries()].map(([productId, quantity]) => ({ productId, quantity }));
+    const productIds = items.map((i) => i.productId);
+
     const [products, inventories, images] = await Promise.all([
       db
         .collection<{
@@ -69,12 +124,7 @@ export async function POST(req: NextRequest) {
         .find({ _id: { $in: productIds }, isActive: true })
         .toArray(),
       db
-        .collection<{
-          _id: string;
-          productId: string;
-          quantity: number;
-          reserved?: number;
-        }>("inventories")
+        .collection<{ _id: string; productId: string; quantity: number; reserved?: number }>("inventories")
         .find({ productId: { $in: productIds } })
         .toArray(),
       db
@@ -86,19 +136,15 @@ export async function POST(req: NextRequest) {
     const invMap = new Map(inventories.map((i) => [i.productId, i]));
     const imgMap = new Map<string, string>();
     for (const im of images) {
-      if (im.isPrimary || !imgMap.has(im.productId)) {
-        imgMap.set(im.productId, im.url);
-      }
+      if (im.isPrimary || !imgMap.has(im.productId)) imgMap.set(im.productId, im.url);
     }
 
-    const lineItems = payload.items.map((item) => {
+    const lineItems = items.map((item) => {
       const product = products.find((p) => p._id === item.productId);
       if (!product) throw new Error(`PRODUCT_NOT_FOUND:${item.productId}`);
       const inv = invMap.get(product._id);
       const available = Math.max(0, (inv?.quantity ?? 0) - (inv?.reserved ?? 0));
-      if (available < item.quantity) {
-        throw new Error(`OUT_OF_STOCK:${product.name}`);
-      }
+      if (available < item.quantity) throw new Error(`OUT_OF_STOCK:${product.name}`);
       const unitPrice = getEffectivePrice(product.price, product.discountPrice);
       return {
         product,
@@ -106,7 +152,6 @@ export async function POST(req: NextRequest) {
         quantity: item.quantity,
         unitPrice,
         totalPrice: unitPrice * item.quantity,
-        inventory: inv,
       };
     });
 
@@ -114,30 +159,28 @@ export async function POST(req: NextRequest) {
 
     let discountAmount = 0;
     let couponCode: string | null = null;
-    let couponId: string | null = null;
     if (payload.couponCode) {
-      const coupon = await db.collection<{
-        _id: string;
-        code: string;
-        discountType: "PERCENTAGE" | "FIXED";
-        discountValue: number;
-        minOrderAmount?: number;
-        minOrderValue?: number;
-        maxDiscount?: number | null;
-        usageLimit?: number | null;
-        usedCount?: number;
-        expiresAt?: Date | string | null;
-        isActive: boolean;
-      }>("coupons").findOne({ code: payload.couponCode.trim().toUpperCase() });
+      const coupon = await db
+        .collection<{
+          _id: string;
+          code: string;
+          discountType: "PERCENTAGE" | "FIXED";
+          discountValue: number;
+          minOrderAmount?: number;
+          minOrderValue?: number;
+          maxDiscount?: number | null;
+          usageLimit?: number | null;
+          usedCount?: number;
+          expiresAt?: Date | string | null;
+          isActive: boolean;
+        }>("coupons")
+        .findOne({ code: payload.couponCode.trim().toUpperCase() });
 
       if (!coupon || !coupon.isActive) {
         return NextResponse.json({ error: "Coupon is invalid or inactive." }, { status: 400 });
       }
       if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
         return NextResponse.json({ error: "Coupon has expired." }, { status: 400 });
-      }
-      if (coupon.usageLimit && (coupon.usedCount ?? 0) >= coupon.usageLimit) {
-        return NextResponse.json({ error: "Coupon usage limit reached." }, { status: 400 });
       }
       const minOrder = coupon.minOrderAmount ?? coupon.minOrderValue ?? 0;
       if (subtotal < minOrder) {
@@ -146,6 +189,27 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+
+      // Atomic redemption: the usage-limit check and the increment are one operation,
+      // so two simultaneous orders cannot both take the last redemption.
+      const claimed = await db.collection("coupons").updateOne(
+        {
+          _id: coupon._id,
+          isActive: true,
+          $expr: {
+            $or: [
+              { $not: ["$usageLimit"] },
+              { $lt: [{ $ifNull: ["$usedCount", 0] }, "$usageLimit"] },
+            ],
+          },
+        } as never,
+        { $inc: { usedCount: 1 }, $set: { updatedAt: new Date() } }
+      );
+      if (claimed.modifiedCount === 0) {
+        return NextResponse.json({ error: "Coupon usage limit reached." }, { status: 400 });
+      }
+      couponIdUsed = coupon._id;
+
       discountAmount =
         coupon.discountType === "PERCENTAGE"
           ? Math.round((subtotal * coupon.discountValue) / 100)
@@ -153,35 +217,16 @@ export async function POST(req: NextRequest) {
       if (coupon.maxDiscount) discountAmount = Math.min(discountAmount, coupon.maxDiscount);
       discountAmount = Math.max(0, Math.min(discountAmount, subtotal));
       couponCode = coupon.code;
-      couponId = coupon._id;
     }
 
     const shippingAmount = subtotal >= 5000 ? 0 : 250;
     const totalAmount = Math.max(1, subtotal - discountAmount + shippingAmount);
     const orderNumber = generateOrderNumber();
-    const orderId = newId();
+    orderId = newId();
     const now = new Date();
 
-    if (payload.saveAddress && user) {
-      await db.collection("addresses").insertOne({
-        _id: newId(),
-        userId: user.id,
-        fullName: payload.shippingAddress.fullName,
-        phone: payload.shippingAddress.phone,
-        addressLine1: payload.shippingAddress.addressLine1,
-        addressLine2: payload.shippingAddress.addressLine2 || null,
-        city: payload.shippingAddress.city,
-        state: payload.shippingAddress.state,
-        postalCode: payload.shippingAddress.postalCode,
-        country: payload.shippingAddress.country || "India",
-        isDefault: false,
-        createdAt: now,
-        updatedAt: now,
-      } as never);
-    }
-
-    // Reserve inventory atomically per line item
-    const reservedSoFar: Array<{ productId: string; quantity: number }> = [];
+    // Reserve stock atomically per line. It stays reserved until the payment is
+    // verified (then deducted) or the order is cancelled / expires (then released).
     for (const line of lineItems) {
       const res = await db.collection("inventories").updateOne(
         {
@@ -192,25 +237,19 @@ export async function POST(req: NextRequest) {
         } as never,
         { $inc: { reserved: line.quantity }, $set: { updatedAt: now } }
       );
-      if (res.matchedCount === 0) {
-        for (const rev of reservedSoFar) {
-          await db.collection("inventories").updateOne(
-            { productId: rev.productId } as never,
-            { $inc: { reserved: -rev.quantity }, $set: { updatedAt: new Date() } }
-          );
-        }
-        throw new Error(`OUT_OF_STOCK:${line.product.name}`);
-      }
+      if (res.matchedCount === 0) throw new Error(`OUT_OF_STOCK:${line.product.name}`);
       reservedSoFar.push({ productId: line.product._id, quantity: line.quantity });
     }
 
-    const orderDoc = {
+    const hasUtr = Boolean(payload.upiRef);
+    await db.collection("orders").insertOne({
       _id: orderId,
       orderNumber,
       userId: user?.id ?? null,
       guestEmail: user?.email ? null : payload.email.toLowerCase(),
-      status: "CONFIRMED",
+      status: "PENDING",
       paymentStatus: "PENDING",
+      stockState: "RESERVED",
       paymentMethod: payload.paymentMethod,
       currency: "INR",
       subtotal,
@@ -221,12 +260,11 @@ export async function POST(req: NextRequest) {
       shippingAddress: payload.shippingAddress,
       trackingNumber: null,
       trackingCourier: null,
-      notes: payload.upiRef ? `GPay UTR: ${payload.upiRef}` : null,
+      notes: hasUtr ? `GPay UTR (customer supplied, unverified): ${payload.upiRef}` : null,
       createdAt: now,
       updatedAt: now,
-    };
+    } as never);
 
-    await db.collection("orders").insertOne(orderDoc as never);
     await db.collection("order_items").insertMany(
       lineItems.map((line) => ({
         _id: newId(),
@@ -242,20 +280,6 @@ export async function POST(req: NextRequest) {
       })) as never[]
     );
 
-    // Finalize inventory & clear cart for the GPay order
-    for (const line of lineItems) {
-      await db.collection("inventories").updateOne(
-        { productId: line.product._id } as never,
-        { $inc: { quantity: -line.quantity, reserved: -line.quantity }, $set: { updatedAt: new Date() } }
-      );
-    }
-    if (couponId) {
-      await db.collection("coupons").updateOne(
-        { _id: couponId } as never,
-        { $inc: { usedCount: 1 }, $set: { updatedAt: new Date() } }
-      );
-    }
-
     await db.collection("payments").insertOne({
       _id: newId(),
       orderId,
@@ -269,35 +293,65 @@ export async function POST(req: NextRequest) {
       updatedAt: now,
     } as never);
 
-    const cookieStore = await cookies();
-    const guestToken = cookieStore.get(GUEST_COOKIE)?.value;
-    if (user) {
-      const cart = await db.collection<{ _id: string }>("carts").findOne({ userId: user.id });
-      if (cart) {
-        await db.collection("cart_items").deleteMany({ cartId: cart._id });
-        await db.collection<{ _id: string }>("carts").updateOne({ _id: cart._id }, { $set: { updatedAt: new Date() } });
+    // From here on the order exists; failures below must not undo it.
+    reservedSoFar.length = 0;
+    couponIdUsed = null;
+    const createdOrderId = orderId;
+    orderId = null;
+
+    try {
+      if (payload.saveAddress && user) {
+        await db.collection("addresses").insertOne({
+          _id: newId(),
+          userId: user.id,
+          fullName: payload.shippingAddress.fullName,
+          phone: payload.shippingAddress.phone,
+          addressLine1: payload.shippingAddress.addressLine1,
+          addressLine2: payload.shippingAddress.addressLine2 || null,
+          city: payload.shippingAddress.city,
+          state: payload.shippingAddress.state,
+          postalCode: payload.shippingAddress.postalCode,
+          country: payload.shippingAddress.country || "India",
+          isDefault: false,
+          createdAt: now,
+          updatedAt: now,
+        } as never);
       }
-    } else if (guestToken) {
-      const cart = await db.collection<{ _id: string }>("carts").findOne({ guestToken });
-      if (cart) {
-        await db.collection("cart_items").deleteMany({ cartId: cart._id });
-        await db.collection<{ _id: string }>("carts").deleteOne({ _id: cart._id });
+
+      const cookieStore = await cookies();
+      const guestToken = cookieStore.get(GUEST_COOKIE)?.value;
+      if (user) {
+        const cart = await db.collection<{ _id: string }>("carts").findOne({ userId: user.id });
+        if (cart) {
+          await db.collection("cart_items").deleteMany({ cartId: cart._id });
+          await db.collection<{ _id: string }>("carts").updateOne({ _id: cart._id }, { $set: { updatedAt: new Date() } });
+        }
+      } else if (guestToken) {
+        const cart = await db.collection<{ _id: string }>("carts").findOne({ guestToken });
+        if (cart) {
+          await db.collection("cart_items").deleteMany({ cartId: cart._id });
+          await db.collection<{ _id: string }>("carts").deleteOne({ _id: cart._id });
+        }
+        cookieStore.delete(GUEST_COOKIE);
       }
-      cookieStore.delete(GUEST_COOKIE);
+    } catch (postErr) {
+      console.error("Post-order cleanup failed (order was created):", postErr);
     }
 
-    const upiDeepLink = `upi://pay?pa=epraveen952@oksbi&pn=${encodeURIComponent("Sree Velan Watch House")}&tn=${encodeURIComponent(`Order ${orderNumber}`)}&am=${totalAmount}&cu=INR`;
+    const upiDeepLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&tn=${encodeURIComponent(`Order ${orderNumber}`)}&am=${totalAmount}&cu=INR`;
 
     return NextResponse.json({
       ok: true,
       paymentMethod: payload.paymentMethod,
-      orderId,
+      orderId: createdOrderId,
       orderNumber,
       totalAmount,
       upiDeepLink,
+      merchantUpiId: MERCHANT_UPI_ID,
     });
   } catch (err) {
     console.error("Checkout error:", err);
+    await rollback();
     const message = err instanceof Error ? err.message : "Checkout failed";
     if (message.startsWith("OUT_OF_STOCK:")) {
       return NextResponse.json(

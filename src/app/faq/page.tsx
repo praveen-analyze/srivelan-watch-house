@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 const FAQS = [
   {
-    q: "Are all watches sold at Aurelia Horology 100% authentic?",
-    a: "Yes. Aurelia Horology is an authorized retail partner. Every timepiece ships in original manufacturer packaging with a stamped official warranty card and GST invoice.",
+    q: "Are all watches sold at Sree Velan Watch House 100% authentic?",
+    a: "Yes. Sree Velan Watch House is an authorized retail partner. Every timepiece ships in original manufacturer packaging with a stamped official warranty card and GST invoice.",
   },
   {
     q: "How is my watch packaged and insured during transit?",

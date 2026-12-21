@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 
@@ -8,6 +9,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "coupon", 30, 10 * 60 * 1000);
+  if (limited) return limited;
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "Database is not configured yet. Configure MONGODB_URI to validate coupons." },

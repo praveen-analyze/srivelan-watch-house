@@ -4,7 +4,7 @@ import { WatchServicesForm } from "@/components/home/WatchServicesForm";
 
 export const metadata: Metadata = {
   title: "Contact Concierge",
-  description: "Reach Aurelia Horology boutiques, watch concierge, or servicing desk.",
+  description: "Reach Sree Velan Watch House boutiques, watch concierge, or servicing desk.",
 };
 
 export default function ContactPage() {

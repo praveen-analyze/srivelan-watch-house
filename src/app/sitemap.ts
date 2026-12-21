@@ -4,7 +4,7 @@ import { getAllBlogPosts, queryShopProducts } from "@/lib/catalog";
 export const revalidate = 600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://aureliahorology.com";
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const [{ products }, posts] = await Promise.all([
     queryShopProducts({ limit: 48 }),
     getAllBlogPosts(),

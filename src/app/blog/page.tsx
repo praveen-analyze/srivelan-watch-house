@@ -8,7 +8,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Watch Stories & Buying Guides",
   description:
-    "Editorial stories, mechanical movement comparisons, and watch maintenance guides from Aurelia Horology.",
+    "Editorial stories, mechanical movement comparisons, and watch maintenance guides from Sree Velan Watch House.",
 };
 
 export default async function BlogIndexPage() {

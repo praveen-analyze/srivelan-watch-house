@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { queryShopProducts, type ShopFilterParams } from "@/lib/catalog";
 
 function extractIntentFilters(text: string): {
@@ -9,8 +10,8 @@ function extractIntentFilters(text: string): {
   const filters: ShopFilterParams = { limit: 3 };
 
   // Extract budget numbers like "30000", "30,000", "30k"
-  const kMatch = lower.match(/under\s*â‚¹?\s*(\d+)\s*k/);
-  const numMatch = lower.match(/under\s*â‚¹?\s*([\d,]+)/);
+  const kMatch = lower.match(/under\s*₹?\s*(\d+)\s*k/);
+  const numMatch = lower.match(/under\s*₹?\s*([\d,]+)/);
   if (kMatch) {
     filters.maxPrice = Number(kMatch[1]) * 1000;
   } else if (numMatch) {
@@ -55,8 +56,11 @@ function extractIntentFilters(text: string): {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "ai-assistant", 20, 10 * 60 * 1000);
+  if (limited) return limited;
   try {
-    const { message } = await req.json();
+    const { message: rawMessage } = await req.json();
+    const message = typeof rawMessage === "string" ? rawMessage.slice(0, 500) : rawMessage;
     if (!message || typeof message !== "string") {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
@@ -75,21 +79,21 @@ export async function POST(req: NextRequest) {
         const catalogContext = products
           .map(
             (p) =>
-              `- ${p.name} (${p.brand.name}, â‚¹${p.discountPrice ?? p.price}, ${p.specification?.movement ?? "Precision"})`
+              `- ${p.name} (${p.brand.name}, ₹${p.discountPrice ?? p.price}, ${p.specification?.movement ?? "Precision"})`
           )
           .join("\n");
 
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
             body: JSON.stringify({
               contents: [
                 {
                   parts: [
                     {
-                      text: `You are a refined luxury horologist concierge at Aurelia Horology. Answer the client's question concisely (2-3 sentences) referencing ONLY these real available watches:\n${catalogContext}\n\nClient message: ${message}`,
+                      text: `You are a refined luxury horologist concierge at Sree Velan Watch House. Answer the client's question concisely (2-3 sentences) referencing ONLY these real available watches:\n${catalogContext}\n\nClient message: ${message}`,
                     },
                   ],
                 },
@@ -111,7 +115,7 @@ export async function POST(req: NextRequest) {
     }
 
     const lower = message.toLowerCase();
-    let reply = `For ${occasionNote}, I recommend starting with these authentic timepieces from our vaultâ€”each backed by an official manufacturer warranty.`;
+    let reply = `For ${occasionNote}, I recommend starting with these authentic timepieces from our vault—each backed by an official manufacturer warranty.`;
     if (lower.includes("powermatic") && lower.includes("solar")) {
       reply =
         "Powermatic 80 is a Swiss mechanical automatic caliber offering an 80-hour weekend-proof reserve powered by wrist motion, whereas Solar (such as Seiko Solar or Citizen Eco-Drive) converts ambient light into quartz precision with months of reserve and zero battery changes.";

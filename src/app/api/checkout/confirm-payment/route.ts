@@ -2,28 +2,33 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 const confirmSchema = z.object({
   orderNumber: z.string().trim().min(1),
   email: z.string().trim().email().optional(),
-  upiRef: z.string().trim().optional(),
+  upiRef: z
+    .string()
+    .trim()
+    .regex(/^\d{12}$/, "Enter the 12-digit UTR / UPI reference shown in your GPay payment details."),
 });
 
 /**
- * Customer confirms they completed the GPay/UPI payment (with an optional UTR).
- * Until this call succeeds the order remains payment-pending and no success
- * message is shown. A payment gateway callback can call the same update later.
+ * The customer reports that they paid and supplies the UTR. We cannot verify a
+ * UPI payment from the browser, so this only moves the order to UNDER_REVIEW.
+ * A store admin matches the UTR against the bank statement and then marks the
+ * order PAID from the admin console (which is what finalises stock).
  */
 export async function POST(req: NextRequest) {
   if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Database is not configured." },
-      { status: 503 }
-    );
+    return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   }
 
+  const limited = rateLimit(req, "confirm-payment", 10, 10 * 60 * 1000);
+  if (limited) return limited;
+
   try {
-    const parsed = confirmSchema.safeParse(await req.json());
+    const parsed = confirmSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid payment confirmation" },
@@ -33,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     const { orderNumber, email, upiRef } = parsed.data;
     const db: any = await getDb();
-    const order = await db.collection("orders").findOne({ orderNumber });
+    const order = await db.collection("orders").findOne({ orderNumber: orderNumber.toUpperCase() });
     if (!order) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
@@ -41,8 +46,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Only GPay orders can be confirmed here." }, { status: 400 });
     }
 
-    // Guest orders are protected by the email used at checkout; signed-in
-    // orders by the MongoDB session that owns them.
     const user = await getCurrentUserProfile();
     const ownsOrder =
       (!!order.userId && !!user && order.userId === user.id) ||
@@ -54,39 +57,51 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (order.paymentStatus !== "PAID") {
-      const now = new Date();
-      await db.collection("payments").updateOne(
-        { orderId: order._id },
-        {
-          $set: {
-            status: "PAID",
-            ...(upiRef ? { upiRef } : {}),
-            updatedAt: now,
-          },
-          $setOnInsert: { method: "GPAY", currency: "INR", amount: order.totalAmount },
-        },
-        { upsert: true }
-      );
-      await db.collection("orders").updateOne(
-        { _id: order._id },
-        {
-          $set: {
-            paymentStatus: "PAID",
-            status: "CONFIRMED",
-            notes: upiRef ? `GPay UTR: ${upiRef}` : order.notes ?? null,
-            updatedAt: now,
-          },
-        }
+    if (order.paymentStatus === "PAID") {
+      return NextResponse.json({ ok: true, orderNumber, paymentStatus: "PAID", orderStatus: order.status });
+    }
+    if (order.status === "CANCELLED" || order.paymentStatus === "FAILED") {
+      return NextResponse.json(
+        { error: "This order was cancelled because payment was not received in time. Please place a new order." },
+        { status: 409 }
       );
     }
+
+    // A UTR is unique to one bank transaction; reject reuse across orders.
+    const reused = await db.collection("payments").findOne({ upiRef, orderId: { $ne: order._id } });
+    if (reused) {
+      return NextResponse.json(
+        { error: "This UTR has already been used for another order." },
+        { status: 409 }
+      );
+    }
+
+    const now = new Date();
+    await db.collection("payments").updateOne(
+      { orderId: order._id },
+      {
+        $set: { status: "UNDER_REVIEW", upiRef, updatedAt: now },
+        $setOnInsert: { method: "GPAY", currency: "INR", amount: order.totalAmount },
+      },
+      { upsert: true }
+    );
+    await db.collection("orders").updateOne(
+      { _id: order._id },
+      {
+        $set: {
+          paymentStatus: "UNDER_REVIEW",
+          notes: `GPay UTR (customer supplied, awaiting verification): ${upiRef}`,
+          updatedAt: now,
+        },
+      }
+    );
 
     return NextResponse.json({
       ok: true,
       orderNumber,
       paymentMethod: "GPAY",
-      paymentStatus: "PAID",
-      orderStatus: "CONFIRMED",
+      paymentStatus: "UNDER_REVIEW",
+      orderStatus: order.status,
     });
   } catch (err) {
     console.error("Payment confirmation error:", err);

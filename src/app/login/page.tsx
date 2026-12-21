@@ -109,7 +109,7 @@ export default function LoginPage() {
             type="password"
             required
             minLength={6}
-            placeholder="Password (min. 6 characters)"
+            placeholder="Password (min. 8 characters)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full px-4 py-3 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"

@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
 
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
   try {
     const db: any = await getDb();
     if (orderNumber && email) {
+    const limited = rateLimit(req, "order-track", 20, 10 * 60 * 1000);
+    if (limited) return limited;
       const normalizedEmail = email.trim().toLowerCase();
       // find user by email for matching
       const user = await db.collection("profiles").findOne({ email: normalizedEmail });

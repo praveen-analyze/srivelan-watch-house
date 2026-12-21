@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
@@ -7,10 +8,12 @@ import { createSessionForUser } from "@/lib/auth";
 const registerSchema = z.object({
   fullName: z.string().trim().min(2, "Full name is required").max(100),
   email: z.string().trim().email("Valid email address is required"),
-  password: z.string().min(6, "Password must be at least 6 characters").max(128),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "register", 5, 60 * 60 * 1000);
+  if (limited) return limited;
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "MongoDB is not configured. Set MONGODB_URI in .env." },

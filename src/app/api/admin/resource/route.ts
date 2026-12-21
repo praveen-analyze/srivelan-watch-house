@@ -2,6 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminUser } from "@/lib/auth";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getDiscountPercent, slugify } from "@/lib/format";
+import { transitionOrderStock } from "@/lib/inventory";
+
+const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+const PAYMENT_STATUSES = ["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"];
+
+class ValidationError extends Error {}
+function need(cond: unknown, message: string): asserts cond {
+  if (!cond) throw new ValidationError(message);
+}
+function str(v: unknown, label: string, max = 5000): string {
+  need(typeof v === "string" && v.trim().length > 0, `${label} is required`);
+  need((v as string).length <= max, `${label} is too long`);
+  return (v as string).trim();
+}
+function num(v: unknown, label: string, min = 0): number {
+  const n = Number(v);
+  need(Number.isFinite(n) && n >= min, `${label} must be a number >= ${min}`);
+  return n;
+}
 
 async function guardAdmin() {
   if (!isDatabaseConfigured()) {
@@ -25,12 +44,15 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
 
   try {
-    const { resource, data } = await req.json();
+    const { resource, data: rawData } = await req.json();
+    need(rawData && typeof rawData === "object", "Missing data");
+    const data = rawData;
     const db = await getDb();
     const now = new Date();
 
     switch (resource) {
       case "brand": {
+        str(data.name, "Brand name", 120);
         const doc = {
           _id: newId(),
           name: data.name,
@@ -49,6 +71,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "category": {
+        str(data.name, "Category name", 120);
         const doc = {
           _id: newId(),
           name: data.name,
@@ -63,6 +86,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "banner": {
+        str(data.placement, "Placement", 60);
+        str(data.title, "Title", 200);
         const doc = {
           _id: newId(),
           placement: data.placement,
@@ -82,6 +107,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "coupon": {
+        str(data.code, "Coupon code", 32);
+        const dv = num(data.discountValue, "Discount value", 0);
+        need(data.discountType === undefined || ["PERCENTAGE", "FIXED"].includes(data.discountType), "Invalid discount type");
+        need((data.discountType ?? "PERCENTAGE") !== "PERCENTAGE" || dv <= 100, "Percentage discount cannot exceed 100");
         const minOrderAmount = Number(data.minOrderAmount ?? data.minOrderValue ?? 0);
         const doc = {
           _id: newId(),
@@ -103,6 +132,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "blog": {
+        str(data.title, "Title", 200);
+        str(data.excerpt, "Excerpt", 500);
+        str(data.content, "Content", 100000);
         const doc = {
           _id: newId(),
           title: data.title,
@@ -111,7 +143,7 @@ export async function POST(req: NextRequest) {
           content: data.content,
           coverImage: data.coverImage || "/images/watchmaker-craft.jpg",
           category: data.category || "Watch Guide",
-          authorName: data.authorName || "Aurelia Editorial",
+          authorName: data.authorName || "Sree Velan Editorial",
           readTime: data.readTime || "4 min read",
           isPublished: data.isPublished !== false,
           publishedAt: new Date(data.publishedAt || Date.now()),
@@ -124,6 +156,11 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "store": {
+        str(data.name, "Store name", 150);
+        str(data.city, "City", 80);
+        str(data.state, "State", 80);
+        str(data.address, "Address", 300);
+        str(data.phone, "Phone", 40);
         const doc = {
           _id: newId(),
           name: data.name,
@@ -145,7 +182,15 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: { ...doc, id: doc._id } }, { status: 201 });
       }
       case "product": {
-        const price = Number(data.price);
+        str(data.name, "Product name", 200);
+        str(data.sku, "SKU", 60);
+        str(data.brandId, "Brand", 80);
+        str(data.categoryId, "Category", 80);
+        str(data.description, "Description", 20000);
+        const price = num(data.price, "Price", 1);
+        if (data.discountPrice) need(num(data.discountPrice, "Discount price", 0) < price, "Discount price must be lower than price");
+        need(await db.collection("brands").findOne(idFilter(data.brandId)), "Selected brand does not exist");
+        need(await db.collection("categories").findOne(idFilter(data.categoryId)), "Selected category does not exist");
         const discountPrice = data.discountPrice ? Number(data.discountPrice) : null;
         const discountPercent = getDiscountPercent(price, discountPrice);
         const productId = newId();
@@ -169,7 +214,7 @@ export async function POST(req: NextRequest) {
           isActive: data.isActive !== false,
           ratingAvg: 4.8,
           reviewCount: 0,
-          seoTitle: data.seoTitle || `${data.name} | Aurelia Horology`,
+          seoTitle: data.seoTitle || `${data.name} | Sree Velan Watch House`,
           seoDescription: data.seoDescription || data.shortSummary || null,
           createdAt: now,
           updatedAt: now,
@@ -225,6 +270,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
     }
   } catch (err) {
+    if (err instanceof ValidationError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error("Admin POST error:", err);
     return NextResponse.json({ error: "Failed to create resource" }, { status: 500 });
   }
@@ -314,7 +360,15 @@ export async function PATCH(req: NextRequest) {
           { upsert: true }
         );
         break;
-      case "order":
+      case "order": {
+        need(data.status === undefined || ORDER_STATUSES.includes(data.status), "Invalid order status");
+        need(data.paymentStatus === undefined || PAYMENT_STATUSES.includes(data.paymentStatus), "Invalid payment status");
+        const order: any = await db.collection("orders").findOne(idFilter(id));
+        need(order, "Order not found");
+        const nextStatus = data.status ?? order.status;
+        const nextPayment = data.paymentStatus ?? order.paymentStatus;
+        need(!(order.stockState === "RELEASED" && nextStatus !== "CANCELLED" && nextPayment !== "FAILED"), "This order was cancelled and its stock released; ask the customer to place a new order.");
+
         await db.collection("orders").updateOne(idFilter(id), {
           $set: setFields({
             status: data.status,
@@ -323,7 +377,21 @@ export async function PATCH(req: NextRequest) {
             trackingCourier: data.trackingCourier,
           }),
         });
+
+        // Keep stock and payment records in step with the order.
+        if (nextStatus === "CANCELLED" || nextPayment === "FAILED" || nextPayment === "REFUNDED") {
+          await transitionOrderStock(db, order, "RELEASED");
+        } else if (nextPayment === "PAID") {
+          await transitionOrderStock(db, order, "DEDUCTED");
+          if (order.status === "PENDING" && data.status === undefined) {
+            await db.collection("orders").updateOne(idFilter(id), { $set: { status: "CONFIRMED", updatedAt: now } });
+          }
+        }
+        if (data.paymentStatus !== undefined) {
+          await db.collection("payments").updateOne({ orderId: id } as never, { $set: { status: data.paymentStatus, updatedAt: now } });
+        }
         break;
+      }
       case "enquiry":
         await db.collection("service_enquiries").updateOne(idFilter(id), {
           $set: setFields({ status: data.status }),
@@ -370,6 +438,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    if (err instanceof ValidationError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error("Admin PATCH error:", err);
     return NextResponse.json({ error: "Failed to update resource" }, { status: 500 });
   }
@@ -393,9 +462,11 @@ export async function DELETE(req: NextRequest) {
 
     switch (resource) {
       case "brand":
+        need(!(await db.collection("products").findOne({ brandId: id } as never)), "Brand still has products; reassign or delete them first");
         await db.collection("brands").deleteOne(idFilter(id));
         break;
       case "category":
+        need(!(await db.collection("products").findOne({ categoryId: id } as never)), "Category still has products; reassign or delete them first");
         await db.collection("categories").deleteOne(idFilter(id));
         break;
       case "banner":
@@ -414,6 +485,7 @@ export async function DELETE(req: NextRequest) {
         await db.collection("reviews").deleteOne(idFilter(id));
         break;
       case "product":
+        await db.collection("reviews").deleteMany({ productId: id } as never);
         await db.collection("product_images").deleteMany({ productId: id } as never);
         await db.collection("specifications").deleteMany({ productId: id } as never);
         await db.collection("inventories").deleteMany({ productId: id } as never);
@@ -426,6 +498,7 @@ export async function DELETE(req: NextRequest) {
     }
     return NextResponse.json({ ok: true });
   } catch (err) {
+    if (err instanceof ValidationError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error("Admin DELETE error:", err);
     return NextResponse.json({ error: "Failed to delete resource" }, { status: 500 });
   }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Aurelia Horology",
+  title: "About Sree Velan Watch House",
   description:
     "Four decades of authorized watch retailing, certified Swiss & Japanese watch servicing, and collector trust.",
 };
@@ -36,7 +36,7 @@ export default function AboutPage() {
             Authorized Retail & Certified Servicing
           </h2>
           <p className="text-sm text-[#555555] leading-relaxed">
-            Every watch offered at Aurelia Horology is acquired directly from official brand subsidiaries—never grey-market stock. Each timepiece undergoes a 12-point inspection before dispatch and ships with an official stamped manufacturer warranty card.
+            Every watch offered at Sree Velan Watch House is acquired directly from official brand subsidiaries—never grey-market stock. Each timepiece undergoes a 12-point inspection before dispatch and ships with an official stamped manufacturer warranty card.
           </p>
           <p className="text-sm text-[#555555] leading-relaxed">
             Our dedicated service ateliers provide ultrasonic refinishing, pressure testing, and caliber overhauls with genuine spare parts.

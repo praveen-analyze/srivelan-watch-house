@@ -22,7 +22,7 @@ export function WatchAssistantDrawer() {
     {
       role: "assistant",
       content:
-        "Welcome to Aurelia Horology. Tell me your budget, occasion (formal, diver, daily office, or gifting), or preferred dial/movement, and I will curate authentic watches for you.",
+        "Welcome to Sree Velan Watch House. Tell me your budget, occasion (formal, diver, daily office, or gifting), or preferred dial/movement, and I will curate authentic watches for you.",
     },
   ]);
 
@@ -166,7 +166,7 @@ export function WatchAssistantDrawer() {
 
           {loading && (
             <div className="text-xs text-[#666666] italic">
-              Consulting Aurelia watch catalog...
+              Consulting Sree Velan watch catalog...
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { queryShopProducts, type ShopFilterParams } from "@/lib/catalog";
 
 function parseNaturalLanguageFilters(query: string): {
@@ -9,14 +10,14 @@ function parseNaturalLanguageFilters(query: string): {
   const filters: ShopFilterParams = { limit: 6 };
   const notes: string[] = [];
 
-  const kMatch = lower.match(/(?:under|below|<)\s*â‚¹?\s*(\d+)\s*k/);
-  const numMatch = lower.match(/(?:under|below|<)\s*â‚¹?\s*([\d,]+)/);
+  const kMatch = lower.match(/(?:under|below|<)\s*₹?\s*(\d+)\s*k/);
+  const numMatch = lower.match(/(?:under|below|<)\s*₹?\s*([\d,]+)/);
   if (kMatch) {
     filters.maxPrice = Number(kMatch[1]) * 1000;
-    notes.push(`Max â‚¹${filters.maxPrice.toLocaleString("en-IN")}`);
+    notes.push(`Max ₹${filters.maxPrice.toLocaleString("en-IN")}`);
   } else if (numMatch) {
     filters.maxPrice = Number(numMatch[1].replace(/,/g, ""));
-    notes.push(`Max â‚¹${filters.maxPrice.toLocaleString("en-IN")}`);
+    notes.push(`Max ₹${filters.maxPrice.toLocaleString("en-IN")}`);
   }
 
   for (const brand of ["tissot", "seiko", "citizen", "casio", "rado", "longines", "titan", "fossil", "michael-kors", "omega"]) {
@@ -65,13 +66,16 @@ function parseNaturalLanguageFilters(query: string): {
 
   return {
     filters,
-    explanation: notes.join(" â€¢ "),
+    explanation: notes.join(" • "),
   };
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "ai-search", 40, 10 * 60 * 1000);
+  if (limited) return limited;
   try {
-    const { query } = await req.json();
+    const body = await req.json();
+    const query = typeof body?.query === "string" ? body.query.slice(0, 200) : body?.query;
     if (!query || typeof query !== "string") {
       return NextResponse.json({ error: "Query is required" }, { status: 400 });
     }

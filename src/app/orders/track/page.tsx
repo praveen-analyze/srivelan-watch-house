@@ -60,7 +60,7 @@ export default function OrderTrackingPage() {
             Track Your Timepiece Order
           </h1>
           <p className="text-sm text-[#666666]">
-            Enter your Aurelia order reference and email address to view live dispatch progress.
+            Enter your Sree Velan order reference and email address to view live dispatch progress.
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function OrderTrackingPage() {
           <input
             type="text"
             required
-            placeholder="Order Number (e.g., AUR-261217-12345)"
+            placeholder="Order Number (e.g., SVW-261217-123456)"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
             className="w-full px-4 py-3 text-sm bg-white border border-[#E5E2DC] outline-none"
