@@ -94,6 +94,7 @@ export async function GET() {
     const hydratedProducts = (products as any[]).map((p) => ({
       ...p,
       id: p._id,
+      colorVariants: Array.isArray(p.colorVariants) ? p.colorVariants : [],
       brand: bMap.get(p.brandId) ? { ...bMap.get(p.brandId), id: p.brandId } : { id: p.brandId, name: "Unknown" },
       category: cMap.get(p.categoryId) ? { ...cMap.get(p.categoryId), id: p.categoryId } : { id: p.categoryId, name: "Watches" },
       images: (imgMap.get(p._id) ?? []).sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)),

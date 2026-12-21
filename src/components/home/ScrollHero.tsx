@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { blurFor } from "@/lib/blur-data";
+import { isDynamicImage } from "@/lib/format";
 import { HERO_POSTER, HERO_VIDEO } from "@/lib/hero-video";
 import type { StorefrontBanner } from "@/lib/types";
 
@@ -164,8 +165,9 @@ export function ScrollHero({ banner, tiers }: { banner: StorefrontBanner; tiers:
           fill
           preload
           fetchPriority="high"
-          placeholder="blur"
-          blurDataURL={blurFor(poster)}
+          unoptimized={isDynamicImage(poster)}
+          placeholder={isDynamicImage(poster) ? "empty" : "blur"}
+          blurDataURL={isDynamicImage(poster) ? undefined : blurFor(poster)}
           sizes="100vw"
           className="object-cover object-center"
         />

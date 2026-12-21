@@ -158,7 +158,12 @@ export default function CheckoutPage() {
           upiRef: /^\d{12}$/.test(upiRef.trim()) ? upiRef.trim() : undefined,
           couponCode: appliedCoupon?.code,
           shippingAddress: address,
-          items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          items: cart.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+            colorName: i.colorName ?? null,
+            colorHex: i.colorHex ?? null,
+          })),
           saveAddress: true,
         }),
       });
@@ -301,14 +306,8 @@ export default function CheckoutPage() {
 
           <div className="flex flex-wrap justify-center gap-3 pt-4">
             <Link
-              href={`/orders/track?order=${completedOrder.orderNumber}`}
-              className="px-6 py-3 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase"
-            >
-              Track Order
-            </Link>
-            <Link
               href="/shop"
-              className="px-6 py-3 border border-[#111111] text-xs tracking-[0.18em] uppercase"
+              className="px-6 py-3 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase"
             >
               Continue Shopping
             </Link>
@@ -543,11 +542,14 @@ export default function CheckoutPage() {
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
                   {cart.map((item) => (
                     <div
-                      key={item.productId}
+                      key={`${item.productId}-${item.colorName ?? "default"}`}
                       className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E6E6E6]"
                     >
                       <div>
-                        <p className="font-medium text-[#111111]">{item.name}</p>
+                        <p className="font-medium text-[#111111]">
+                          {item.name}
+                          {item.colorName ? ` (${item.colorName})` : ""}
+                        </p>
                         <p className="text-[#666666]">Qty: {item.quantity}</p>
                       </div>
                       <span className="font-semibold">

@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
-import { formatINR, getEffectivePrice } from "@/lib/format";
+import { formatINR, getEffectivePrice, isDynamicImage } from "@/lib/format";
 
 export function CartDrawer() {
   const {
@@ -88,7 +88,7 @@ export function CartDrawer() {
               const unit = getEffectivePrice(item.price, item.discountPrice);
               return (
                 <div
-                  key={item.productId}
+                  key={`${item.productId}-${item.colorName ?? "default"}`}
                   className="flex gap-4 pb-5 border-b border-[#EEEEEE]"
                 >
                   <Link
@@ -100,6 +100,7 @@ export function CartDrawer() {
                       src={item.image}
                       alt={item.name}
                       fill
+                      unoptimized={isDynamicImage(item.image)}
                       className="object-cover"
                       sizes="80px"
                     />
@@ -116,6 +117,15 @@ export function CartDrawer() {
                     >
                       {item.name}
                     </Link>
+                    {item.colorName && (
+                      <p className="inline-flex items-center gap-1.5 text-[11px] text-[#555555] mt-0.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
+                          style={{ backgroundColor: item.colorHex || "#111111" }}
+                        />
+                        {item.colorName}
+                      </p>
+                    )}
                     <p className="text-xs font-semibold text-[#111111] mt-1">
                       {formatINR(unit * item.quantity)}
                     </p>
@@ -125,7 +135,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateCartQuantity(item.productId, item.quantity - 1)
+                            updateCartQuantity(item.productId, item.quantity - 1, item.colorName)
                           }
                           aria-label="Decrease quantity"
                           className="w-7 h-7 flex items-center justify-center hover:bg-[#F7F7F7]"
@@ -138,7 +148,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateCartQuantity(item.productId, item.quantity + 1)
+                            updateCartQuantity(item.productId, item.quantity + 1, item.colorName)
                           }
                           aria-label="Increase quantity"
                           className="w-7 h-7 flex items-center justify-center hover:bg-[#F7F7F7]"
@@ -149,7 +159,7 @@ export function CartDrawer() {
 
                       <button
                         type="button"
-                        onClick={() => removeFromCart(item.productId)}
+                        onClick={() => removeFromCart(item.productId, item.colorName)}
                         aria-label="Remove item"
                         className="text-[#888888] hover:text-red-700 p-1"
                       >

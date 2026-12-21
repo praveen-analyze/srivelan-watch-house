@@ -1,12 +1,12 @@
 "use client";
 
-import { ViewTransition } from "react";
+import { useState, ViewTransition } from "react";
 import Image from "next/image";
 import { blurFor } from "@/lib/blur-data";
 import Link from "next/link";
 import { Eye, Heart, Star } from "lucide-react";
 import type { WatchProduct } from "@/lib/types";
-import { formatINR, getDiscountPercent, getEffectivePrice } from "@/lib/format";
+import { formatINR, getDiscountPercent, getEffectivePrice, isDynamicImage } from "@/lib/format";
 import { useStore } from "@/components/providers/StoreProvider";
 
 interface WatchCardProps {
@@ -15,7 +15,15 @@ interface WatchCardProps {
 
 export function WatchCard({ product }: WatchCardProps) {
   const { addToCart, isWishlisted, toggleWishlist, setQuickViewProduct } = useStore();
+  const variants = (product.colorVariants ?? []).filter((v) => v && v.colorName && v.imageUrl);
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(
+    variants[0]?.id ?? null
+  );
+  const selectedColor =
+    variants.find((v) => v.id === selectedColorId) ?? variants[0] ?? null;
+
   const primaryImage =
+    selectedColor?.imageUrl ??
     product.images.find((i) => i.isPrimary)?.url ??
     product.images[0]?.url ??
     "/images/watch-steel-blue.jpg";
@@ -32,11 +40,12 @@ export function WatchCard({ product }: WatchCardProps) {
         <Link href={`/watches/${product.slug}`} className="relative block h-full w-full">
           <Image
             src={primaryImage}
-            alt={product.name}
+            alt={selectedColor ? `${product.name} — ${selectedColor.colorName}` : product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            placeholder="blur"
-            blurDataURL={blurFor(primaryImage)}
+            unoptimized={isDynamicImage(primaryImage)}
+            placeholder={isDynamicImage(primaryImage) ? "empty" : "blur"}
+            blurDataURL={isDynamicImage(primaryImage) ? undefined : blurFor(primaryImage)}
             className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
           />
         </Link>
@@ -102,10 +111,32 @@ export function WatchCard({ product }: WatchCardProps) {
           )}
         </div>
 
+        {variants.length > 0 && (
+          <div className="flex items-center justify-center gap-1.5 py-0.5">
+            {variants.map((v) => {
+              const active = selectedColor?.id === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  title={v.colorName}
+                  aria-label={`Select colour ${v.colorName}`}
+                  aria-pressed={active}
+                  onClick={() => setSelectedColorId(v.id)}
+                  className={`w-4 h-4 rounded-full border transition-transform ${
+                    active ? "border-[#111111] ring-1 ring-[#111111] scale-110" : "border-black/25"
+                  }`}
+                  style={{ backgroundColor: v.colorHex }}
+                />
+              );
+            })}
+          </div>
+        )}
+
         <button
           type="button"
           disabled={soldOut}
-          onClick={() => addToCart(product, 1)}
+          onClick={() => addToCart(product, 1, selectedColor)}
           className="mt-1.5 w-full py-2.5 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white disabled:border-[#CCCCCC] disabled:text-[#AAAAAA] disabled:hover:bg-transparent text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors"
         >
           {soldOut ? "Sold out" : "Add to cart"}

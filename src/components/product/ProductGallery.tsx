@@ -3,6 +3,7 @@
 import { useState, ViewTransition } from "react";
 import Image from "next/image";
 import { blurFor } from "@/lib/blur-data";
+import { isDynamicImage } from "@/lib/format";
 import { ZoomIn } from "lucide-react";
 
 interface GalleryImage {
@@ -15,19 +16,37 @@ export function ProductGallery({
   images,
   productName,
   viewName,
+  activeImageUrl,
+  activeToken = null,
 }: {
   images: GalleryImage[];
   productName: string;
   viewName?: string;
+  activeImageUrl?: string | null;
+  activeToken?: string | null;
 }) {
   const safeImages = images.length
     ? images
     : [{ id: "default", url: "/images/watch-steel-blue.jpg", alt: productName }];
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const matchedIdx = activeImageUrl
+    ? safeImages.findIndex((i) => i.url === activeImageUrl)
+    : -1;
+  const fallbackIdx = matchedIdx >= 0 ? matchedIdx : 0;
+
+  const [selection, setSelection] = useState<{ token: string | null; idx: number }>({
+    token: activeToken,
+    idx: fallbackIdx,
+  });
   const [zoomActive, setZoomActive] = useState(false);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
 
-  const current = safeImages[selectedIdx] ?? safeImages[0];
+  const userPickedThisToken = selection.token === activeToken;
+  const effectiveIdx = userPickedThisToken ? selection.idx : fallbackIdx;
+  const showOverride =
+    Boolean(activeImageUrl) && matchedIdx < 0 && !userPickedThisToken;
+  const current = showOverride && activeImageUrl
+    ? { id: `override-${activeImageUrl}`, url: activeImageUrl, alt: productName }
+    : (safeImages[effectiveIdx] ?? safeImages[0]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -52,8 +71,9 @@ export function ProductGallery({
           fill
           preload
           fetchPriority="high"
-          placeholder="blur"
-          blurDataURL={blurFor(current.url)}
+          unoptimized={isDynamicImage(current.url)}
+          placeholder={isDynamicImage(current.url) ? "empty" : "blur"}
+          blurDataURL={isDynamicImage(current.url) ? undefined : blurFor(current.url)}
           sizes="(max-width: 1024px) 100vw, 50vw"
           style={{
             transformOrigin: `${origin.x}% ${origin.y}%`,
@@ -75,9 +95,11 @@ export function ProductGallery({
             <button
               key={img.id}
               type="button"
-              onClick={() => setSelectedIdx(idx)}
+              onClick={() => {
+                setSelection({ token: activeToken, idx });
+              }}
               className={`relative aspect-square bg-[#F7F7F7] border overflow-hidden transition-colors ${
-                idx === selectedIdx
+                !showOverride && idx === effectiveIdx
                   ? "border-[#111111] ring-1 ring-[#111111]"
                   : "border-[#E6E6E6] hover:border-[#E0A526]"
               }`}
@@ -86,6 +108,7 @@ export function ProductGallery({
                 src={img.url}
                 alt={img.alt || `${productName} view ${idx + 1}`}
                 fill
+                unoptimized={isDynamicImage(img.url)}
                 sizes="120px"
                 className="object-cover"
               />

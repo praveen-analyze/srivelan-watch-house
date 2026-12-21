@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { usePresence } from "@/lib/use-presence";
 import Image from "next/image";
 import { blurFor } from "@/lib/blur-data";
 import Link from "next/link";
 import { Heart, ShieldCheck, ShoppingBag, X } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
-import { formatINR, getDiscountPercent, getEffectivePrice } from "@/lib/format";
+import { formatINR, getDiscountPercent, getEffectivePrice, isDynamicImage } from "@/lib/format";
 
 export function QuickViewModal() {
   const {
@@ -18,10 +19,15 @@ export function QuickViewModal() {
   } = useStore();
 
   const { value: quickViewProduct, closing } = usePresence(liveProduct);
+  const [selectedColorMap, setSelectedColorMap] = useState<Record<string, string>>({});
   if (!quickViewProduct) return null;
 
   const p = quickViewProduct;
+  const variants = (p.colorVariants ?? []).filter((v) => v && v.colorName && v.imageUrl);
+  const activeColorId = selectedColorMap[p.id] ?? variants[0]?.id ?? null;
+  const selectedColor = variants.find((v) => v.id === activeColorId) ?? variants[0] ?? null;
   const primaryImage =
+    selectedColor?.imageUrl ??
     p.images.find((i) => i.isPrimary)?.url ??
     p.images[0]?.url ??
     "/images/watch-steel-blue.jpg";
@@ -52,12 +58,13 @@ export function QuickViewModal() {
         <div className="relative aspect-square bg-[#F3F3F3]">
           <Image
             src={primaryImage}
-            alt={p.name}
+            alt={selectedColor ? `${p.name} — ${selectedColor.colorName}` : p.name}
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 400px"
-            placeholder="blur"
-            blurDataURL={blurFor(primaryImage)}
+            unoptimized={isDynamicImage(primaryImage)}
+            placeholder={isDynamicImage(primaryImage) ? "empty" : "blur"}
+            blurDataURL={isDynamicImage(primaryImage) ? undefined : blurFor(primaryImage)}
           />
         </div>
 
@@ -91,6 +98,37 @@ export function QuickViewModal() {
               {p.shortSummary ?? p.description}
             </p>
 
+            {variants.length > 0 && (
+              <div className="mt-4 space-y-1.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#555555]">
+                  Colour: <strong className="text-[#111111]">{selectedColor?.colorName}</strong>
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {variants.map((v) => {
+                    const active = selectedColor?.id === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setSelectedColorMap((prev) => ({ ...prev, [p.id]: v.id }))}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] ${
+                          active
+                            ? "border-[#111111] bg-[#111111] text-white"
+                            : "border-[#E6E6E6] bg-white text-[#111111]"
+                        }`}
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/25"
+                          style={{ backgroundColor: v.colorHex }}
+                        />
+                        {v.colorName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {p.specification && (
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 mt-5 pt-4 border-t border-[#E6E6E6] text-xs">
                 <div>
@@ -123,7 +161,7 @@ export function QuickViewModal() {
                 type="button"
                 disabled={p.stock <= 0}
                 onClick={() => {
-                  addToCart(p, 1);
+                  addToCart(p, 1, selectedColor);
                   setQuickViewProduct(null);
                 }}
                 className="flex-1 bg-[#111111] hover:bg-[#2B2B2B] disabled:bg-[#AAAAAA] text-white text-xs font-semibold tracking-[0.16em] uppercase py-3.5 flex items-center justify-center gap-2 transition-colors"

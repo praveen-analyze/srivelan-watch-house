@@ -12,10 +12,16 @@ import {
   Truck,
   Zap,
 } from "lucide-react";
-import type { WatchProduct } from "@/lib/types";
+import type { WatchColorVariant, WatchProduct } from "@/lib/types";
 import { useStore } from "@/components/providers/StoreProvider";
 
-export function ProductDetailActions({ product }: { product: WatchProduct }) {
+export function ProductDetailActions({
+  product,
+  selectedColor = null,
+}: {
+  product: WatchProduct;
+  selectedColor?: WatchColorVariant | null;
+}) {
   const router = useRouter();
   const { addToCart, isWishlisted, toggleWishlist } = useStore();
   const [quantity, setQuantity] = useState(1);
@@ -23,12 +29,16 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
   const [deliveryInfo, setDeliveryInfo] = useState<string | null>(null);
 
   const wishlisted = isWishlisted(product.id);
-  const inStock = product.stock > 0;
-  const maxQty = Math.max(1, product.stock);
+  const effectiveStock =
+    selectedColor && selectedColor.stock !== null && selectedColor.stock !== undefined
+      ? selectedColor.stock
+      : product.stock;
+  const inStock = effectiveStock > 0;
+  const maxQty = Math.max(1, effectiveStock);
 
   const handleBuyNow = async () => {
     if (!inStock) return;
-    await addToCart(product, quantity);
+    await addToCart(product, quantity, selectedColor);
     // Express path: straight to the compact GPay checkout.
     router.push("/checkout?express=1");
   };
@@ -60,7 +70,7 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
         />
         {inStock ? (
           <span className="text-[#111111] font-medium">
-            In Stock ({product.stock <= 3 ? `Only ${product.stock} left` : "Ready for Dispatch"})
+            In Stock ({effectiveStock <= 3 ? `Only ${effectiveStock} left` : "Ready for Dispatch"})
           </span>
         ) : (
           <span className="text-red-700 font-medium">Currently Out of Stock</span>
@@ -93,7 +103,7 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
           <button
             type="button"
             disabled={!inStock}
-            onClick={() => addToCart(product, quantity)}
+            onClick={() => addToCart(product, quantity, selectedColor)}
             className="flex-1 h-12 bg-[#111111] hover:bg-[#2B2B2B] disabled:bg-[#AAAAAA] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors"
           >
             <ShoppingBag className="w-4 h-4 text-[#FFFFFF]" />

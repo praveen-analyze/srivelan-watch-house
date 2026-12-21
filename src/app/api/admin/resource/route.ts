@@ -24,6 +24,48 @@ function num(v: unknown, label: string, min = 0): number {
   return n;
 }
 
+const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
+function sanitizeColorVariants(raw: unknown) {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{
+    id: string;
+    colorName: string;
+    colorHex: string;
+    imageUrl: string;
+    stock: number | null;
+  }> = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as Record<string, unknown>;
+    const colorName = typeof item.colorName === "string" ? item.colorName.trim().slice(0, 60) : "";
+    const imageUrl = typeof item.imageUrl === "string" ? item.imageUrl.trim().slice(0, 500) : "";
+    if (!colorName) continue;
+    need(imageUrl.length > 0, `Please upload or choose an image for the "${colorName}" colour.`);
+    const colorHex =
+      typeof item.colorHex === "string" && HEX_RE.test(item.colorHex.trim())
+        ? item.colorHex.trim()
+        : "#111111";
+    const parsedStock =
+      item.stock === "" || item.stock === null || item.stock === undefined
+        ? null
+        : Math.max(0, Math.floor(Number(item.stock)));
+    out.push({
+      id: typeof item.id === "string" && item.id.trim() ? item.id.trim() : newId(),
+      colorName,
+      colorHex,
+      imageUrl,
+      stock: Number.isFinite(parsedStock as number) ? parsedStock : null,
+    });
+  }
+  return out;
+}
+
+function generateAutoSku(name: string): string {
+  const prefix = slugify(name).replace(/-/g, "").slice(0, 5).toUpperCase() || "WATCH";
+  const rand = newId().replace(/-/g, "").slice(0, 6).toUpperCase();
+  return `SVW-${prefix}-${rand}`;
+}
+
 async function guardAdmin() {
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
@@ -185,7 +227,6 @@ async function postImpl(req: NextRequest) {
       }
       case "product": {
         str(data.name, "Product name", 200);
-        str(data.sku, "SKU", 60);
         str(data.brandId, "Brand", 80);
         str(data.categoryId, "Category", 80);
         str(data.description, "Description", 20000);
@@ -194,14 +235,22 @@ async function postImpl(req: NextRequest) {
         if (data.discountPrice) need(num(data.discountPrice, "Discount price", 0) < price, "Discount price must be lower than price");
         need(await db.collection("brands").findOne(idFilter(data.brandId)), "Selected brand does not exist");
         need(await db.collection("categories").findOne(idFilter(data.categoryId)), "Selected category does not exist");
+        const colorVariants = sanitizeColorVariants(data.colorVariants);
         const discountPrice = data.discountPrice ? Number(data.discountPrice) : null;
         const discountPercent = getDiscountPercent(price, discountPrice);
+        const baseSlug = slugify(data.slug || data.name) || `watch-${newId().slice(0, 6)}`;
+        const existingSlug = await db.collection("products").findOne({ slug: baseSlug } as never);
+        const finalSlug = existingSlug ? `${baseSlug}-${newId().slice(0, 4)}` : baseSlug;
+        const finalSku =
+          typeof data.sku === "string" && data.sku.trim().length > 0
+            ? data.sku.trim()
+            : generateAutoSku(data.name);
         const productId = newId();
         const product = {
           _id: productId,
           name: data.name,
-          slug: slugify(data.slug || data.name),
-          sku: data.sku,
+          slug: finalSlug,
+          sku: finalSku,
           brandId: data.brandId,
           categoryId: data.categoryId,
           gender: data.gender || "UNISEX",
@@ -219,14 +268,20 @@ async function postImpl(req: NextRequest) {
           reviewCount: 0,
           seoTitle: data.seoTitle || `${data.name} | Sree Velan Watch House`,
           seoDescription: data.seoDescription || data.shortSummary || null,
+          colorVariants,
           createdAt: now,
           updatedAt: now,
         };
         await db.collection("products").insertOne(product as never);
 
-        const imageUrls: string[] = Array.isArray(data.imageUrls)
-          ? data.imageUrls.filter(Boolean)
-          : [data.imageUrl || "/images/watch-steel-blue.jpg"];
+        const rawImageUrls: string[] = Array.isArray(data.imageUrls)
+          ? data.imageUrls.filter((u: unknown): u is string => typeof u === "string" && u.trim().length > 0)
+          : data.imageUrl && String(data.imageUrl).trim()
+            ? [String(data.imageUrl).trim()]
+            : [];
+        const imageUrls = rawImageUrls.length > 0
+          ? rawImageUrls
+          : [colorVariants[0]?.imageUrl || "/images/watch-steel-blue.jpg"];
 
         await db.collection("product_images").insertMany(
           imageUrls.map((url: string, idx: number) => ({
@@ -409,31 +464,82 @@ async function patchImpl(req: NextRequest) {
         });
         break;
       case "product": {
+        const existingProduct: any = await db.collection("products").findOne(idFilter(id));
+        need(existingProduct, "Product not found");
         const price = data.price !== undefined ? num(data.price, "Price", PRICE_MIN) : undefined;
         need(price === undefined || price <= PRICE_MAX, `Price must be between ₹${PRICE_MIN} and ₹${PRICE_MAX}`);
+        const effectivePriceForDiscount = price ?? existingProduct.price;
         const discountPrice =
           data.discountPrice !== undefined
             ? data.discountPrice
               ? Number(data.discountPrice)
               : null
             : undefined;
+        if (discountPrice !== undefined && discountPrice !== null) {
+          need(discountPrice < effectivePriceForDiscount, "Discount price must be lower than price");
+        }
+        const colorVariants =
+          data.colorVariants !== undefined ? sanitizeColorVariants(data.colorVariants) : undefined;
+        if (data.brandId !== undefined) {
+          need(await db.collection("brands").findOne(idFilter(data.brandId)), "Selected brand does not exist");
+        }
+        if (data.categoryId !== undefined) {
+          need(await db.collection("categories").findOne(idFilter(data.categoryId)), "Selected category does not exist");
+        }
+        const effectiveDiscount = discountPrice !== undefined ? discountPrice : existingProduct.discountPrice;
         await db.collection("products").updateOne(idFilter(id), {
           $set: setFields({
             name: data.name,
+            brandId: data.brandId,
+            categoryId: data.categoryId,
+            gender: data.gender,
+            shortSummary: data.shortSummary,
             description: data.description,
             seoTitle: data.seoTitle,
             seoDescription: data.seoDescription,
             price,
             discountPrice,
             discountPercent:
-              price !== undefined && discountPrice !== undefined
-                ? getDiscountPercent(price, discountPrice)
+              price !== undefined || discountPrice !== undefined
+                ? getDiscountPercent(effectivePriceForDiscount, effectiveDiscount)
                 : undefined,
+            colorVariants,
             isTrending: data.isTrending !== undefined ? Boolean(data.isTrending) : undefined,
             isLuxury: data.isLuxury !== undefined ? Boolean(data.isLuxury) : undefined,
             isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
           }),
         });
+        if (Array.isArray(data.imageUrls) || typeof data.imageUrl === "string") {
+          const rawUrls: string[] = Array.isArray(data.imageUrls)
+            ? data.imageUrls.filter((u: unknown): u is string => typeof u === "string" && u.trim().length > 0)
+            : data.imageUrl && String(data.imageUrl).trim()
+              ? [String(data.imageUrl).trim()]
+              : [];
+          if (rawUrls.length > 0) {
+            await db.collection("product_images").deleteMany({ productId: id } as never);
+            await db.collection("product_images").insertMany(
+              rawUrls.map((url: string, idx: number) => ({
+                _id: newId(),
+                productId: id,
+                url,
+                alt: `${data.name || existingProduct.name} image ${idx + 1}`,
+                isPrimary: idx === 0,
+                sortOrder: idx,
+                createdAt: now,
+              })) as never[]
+            );
+          }
+        }
+        if (data.stock !== undefined && data.stock !== "") {
+          await db.collection("inventories").updateOne(
+            { productId: id } as never,
+            {
+              $set: { quantity: Math.max(0, Number(data.stock)), updatedAt: now },
+              $setOnInsert: { _id: newId(), productId: id, reserved: 0, lowStockThreshold: 3 },
+            },
+            { upsert: true }
+          );
+        }
         break;
       }
       default:

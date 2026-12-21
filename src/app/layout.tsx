@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { Cormorant, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/StoreProvider";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LazyOverlays } from "@/components/layout/LazyOverlays";
-import { getHomepageData } from "@/lib/catalog";
 
 const bodoni = Cormorant({
   variable: "--font-bodoni",
@@ -53,8 +51,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { announcements } = await getHomepageData();
-
   return (
     <html
       lang="en"
@@ -63,7 +59,6 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-[#111111]">
         <StoreProvider>
-          <AnnouncementBar announcements={announcements} />
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />

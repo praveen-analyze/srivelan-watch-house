@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Send, Sparkles, X } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import type { WatchProduct } from "@/lib/types";
-import { formatINR, getEffectivePrice } from "@/lib/format";
+import { formatINR, getEffectivePrice, isDynamicImage } from "@/lib/format";
 
 interface AssistantMessage {
   role: "user" | "assistant";
@@ -146,7 +146,7 @@ export function WatchAssistantDrawer() {
                         className="flex items-center gap-3 p-2.5 bg-white border border-[#E6E6E6] hover:border-[#E0A526]"
                       >
                         <div className="relative w-14 h-14 bg-[#F7F7F7] shrink-0">
-                          <Image src={img} alt={p.name} fill className="object-cover" sizes="56px" />
+                          <Image src={img} alt={p.name} fill unoptimized={isDynamicImage(img)} className="object-cover" sizes="56px" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { blurFor } from "@/lib/blur-data";
 import Link from "next/link";
-import { BadgeCheck, Lock, RefreshCw, Star, Truck } from "lucide-react";
+import { BadgeCheck, Lock, Star, Truck } from "lucide-react";
 import { getHomepageData } from "@/lib/catalog";
 import { BUDGET_TIERS } from "@/lib/budget";
 import { FREE_SHIPPING_ABOVE } from "@/lib/shipping";
@@ -10,7 +10,6 @@ import type { WatchProduct } from "@/lib/types";
 import { ScrollHero } from "@/components/home/ScrollHero";
 import { TrendingTabsSection } from "@/components/home/TrendingTabsSection";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { NewsletterForm } from "@/components/home/NewsletterForm";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +17,6 @@ const TRUST_POINTS = [
   { icon: BadgeCheck, title: "Honest Prices", desc: "₹50 to ₹500 only" },
   { icon: Lock, title: "GPay / UPI", desc: "Quick & safe payment" },
   { icon: Truck, title: "Free Delivery", desc: `On orders ${formatINR(FREE_SHIPPING_ABOVE)}+` },
-  { icon: RefreshCw, title: "Easy Support", desc: "We help with any problem" },
 ];
 
 function imageOf(p?: WatchProduct) {
@@ -26,7 +24,7 @@ function imageOf(p?: WatchProduct) {
 }
 
 export default async function HomePage() {
-  const { heroBanners, discoverCards, categories, products, reviews } = await getHomepageData();
+  const { heroBanners, categories, products, reviews } = await getHomepageData();
 
   const categoryCircles = categories.map((c) => ({
     ...c,
@@ -46,7 +44,7 @@ export default async function HomePage() {
 
       {/* Trust strip */}
       <section className="border-b border-[#EEEEEE]">
-        <div data-stagger className="atelier-container py-6 sm:py-8 grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4">
+        <div data-stagger className="atelier-container py-6 sm:py-8 grid grid-cols-1 sm:grid-cols-3 gap-y-6 gap-x-4">
           {TRUST_POINTS.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex flex-col items-center text-center gap-2">
               <span className="w-11 h-11 rounded-full border border-[#111111] flex items-center justify-center">
@@ -108,30 +106,6 @@ export default async function HomePage() {
         <TrendingTabsSection products={products} categories={categories} />
       </div>
 
-      {/* Shop for everyone */}
-      {discoverCards.length > 0 && (
-        <section className="pb-12 sm:pb-16">
-          <div className="atelier-container">
-            <SectionTitle>Shop for Everyone</SectionTitle>
-            <div data-stagger className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-              {discoverCards.map((card) => (
-                <Link key={card.id} data-parallax-card href={card.ctaHref || "/shop"} className="group relative block aspect-[4/3] sm:aspect-[3/4] overflow-hidden bg-[#111111]">
-                  {card.imageUrl && (
-                    <Image src={card.imageUrl} alt={card.title} fill sizes="(min-width: 640px) 33vw, 100vw" placeholder="blur" blurDataURL={blurFor(card.imageUrl)} className="object-cover" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                  <div className="absolute bottom-0 inset-x-0 p-5 text-center text-white">
-                    <h3 className="font-editorial text-2xl sm:text-3xl font-bold uppercase tracking-[0.06em]">{card.title}</h3>
-                    {card.description && <p className="text-xs text-white/80 mt-1">{card.description}</p>}
-                    <span className="inline-block mt-3 border-b border-white text-[11px] tracking-[0.2em] uppercase">Shop now</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Reviews (only when real ones exist) */}
       {reviews.length > 0 && (
         <section className="py-12 sm:py-16 bg-[#F7F7F7]">
@@ -153,15 +127,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Newsletter */}
-      <section className="py-12 sm:py-16 bg-[#F3F3F3] text-[#111111]">
-        <div data-reveal className="atelier-container max-w-2xl text-center space-y-3">
-          <h2 className="font-editorial text-2xl sm:text-3xl font-bold uppercase tracking-[0.08em]">Get the Latest News</h2>
-          <p className="text-sm text-[#6B6B6B] pb-3">Be the first to know about new watches and offers.</p>
-          <NewsletterForm />
-        </div>
-      </section>
     </div>
   );
 }

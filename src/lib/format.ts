@@ -27,3 +27,8 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+export function isDynamicImage(url?: string | null): boolean {
+  if (!url) return false;
+  return url.startsWith("/api/uploads/") || url.startsWith("data:") || url.startsWith("blob:");
+}

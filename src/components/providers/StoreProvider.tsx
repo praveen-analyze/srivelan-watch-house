@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import type { WatchProduct } from "@/lib/types";
+import type { WatchColorVariant, WatchProduct } from "@/lib/types";
 import { getEffectivePrice } from "@/lib/format";
 
 export interface CartDrawerItem {
@@ -23,6 +23,8 @@ export interface CartDrawerItem {
   discountPrice: number | null;
   quantity: number;
   stock: number;
+  colorName?: string | null;
+  colorHex?: string | null;
 }
 
 interface StoreContextValue {
@@ -40,9 +42,9 @@ interface StoreContextValue {
   wishlistIds: string[];
   isWishlisted: (productId: string) => boolean;
   toggleWishlist: (productId: string, productName?: string) => Promise<void>;
-  addToCart: (product: WatchProduct, qty?: number) => Promise<void>;
-  updateCartQuantity: (productId: string, qty: number) => Promise<void>;
-  removeFromCart: (productId: string) => Promise<void>;
+  addToCart: (product: WatchProduct, qty?: number, selectedColor?: WatchColorVariant | null) => Promise<void>;
+  updateCartQuantity: (productId: string, qty: number, colorName?: string | null) => Promise<void>;
+  removeFromCart: (productId: string, colorName?: string | null) => Promise<void>;
   clearCart: () => Promise<void>;
   toast: string | null;
   showToast: (msg: string) => void;
@@ -123,19 +125,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [refreshCart, refreshWishlist]);
 
   const addToCart = useCallback(
-    async (product: WatchProduct, qty = 1) => {
+    async (product: WatchProduct, qty = 1, selectedColor?: WatchColorVariant | null) => {
+      const colorName = selectedColor?.colorName ?? null;
+      const colorHex = selectedColor?.colorHex ?? null;
       const primaryImage =
+        selectedColor?.imageUrl ??
         product.images.find((i) => i.isPrimary)?.url ??
         product.images[0]?.url ??
         "/images/watch-steel-blue.jpg";
+      const lineStock =
+        selectedColor && selectedColor.stock !== null && selectedColor.stock !== undefined
+          ? selectedColor.stock
+          : product.stock || 10;
 
       // Optimistic update
       setCart((prev) => {
-        const existing = prev.find((i) => i.productId === product.id);
+        const matchesLine = (i: CartDrawerItem) =>
+          i.productId === product.id && (i.colorName ?? null) === colorName;
+        const existing = prev.find(matchesLine);
         let next: CartDrawerItem[];
         if (existing) {
           next = prev.map((i) =>
-            i.productId === product.id
+            matchesLine(i)
               ? { ...i, quantity: Math.min(Math.max(1, i.stock || 10), i.quantity + qty) }
               : i
           );
@@ -143,7 +154,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           next = [
             ...prev,
             {
-              id: `local-${product.id}`,
+              id: `local-${product.id}-${colorName ?? "default"}`,
               productId: product.id,
               slug: product.slug,
               name: product.name,
@@ -153,7 +164,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               price: product.price,
               discountPrice: product.discountPrice,
               quantity: qty,
-              stock: product.stock || 10,
+              stock: lineStock,
+              colorName,
+              colorHex,
             },
           ];
         }
@@ -162,13 +175,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
 
       setCartDrawerOpen(true);
-      showToast(`Added ${product.name} to your bag`);
+      showToast(
+        colorName
+          ? `Added ${product.name} (${colorName}) to your bag`
+          : `Added ${product.name} to your bag`
+      );
 
       try {
         const res = await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId: product.id, quantity: qty }),
+          body: JSON.stringify({
+            productId: product.id,
+            quantity: qty,
+            colorName,
+            colorHex,
+            variantImage: selectedColor?.imageUrl ?? null,
+          }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -184,44 +207,50 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  const updateCartQuantity = useCallback(async (productId: string, qty: number) => {
-    if (qty <= 0) {
-      setCart((prev) => {
-        const next = prev.filter((i) => i.productId !== productId);
-        localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(next));
-        return next;
-      });
-    } else {
-      setCart((prev) => {
-        const next = prev.map((i) =>
-          i.productId === productId ? { ...i, quantity: qty } : i
-        );
-        localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(next));
-        return next;
-      });
-    }
-
-    try {
-      const res = await fetch("/api/cart", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, quantity: qty }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.items) && !data.unconfigured) {
-          setCart(data.items);
-          localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(data.items));
-        }
+  const updateCartQuantity = useCallback(
+    async (productId: string, qty: number, colorName?: string | null) => {
+      const normalizedColor = colorName ?? null;
+      const matchesLine = (i: CartDrawerItem) =>
+        i.productId === productId && (i.colorName ?? null) === normalizedColor;
+      if (qty <= 0) {
+        setCart((prev) => {
+          const next = prev.filter((i) => !matchesLine(i));
+          localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(next));
+          return next;
+        });
+      } else {
+        setCart((prev) => {
+          const next = prev.map((i) =>
+            matchesLine(i) ? { ...i, quantity: qty } : i
+          );
+          localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(next));
+          return next;
+        });
       }
-    } catch {
-      // ignore
-    }
-  }, []);
+
+      try {
+        const res = await fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId, quantity: qty, colorName: normalizedColor }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.items) && !data.unconfigured) {
+            setCart(data.items);
+            localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(data.items));
+          }
+        }
+      } catch {
+        // ignore
+      }
+    },
+    []
+  );
 
   const removeFromCart = useCallback(
-    async (productId: string) => {
-      await updateCartQuantity(productId, 0);
+    async (productId: string, colorName?: string | null) => {
+      await updateCartQuantity(productId, 0, colorName);
       showToast("Removed item from bag");
     },
     [updateCartQuantity, showToast]

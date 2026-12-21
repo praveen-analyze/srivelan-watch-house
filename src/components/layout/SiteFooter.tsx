@@ -1,33 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function SiteFooter() {
   return (
     <footer className="bg-[#111111] text-white border-t border-[#E0A526]/30">
       <div className="atelier-container py-16">
-        <div data-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div data-stagger className="flex flex-col md:flex-row md:items-start justify-between gap-10 lg:gap-12">
           {/* Brand Summary */}
-          <div className="lg:col-span-4 space-y-5">
-            <div className="flex items-center gap-3.5">
-              <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#E0A526]/80 shrink-0">
-                <Image
-                  src="/images/sree-velan-emblem.jpg"
-                  alt="Sree Velan Watch House"
-                  fill
-                  sizes="48px"
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <span className="font-editorial text-2xl sm:text-3xl font-semibold tracking-[0.1em] uppercase text-white">
-                  Sree Velan
-                </span>
-                <p className="text-[10px] tracking-[0.26em] uppercase text-[#FFFFFF] mt-0.5">
-                  Watch House • Budget Watches
-                </p>
-              </div>
-            </div>
+          <div className="space-y-5 max-w-md">
+            <Link href="/" className="inline-block" aria-label="Sree Velan Watch House Home">
+              <BrandLogo tone="light" size="lg" />
+            </Link>
 
             <p className="text-sm text-white/75 leading-relaxed max-w-sm">
               Simple, stylish watches for men, women and kids. Every watch is between ₹50 and ₹500.
@@ -42,7 +26,7 @@ export function SiteFooter() {
           </div>
 
           {/* Company */}
-          <div className="lg:col-span-2">
+          <div>
             <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
               Company
             </h3>
@@ -50,35 +34,6 @@ export function SiteFooter() {
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact Desk</Link></li>
               <li><Link href="/admin" className="hover:text-[#FFFFFF] transition-colors">Admin Console</Link></li>
-            </ul>
-          </div>
-
-          {/* Customer Support */}
-          <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
-              Customer Support
-            </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
-              <li><Link href="/policies/shipping" className="hover:text-white transition-colors">Shipping Policy</Link></li>
-              <li><Link href="/policies/returns" className="hover:text-white transition-colors">Returns &amp; Exchanges</Link></li>
-              <li><Link href="/policies/refund" className="hover:text-white transition-colors">Refund Policy</Link></li>
-              <li><Link href="/policies/warranty" className="hover:text-white transition-colors">Warranty</Link></li>
-              <li><Link href="/orders/track" className="hover:text-white transition-colors">Track Your Order</Link></li>
-              <li><Link href="/faq" className="hover:text-white transition-colors">FAQs</Link></li>
-            </ul>
-          </div>
-
-          {/* Shopping */}
-          <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
-              Shopping
-            </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
-              <li><Link href="/shop?gender=MEN" className="hover:text-white transition-colors">Men&apos;s Watches</Link></li>
-              <li><Link href="/shop?gender=WOMEN" className="hover:text-white transition-colors">Women&apos;s Watches</Link></li>
-              <li><Link href="/shop?category=kids" className="hover:text-white transition-colors">Kids&apos; Watches</Link></li>
-              <li><Link href="/shop?budget=under-200" className="hover:text-white transition-colors">Under ₹200</Link></li>
-              <li><Link href="/shop" className="hover:text-white transition-colors">All Watches</Link></li>
             </ul>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -53,7 +54,10 @@ export default function LoginPage() {
   return (
     <div className="bg-[#F7F7F7] min-h-[80vh] py-16 px-4 flex items-center justify-center">
       <div className="w-full max-w-md bg-white border border-[#E6E6E6] p-8 space-y-6 shadow-[0_20px_48px_rgba(11,27,52,0.06)]">
-        <div className="text-center">
+        <div className="text-center space-y-4">
+          <div className="flex justify-center">
+            <BrandLogo tone="dark" size="md" />
+          </div>
           <h1 className="font-editorial text-3xl font-medium text-[#111111]">
             {mode === "signin" ? "Sign In to Your Account" : "Create Collector Account"}
           </h1>

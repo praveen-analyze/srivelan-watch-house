@@ -46,6 +46,7 @@ export async function GET() {
         brand: b ? { id: b._id, name: b.name, slug: b.slug } : null,
         category: c ? { id: c._id, name: c.name, slug: c.slug } : null,
         images: imgs.map((im: any) => ({ id: im._id, url: im.url, alt: im.alt ?? "", isPrimary: im.isPrimary })),
+        colorVariants: Array.isArray(p.colorVariants) ? p.colorVariants : [],
         specification: sp ? { movement: sp.movement, caseMaterial: sp.caseMaterial, caseDiameter: sp.caseDiameter, dialColor: sp.dialColor, strapMaterial: sp.strapMaterial, glassType: sp.glassType, waterResistance: sp.waterResistance } : null,
         stock: Math.max(0, (inv?.quantity ?? 0) - (inv?.reserved ?? 0)),
       };

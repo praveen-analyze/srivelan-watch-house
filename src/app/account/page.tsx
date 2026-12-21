@@ -60,7 +60,6 @@ export default async function AccountPage() {
           <section className="lg:col-span-2 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[#1A1A1A] uppercase tracking-wider">Order History</h2>
-              <Link href="/orders/track" className="text-xs text-[#6B6B6B] hover:underline">Track an order</Link>
             </div>
             {orders.length === 0 ? (
               <div className="border border-[#E6E6E6] p-8 text-center bg-[#F7F7F7]">

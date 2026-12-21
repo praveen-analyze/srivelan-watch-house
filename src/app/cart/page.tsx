@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
-import { formatINR, getEffectivePrice } from "@/lib/format";
+import { formatINR, getEffectivePrice, isDynamicImage } from "@/lib/format";
 
 export default function CartPage() {
   const { cart, cartSubtotal, updateCartQuantity, removeFromCart } = useStore();
@@ -44,7 +44,7 @@ export default function CartPage() {
                 const unit = getEffectivePrice(item.price, item.discountPrice);
                 return (
                   <div
-                    key={item.productId}
+                    key={`${item.productId}-${item.colorName ?? "default"}`}
                     className="flex flex-col sm:flex-row gap-5 p-5 border border-[#E6E6E6] bg-white"
                   >
                     <Link
@@ -55,6 +55,7 @@ export default function CartPage() {
                         src={item.image}
                         alt={item.name}
                         fill
+                        unoptimized={isDynamicImage(item.image)}
                         className="object-cover"
                         sizes="112px"
                       />
@@ -72,6 +73,15 @@ export default function CartPage() {
                           >
                             {item.name}
                           </Link>
+                          {item.colorName && (
+                            <p className="inline-flex items-center gap-1.5 text-xs text-[#555555] mt-1">
+                              <span
+                                className="w-3 h-3 rounded-full border border-black/25 shrink-0"
+                                style={{ backgroundColor: item.colorHex || "#111111" }}
+                              />
+                              Colour: {item.colorName}
+                            </p>
+                          )}
                           <p className="text-xs text-[#777777] mt-0.5">
                             SKU: {item.sku}
                           </p>
@@ -86,7 +96,7 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateCartQuantity(item.productId, item.quantity - 1)
+                              updateCartQuantity(item.productId, item.quantity - 1, item.colorName)
                             }
                             className="w-8 h-8 flex items-center justify-center hover:bg-[#F7F7F7]"
                           >
@@ -98,7 +108,7 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateCartQuantity(item.productId, item.quantity + 1)
+                              updateCartQuantity(item.productId, item.quantity + 1, item.colorName)
                             }
                             className="w-8 h-8 flex items-center justify-center hover:bg-[#F7F7F7]"
                           >
@@ -108,7 +118,7 @@ export default function CartPage() {
 
                         <button
                           type="button"
-                          onClick={() => removeFromCart(item.productId)}
+                          onClick={() => removeFromCart(item.productId, item.colorName)}
                           className="inline-flex items-center gap-1.5 text-xs text-[#777777] hover:text-red-700"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

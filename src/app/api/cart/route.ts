@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
 import { z } from "zod";
@@ -10,11 +10,15 @@ const GUEST_COOKIE = "aurelia_guest_cart";
 const addSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().min(1).max(20).default(1),
+  colorName: z.string().trim().max(60).nullable().optional(),
+  colorHex: z.string().trim().max(20).nullable().optional(),
+  variantImage: z.string().trim().max(500).nullable().optional(),
 });
 
 const patchSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().min(0).max(20),
+  colorName: z.string().trim().max(60).nullable().optional(),
 });
 
 async function getOrCreateCart(createIfMissing: boolean) {
@@ -36,11 +40,25 @@ async function getOrCreateCart(createIfMissing: boolean) {
         if (cart) {
           const guestItems = await db.collection("cart_items").find({ cartId: guestCart._id }).toArray();
           for (const gi of guestItems as any[]) {
-            const existing: any = await db.collection("cart_items").findOne({ cartId: cart._id, productId: gi.productId });
+            const existing: any = await db.collection("cart_items").findOne({
+              cartId: cart._id,
+              productId: gi.productId,
+              colorName: gi.colorName ?? null,
+            });
             if (existing) {
               await db.collection("cart_items").updateOne({ _id: existing._id }, { $set: { quantity: existing.quantity + gi.quantity, updatedAt: new Date() } });
             } else {
-              await db.collection("cart_items").insertOne({ _id: newId(), cartId: cart._id, productId: gi.productId, quantity: gi.quantity, createdAt: new Date(), updatedAt: new Date() });
+              await db.collection("cart_items").insertOne({
+                _id: newId(),
+                cartId: cart._id,
+                productId: gi.productId,
+                quantity: gi.quantity,
+                colorName: gi.colorName ?? null,
+                colorHex: gi.colorHex ?? null,
+                variantImage: gi.variantImage ?? null,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+              });
             }
           }
           await db.collection("cart_items").deleteMany({ cartId: guestCart._id });
@@ -97,11 +115,15 @@ async function hydrateCart(db: any, cart: any) {
       quantity: item.quantity,
       name: p.name,
       slug: p.slug,
+      sku: p.sku ?? "",
       brand: b?.name ?? "",
+      brandName: b?.name ?? "",
       price: p.price,
       discountPrice: p.discountPrice ?? null,
-      image: imgs[0]?.url || "/placeholder-watch.jpg",
+      image: item.variantImage || imgs[0]?.url || "/placeholder-watch.jpg",
       stock: Math.max(0, (inv?.quantity ?? 0) - (inv?.reserved ?? 0)),
+      colorName: item.colorName ?? null,
+      colorHex: item.colorHex ?? null,
     };
   }).filter(Boolean) as any[];
   const subtotal = mapped.reduce((sum, i) => sum + (i.discountPrice ?? i.price) * i.quantity, 0);
@@ -134,14 +156,31 @@ export async function POST(req: NextRequest) {
     if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     const inv: any = await db.collection("inventories").findOne({ productId: product._id });
     const available = Math.max(0, (inv?.quantity ?? 0) - (inv?.reserved ?? 0));
-    const existing: any = await db.collection("cart_items").findOne({ cartId: cart._id, productId: product._id });
+    const normalizedColor = parsed.data.colorName?.trim() || null;
+    const normalizedHex = parsed.data.colorHex?.trim() || null;
+    const normalizedVariantImage = parsed.data.variantImage?.trim() || null;
+    const existing: any = await db.collection("cart_items").findOne({
+      cartId: cart._id,
+      productId: product._id,
+      colorName: normalizedColor,
+    });
     const requested = (existing?.quantity ?? 0) + parsed.data.quantity;
     if (available <= 0) return NextResponse.json({ error: "This item is currently out of stock" }, { status: 400 });
     const nextQty = Math.min(requested, available, 20);
     if (existing) {
       await db.collection("cart_items").updateOne({ _id: existing._id }, { $set: { quantity: nextQty, updatedAt: new Date() } });
     } else {
-      await db.collection("cart_items").insertOne({ _id: newId(), cartId: cart._id, productId: product._id, quantity: nextQty, createdAt: new Date(), updatedAt: new Date() } as any);
+      await db.collection("cart_items").insertOne({
+        _id: newId(),
+        cartId: cart._id,
+        productId: product._id,
+        quantity: nextQty,
+        colorName: normalizedColor,
+        colorHex: normalizedHex,
+        variantImage: normalizedVariantImage,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any);
     }
     await db.collection("carts").updateOne({ _id: cart._id }, { $set: { updatedAt: new Date() } });
     return NextResponse.json(await hydrateCart(db, cart));
@@ -158,10 +197,14 @@ export async function PATCH(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     const { db, cart } = await getOrCreateCart(false);
     if (!cart) return NextResponse.json({ cartId: null, items: [], subtotal: 0, itemCount: 0 });
+    const normalizedColor = parsed.data.colorName?.trim() || null;
+    const colorFilter = normalizedColor
+      ? { colorName: normalizedColor }
+      : { $or: [{ colorName: null }, { colorName: { $exists: false } }] };
     if (parsed.data.quantity <= 0) {
-      await db.collection("cart_items").deleteMany({ cartId: cart._id, productId: parsed.data.productId } as any);
+      await db.collection("cart_items").deleteMany({ cartId: cart._id, productId: parsed.data.productId, ...colorFilter } as any);
     } else {
-      const existing: any = await db.collection("cart_items").findOne({ cartId: cart._id, productId: parsed.data.productId });
+      const existing: any = await db.collection("cart_items").findOne({ cartId: cart._id, productId: parsed.data.productId, ...colorFilter });
       if (existing) await db.collection("cart_items").updateOne({ _id: existing._id }, { $set: { quantity: parsed.data.quantity, updatedAt: new Date() } });
     }
     await db.collection("carts").updateOne({ _id: cart._id }, { $set: { updatedAt: new Date() } });

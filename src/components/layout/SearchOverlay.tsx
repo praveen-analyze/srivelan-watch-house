@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowRight, Search, Sparkles, X } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import type { WatchProduct } from "@/lib/types";
-import { formatINR, getEffectivePrice } from "@/lib/format";
+import { formatINR, getEffectivePrice, isDynamicImage } from "@/lib/format";
 
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen } = useStore();
@@ -194,7 +194,7 @@ export function SearchOverlay() {
                         className="flex items-center gap-3 p-2.5 border border-[#E6E6E6] hover:border-[#E0A526] transition-colors"
                       >
                         <div className="relative w-16 h-16 bg-[#F7F7F7] shrink-0">
-                          <Image src={img} alt={p.name} fill className="object-cover" sizes="64px" />
+                          <Image src={img} alt={p.name} fill unoptimized={isDynamicImage(img)} className="object-cover" sizes="64px" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">

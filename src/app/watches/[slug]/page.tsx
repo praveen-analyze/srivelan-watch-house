@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { getProductBySlug } from "@/lib/catalog";
-import { formatINR, getDiscountPercent, getEffectivePrice } from "@/lib/format";
-import { ProductGallery } from "@/components/product/ProductGallery";
-import { ProductDetailActions } from "@/components/product/ProductDetailActions";
+import { getEffectivePrice } from "@/lib/format";
+import { ProductShowcase } from "@/components/product/ProductShowcase";
 import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
 import { WatchCard } from "@/components/ui/WatchCard";
 
@@ -44,9 +43,6 @@ export default async function ProductDetailPage({
   }
 
   const effectivePrice = getEffectivePrice(product.price, product.discountPrice);
-  const discountPct =
-    product.discountPercent ||
-    getDiscountPercent(product.price, product.discountPrice);
 
   const specRows = product.specification
     ? [
@@ -124,60 +120,7 @@ export default async function ProductDetailPage({
         </nav>
 
         {/* Two-Column Product Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-6 lg:sticky lg:top-24">
-            <ProductGallery images={product.images} productName={product.name} viewName={`watch-${product.slug}`} />
-          </div>
-
-          <div className="lg:col-span-6 space-y-6">
-            <div>
-              <Link
-                href={`/shop?brand=${product.brand.slug}`}
-                className="text-xs font-semibold tracking-[0.18em] uppercase text-[#6B6B6B] hover:text-[#111111]"
-              >
-                {product.brand.name}
-              </Link>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#111111] mt-1.5 leading-[1.08]">
-                {product.name}
-              </h1>
-              <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#555555]">
-                <span className="font-mono-tech">SKU: {product.sku}</span>
-                <span className="tabular-nums inline-flex items-center gap-1 text-[#111111] font-semibold">
-                  <Star className="w-3.5 h-3.5 text-[#E0A526]" fill="currentColor" />
-                  {product.ratingAvg.toFixed(1)} ({product.reviewCount} reviews)
-                </span>
-              </div>
-            </div>
-
-            {/* Price */}
-            <div className="py-5 border-y border-[#E6E6E6] flex flex-wrap items-baseline gap-3.5 tabular-nums">
-              <span className="text-3xl sm:text-4xl font-bold text-[#111111]">
-                {formatINR(effectivePrice)}
-              </span>
-              {discountPct > 0 && (
-                <>
-                  <span className="text-lg text-[#555555] line-through">
-                    {formatINR(product.price)}
-                  </span>
-                  <span className="px-2.5 py-1 bg-[#111111] text-[#FFFFFF] text-[10px] font-semibold tracking-[0.16em] uppercase">
-                    Save {discountPct}%
-                  </span>
-                </>
-              )}
-              <span className="text-xs text-[#555555] ml-auto">
-                Incl. of all taxes
-              </span>
-            </div>
-
-            {/* Description */}
-            <p className="text-sm sm:text-base text-[#111111] leading-relaxed max-w-[65ch]">
-              {product.description}
-            </p>
-
-            {/* Interactive Purchase & Delivery Controls */}
-            <ProductDetailActions product={product} />
-          </div>
-        </div>
+        <ProductShowcase product={product} />
 
         {/* Technical Specifications Grid */}
         {specRows.length > 0 && (

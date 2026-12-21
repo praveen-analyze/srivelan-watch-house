@@ -9,6 +9,7 @@ import {
   MapPin,
   MessageSquare,
   Package,
+  Pencil,
   Percent,
   Plus,
   ShoppingCart,
@@ -21,8 +22,15 @@ import {
   Wrench,
   FileText,
   Image as ImageIcon,
+  X,
 } from "lucide-react";
 import { formatINR } from "@/lib/format";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ImageUploader } from "@/components/admin/ImageUploader";
+import {
+  ColorVariantsEditor,
+  type ColorVariantDraft,
+} from "@/components/admin/ColorVariantsEditor";
 
 type TabId =
   | "analytics"
@@ -54,7 +62,11 @@ interface AdminOverviewData {
   products: Array<{
     id: string;
     name: string;
-    sku: string;
+    gender?: string;
+    shortSummary?: string | null;
+    description?: string;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
     price: number;
     discountPrice: number | null;
     isActive: boolean;
@@ -62,6 +74,14 @@ interface AdminOverviewData {
     isLuxury: boolean;
     brand: { id: string; name: string };
     category: { id: string; name: string };
+    images?: Array<{ id: string; url: string; isPrimary?: boolean }>;
+    colorVariants?: Array<{
+      id: string;
+      colorName: string;
+      colorHex: string;
+      imageUrl: string;
+      stock?: number | null;
+    }>;
     inventory: { quantity: number; lowStockThreshold: number } | null;
   }>;
   brands: Array<{
@@ -88,6 +108,13 @@ interface AdminOverviewData {
     trackingNumber: string | null;
     createdAt: string;
     guestEmail: string | null;
+    items?: Array<{
+      id: string;
+      productName: string;
+      quantity: number;
+      colorName?: string | null;
+      colorHex?: string | null;
+    }>;
     user: { email: string; fullName: string | null } | null;
   }>;
   customers: Array<{
@@ -186,7 +213,6 @@ export function AdminConsole() {
   // New Product Form + AI Description Generator
   const [prodForm, setProdForm] = useState({
     name: "",
-    sku: "",
     brandId: "",
     categoryId: "",
     gender: "MEN",
@@ -199,7 +225,7 @@ export function AdminConsole() {
     dialColor: "Black",
     strapMaterial: "Synthetic Leather",
     waterResistance: "Splash resistant",
-    imageUrl: "/images/watch-steel-blue.jpg",
+    imageUrl: "",
     shortSummary: "",
     description: "",
     seoTitle: "",
@@ -207,6 +233,29 @@ export function AdminConsole() {
     isTrending: true,
     isLuxury: false,
   });
+  const [extraImages, setExtraImages] = useState<string[]>([]);
+  const [colorVariants, setColorVariants] = useState<ColorVariantDraft[]>([]);
+
+  // Edit existing product state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    brandId: "",
+    categoryId: "",
+    gender: "MEN",
+    price: "",
+    discountPrice: "",
+    stock: "0",
+    imageUrl: "",
+    shortSummary: "",
+    description: "",
+    seoTitle: "",
+    seoDescription: "",
+    isTrending: false,
+    isActive: true,
+  });
+  const [editExtraImages, setEditExtraImages] = useState<string[]>([]);
+  const [editColorVariants, setEditColorVariants] = useState<ColorVariantDraft[]>([]);
   const [aiGenerating, setAiGenerating] = useState(false);
 
   // Simple creation states for other modules
@@ -222,7 +271,7 @@ export function AdminConsole() {
     placement: "ANNOUNCEMENT",
     title: "",
     subtitle: "",
-    imageUrl: "/images/hero-chronograph.jpg",
+    imageUrl: "",
     ctaLabel: "Shop Now",
     ctaHref: "/shop",
   });
@@ -231,7 +280,7 @@ export function AdminConsole() {
     category: "Watch Guide",
     excerpt: "",
     content: "",
-    coverImage: "/images/watchmaker-craft.jpg",
+    coverImage: "",
   });
   const [newStore, setNewStore] = useState({
     name: "",
@@ -239,6 +288,7 @@ export function AdminConsole() {
     state: "",
     address: "",
     phone: "",
+    imageUrl: "",
   });
 
   const fetchOverview = useCallback(async (signal?: AbortSignal) => {
@@ -353,6 +403,37 @@ export function AdminConsole() {
     }
   };
 
+  const startEditingProduct = (p: AdminOverviewData["products"][number]) => {
+    const imgs = (p.images ?? []).map((i) => i.url).filter(Boolean);
+    setEditingId(p.id);
+    setEditForm({
+      name: p.name,
+      brandId: p.brand.id,
+      categoryId: p.category.id,
+      gender: p.gender || "UNISEX",
+      price: String(p.price),
+      discountPrice: p.discountPrice ? String(p.discountPrice) : "",
+      stock: String(p.inventory?.quantity ?? 0),
+      imageUrl: imgs[0] || "",
+      shortSummary: p.shortSummary || "",
+      description: p.description || "",
+      seoTitle: p.seoTitle || "",
+      seoDescription: p.seoDescription || "",
+      isTrending: Boolean(p.isTrending),
+      isActive: Boolean(p.isActive),
+    });
+    setEditExtraImages(imgs.slice(1));
+    setEditColorVariants(
+      (p.colorVariants ?? []).map((v) => ({
+        id: v.id,
+        colorName: v.colorName,
+        colorHex: v.colorHex || "#111111",
+        imageUrl: v.imageUrl,
+        stock: v.stock !== null && v.stock !== undefined ? String(v.stock) : "",
+      }))
+    );
+  };
+
   if (loading) {
     return (
       <div className="p-12 text-center text-sm text-[#666666]">
@@ -373,13 +454,17 @@ export function AdminConsole() {
   return (
     <div className="atelier-container py-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E6E6E6] mb-6">
-        <div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#111111]">
-            Store &amp; Content Management
-          </h1>
-          <p className="text-sm text-[#555555] mt-1">
-            Sree Velan Watch House — Catalog, Inventory, Orders &amp; Storefront CMS
-          </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <BrandLogo tone="dark" size="sm" />
+          <div className="hidden sm:block w-px h-8 bg-[#E6E6E6]" />
+          <div>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#111111] leading-tight">
+              Store &amp; Content Management
+            </h1>
+            <p className="text-xs text-[#555555] mt-0.5">
+              Catalog, Inventory, Orders &amp; Storefront CMS
+            </p>
+          </div>
         </div>
         {notice && (
           <span className="px-4 py-2 bg-[#111111] text-[#FFFFFF] text-xs font-medium">
@@ -445,19 +530,37 @@ export function AdminConsole() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  const ok = await mutate("POST", { resource: "product", data: prodForm });
+                  const imageUrls = [prodForm.imageUrl, ...extraImages]
+                    .map((u) => u.trim())
+                    .filter(Boolean);
+                  const ok = await mutate("POST", {
+                    resource: "product",
+                    data: {
+                      ...prodForm,
+                      imageUrls,
+                      colorVariants: colorVariants.map((v) => ({
+                        id: v.id,
+                        colorName: v.colorName,
+                        colorHex: v.colorHex,
+                        imageUrl: v.imageUrl,
+                        stock: v.stock === "" ? null : Number(v.stock),
+                      })),
+                    },
+                  });
                   if (ok) {
                     setProdForm((prev) => ({
                       ...prev,
                       name: "",
-                      sku: "",
                       price: "",
                       discountPrice: "",
+                      imageUrl: "",
                       shortSummary: "",
                       description: "",
                       seoTitle: "",
                       seoDescription: "",
                     }));
+                    setExtraImages([]);
+                    setColorVariants([]);
                   }
                 }}
                 className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-4"
@@ -483,14 +586,7 @@ export function AdminConsole() {
                     placeholder="Watch Name *"
                     value={prodForm.name}
                     onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                  />
-                  <input
-                    required
-                    placeholder="SKU (e.g. SVW-ANA-005) *"
-                    value={prodForm.sku}
-                    onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <select
                     value={prodForm.brandId}
@@ -541,13 +637,58 @@ export function AdminConsole() {
                     onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
                     className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
-                  <input
-                    placeholder="Image path, e.g. /images/my-watch.jpg"
-                    value={prodForm.imageUrl}
-                    onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                  />
                 </div>
+
+                {/* Primary & Extra Gallery Images from Local Device */}
+                <div className="space-y-3">
+                  <ImageUploader
+                    label="Main Watch Photo (Upload from Local Device)"
+                    value={prodForm.imageUrl}
+                    onChange={(url) => setProdForm({ ...prodForm, imageUrl: url })}
+                  />
+
+                  {extraImages.map((imgUrl, idx) => (
+                    <div key={idx} className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <ImageUploader
+                          label={`Extra Photo ${idx + 2}`}
+                          value={imgUrl}
+                          onChange={(url) =>
+                            setExtraImages((prev) =>
+                              prev.map((item, i) => (i === idx ? url : item))
+                            )
+                          }
+                          compact
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExtraImages((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="mb-1 p-2 border border-[#E6E6E6] bg-white text-red-700 hover:border-red-300"
+                        title="Remove extra photo"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setExtraImages((prev) => [...prev, ""])}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#111111]"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Another Angle Photo
+                  </button>
+                </div>
+
+                {/* Same Watch Different Colour Options */}
+                <ColorVariantsEditor
+                  variants={colorVariants}
+                  onChange={setColorVariants}
+                />
 
                 <input
                   placeholder="Short Summary"
@@ -583,15 +724,196 @@ export function AdminConsole() {
                   className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-widest"
                 >
                   <Plus className="w-4 h-4 text-[#E0A526]" />
-                  Approve & Publish Watch
+                  Approve &amp; Publish Watch
                 </button>
               </form>
+
+              {editingId && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const imageUrls = [editForm.imageUrl, ...editExtraImages]
+                      .map((u) => u.trim())
+                      .filter(Boolean);
+                    const ok = await mutate("PATCH", {
+                      resource: "product",
+                      id: editingId,
+                      data: {
+                        ...editForm,
+                        imageUrls,
+                        colorVariants: editColorVariants.map((v) => ({
+                          id: v.id,
+                          colorName: v.colorName,
+                          colorHex: v.colorHex,
+                          imageUrl: v.imageUrl,
+                          stock: v.stock === "" ? null : Number(v.stock),
+                        })),
+                      },
+                    });
+                    if (ok) setEditingId(null);
+                  }}
+                  className="p-6 border-2 border-[#E0A526] bg-[#FFFDF8] space-y-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-editorial text-2xl font-medium">
+                      Edit Watch &amp; Colours
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E6E6E6] bg-white text-xs"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input
+                      required
+                      placeholder="Watch Name *"
+                      value={editForm.name}
+                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                      className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    />
+                    <select
+                      value={editForm.brandId}
+                      onChange={(e) => setEditForm({ ...editForm, brandId: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    >
+                      {data.brands.map((b) => (
+                        <option key={b.id} value={b.id}>{b.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={editForm.categoryId}
+                      onChange={(e) => setEditForm({ ...editForm, categoryId: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    >
+                      {data.categories.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={editForm.gender}
+                      onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    >
+                      <option value="MEN">Men</option>
+                      <option value="WOMEN">Women</option>
+                      <option value="UNISEX">Unisex</option>
+                    </select>
+                    <input
+                      required
+                      type="number"
+                      placeholder="MRP (INR) *"
+                      value={editForm.price}
+                      onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Offer Price (Optional)"
+                      value={editForm.discountPrice}
+                      onChange={(e) => setEditForm({ ...editForm, discountPrice: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Stock"
+                      value={editForm.stock}
+                      onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
+                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    />
+                  </div>
+
+                  <ImageUploader
+                    label="Main Watch Photo (Upload from Local Device)"
+                    value={editForm.imageUrl}
+                    onChange={(url) => setEditForm({ ...editForm, imageUrl: url })}
+                  />
+
+                  {editExtraImages.map((imgUrl, idx) => (
+                    <div key={idx} className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <ImageUploader
+                          label={`Extra Photo ${idx + 2}`}
+                          value={imgUrl}
+                          onChange={(url) =>
+                            setEditExtraImages((prev) =>
+                              prev.map((item, i) => (i === idx ? url : item))
+                            )
+                          }
+                          compact
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditExtraImages((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="mb-1 p-2 border border-[#E6E6E6] bg-white text-red-700 hover:border-red-300"
+                        title="Remove extra photo"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setEditExtraImages((prev) => [...prev, ""])}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#111111]"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Another Angle Photo
+                  </button>
+
+                  <ColorVariantsEditor
+                    variants={editColorVariants}
+                    onChange={setEditColorVariants}
+                  />
+
+                  <input
+                    placeholder="Short Summary"
+                    value={editForm.shortSummary}
+                    onChange={(e) => setEditForm({ ...editForm, shortSummary: e.target.value })}
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <textarea
+                    required
+                    rows={3}
+                    placeholder="Full Description *"
+                    value={editForm.description}
+                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-widest"
+                    >
+                      <Check className="w-4 h-4 text-[#E0A526]" />
+                      Save Watch Changes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="px-5 py-2.5 border border-[#E6E6E6] bg-white text-xs uppercase tracking-widest"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div className="border border-[#E6E6E6] overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Watch</th>
+                      <th className="p-3">Colours</th>
                       <th className="p-3">Brand</th>
                       <th className="p-3">Price</th>
                       <th className="p-3">Flags</th>
@@ -599,57 +921,98 @@ export function AdminConsole() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.products.map((p) => (
-                      <tr key={p.id} className="border-b border-[#EEEEEE]">
-                        <td className="p-3 font-medium">
-                          {p.name}
-                          <span className="block text-[10px] text-[#777777]">{p.sku}</span>
-                        </td>
-                        <td className="p-3">{p.brand.name}</td>
-                        <td className="p-3">{formatINR(p.discountPrice ?? p.price)}</td>
-                        <td className="p-3 space-x-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              mutate("PATCH", {
-                                resource: "product",
-                                id: p.id,
-                                data: { isTrending: !p.isTrending },
-                              })
-                            }
-                            className={`px-2 py-0.5 border text-[10px] ${
-                              p.isTrending ? "bg-[#111111] text-[#E0A526]" : "bg-white"
-                            }`}
-                          >
-                            Trending
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              mutate("PATCH", {
-                                resource: "product",
-                                id: p.id,
-                                data: { isActive: !p.isActive },
-                              })
-                            }
-                            className={`px-2 py-0.5 border text-[10px] ${
-                              p.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
-                            }`}
-                          >
-                            {p.isActive ? "Active" : "Hidden"}
-                          </button>
-                        </td>
-                        <td className="p-3">
-                          <button
-                            type="button"
-                            onClick={() => mutate("DELETE", undefined, `resource=product&id=${p.id}`)}
-                            className="text-red-700 hover:underline"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {data.products.map((p) => {
+                      const thumb = p.images?.[0]?.url || "/images/watch-steel-blue.jpg";
+                      const variants = p.colorVariants ?? [];
+                      return (
+                        <tr key={p.id} className="border-b border-[#EEEEEE]">
+                          <td className="p-3 font-medium">
+                            <div className="flex items-center gap-2.5">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={thumb}
+                                alt={p.name}
+                                className="w-10 h-10 object-cover border border-[#E6E6E6] bg-[#F3F3F3] shrink-0"
+                              />
+                              <span>{p.name}</span>
+                            </div>
+                          </td>
+                          <td className="p-3">
+                            {variants.length > 0 ? (
+                              <div className="flex items-center gap-1 flex-wrap">
+                                {variants.map((v) => (
+                                  <span
+                                    key={v.id}
+                                    title={v.colorName}
+                                    className="w-3.5 h-3.5 rounded-full border border-black/25 inline-block"
+                                    style={{ backgroundColor: v.colorHex }}
+                                  />
+                                ))}
+                                <span className="text-[10px] text-[#666666] ml-1">
+                                  ({variants.length})
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] text-[#999999]">Standard</span>
+                            )}
+                          </td>
+                          <td className="p-3">{p.brand.name}</td>
+                          <td className="p-3">{formatINR(p.discountPrice ?? p.price)}</td>
+                          <td className="p-3 space-x-1 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                mutate("PATCH", {
+                                  resource: "product",
+                                  id: p.id,
+                                  data: { isTrending: !p.isTrending },
+                                })
+                              }
+                              className={`px-2 py-0.5 border text-[10px] ${
+                                p.isTrending ? "bg-[#111111] text-[#E0A526]" : "bg-white"
+                              }`}
+                            >
+                              Trending
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                mutate("PATCH", {
+                                  resource: "product",
+                                  id: p.id,
+                                  data: { isActive: !p.isActive },
+                                })
+                              }
+                              className={`px-2 py-0.5 border text-[10px] ${
+                                p.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+                              }`}
+                            >
+                              {p.isActive ? "Active" : "Hidden"}
+                            </button>
+                          </td>
+                          <td className="p-3">
+                            <div className="flex items-center gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => startEditingProduct(p)}
+                                title="Edit watch & add colours"
+                                className="text-[#111111] hover:text-[#E0A526]"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => mutate("DELETE", undefined, `resource=product&id=${p.id}`)}
+                                title="Delete watch"
+                                className="text-red-700 hover:underline"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -780,7 +1143,6 @@ export function AdminConsole() {
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase text-[10px]">
                   <tr>
-                    <th className="p-3">SKU</th>
                     <th className="p-3">Watch</th>
                     <th className="p-3">Stock Qty</th>
                     <th className="p-3">Adjust</th>
@@ -792,7 +1154,6 @@ export function AdminConsole() {
                     const low = qty <= (p.inventory?.lowStockThreshold ?? 3);
                     return (
                       <tr key={p.id} className="border-b border-[#EEEEEE]">
-                        <td className="p-3">{p.sku}</td>
                         <td className="p-3 font-medium">{p.name}</td>
                         <td className={`p-3 font-semibold ${low ? "text-red-700" : "text-emerald-700"}`}>
                           {qty} {low ? "(Low)" : ""}
@@ -843,6 +1204,17 @@ export function AdminConsole() {
                       {o.user?.email || o.guestEmail} • {o.paymentMethod} ({o.paymentStatus}) •{" "}
                       <strong>{formatINR(o.totalAmount)}</strong>
                     </p>
+                    {o.items && o.items.length > 0 && (
+                      <p className="text-[11px] text-[#444444] mt-1">
+                        {o.items
+                          .map((it) =>
+                            it.colorName
+                              ? `${it.productName} (${it.colorName}) × ${it.quantity}`
+                              : `${it.productName} × ${it.quantity}`
+                          )
+                          .join(" • ")}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <select
@@ -992,46 +1364,47 @@ export function AdminConsole() {
                       placement: "ANNOUNCEMENT",
                       title: "",
                       subtitle: "",
-                      imageUrl: "/images/hero-chronograph.jpg",
+                      imageUrl: "",
                       ctaLabel: "Shop Now",
                       ctaHref: "/shop",
                     });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-3 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
               >
-                <select
-                  value={newBanner.placement}
-                  onChange={(e) => setNewBanner({ ...newBanner, placement: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                >
-                  <option value="ANNOUNCEMENT">Announcement Bar</option>
-                  <option value="HERO">Hero Banner</option>
-                  <option value="DISCOVER">Discover Card</option>
-                  <option value="SHOP_FEED">Shop the Feed</option>
-                </select>
-                <input
-                  required
-                  placeholder="Headline / Announcement Text *"
-                  value={newBanner.title}
-                  onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
-                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  placeholder="Subtitle"
-                  value={newBanner.subtitle}
-                  onChange={(e) => setNewBanner({ ...newBanner, subtitle: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  placeholder="Image path, e.g. /images/my-watch.jpg"
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <select
+                    value={newBanner.placement}
+                    onChange={(e) => setNewBanner({ ...newBanner, placement: e.target.value })}
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  >
+                    <option value="ANNOUNCEMENT">Announcement Bar</option>
+                    <option value="HERO">Hero Banner</option>
+                    <option value="DISCOVER">Discover Card</option>
+                    <option value="SHOP_FEED">Shop the Feed</option>
+                  </select>
+                  <input
+                    required
+                    placeholder="Headline / Announcement Text *"
+                    value={newBanner.title}
+                    onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <input
+                    placeholder="Subtitle"
+                    value={newBanner.subtitle}
+                    onChange={(e) => setNewBanner({ ...newBanner, subtitle: e.target.value })}
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
+                    Add Homepage Banner
+                  </button>
+                </div>
+                <ImageUploader
+                  label="Banner Image (Upload from Local Device)"
                   value={newBanner.imageUrl}
-                  onChange={(e) => setNewBanner({ ...newBanner, imageUrl: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  onChange={(url) => setNewBanner({ ...newBanner, imageUrl: url })}
                 />
-                <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
-                  Add Homepage Banner
-                </button>
               </form>
 
               <div className="space-y-2">
@@ -1078,7 +1451,7 @@ export function AdminConsole() {
                       category: "Watch Guide",
                       excerpt: "",
                       content: "",
-                      coverImage: "/images/watchmaker-craft.jpg",
+                      coverImage: "",
                     });
                   }
                 }}
@@ -1099,6 +1472,11 @@ export function AdminConsole() {
                     className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                 </div>
+                <ImageUploader
+                  label="Cover Image (Upload from Local Device)"
+                  value={newBlog.coverImage}
+                  onChange={(url) => setNewBlog({ ...newBlog, coverImage: url })}
+                />
                 <input
                   required
                   placeholder="Excerpt *"
@@ -1156,45 +1534,52 @@ export function AdminConsole() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (await mutate("POST", { resource: "store", data: newStore })) {
-                    setNewStore({ name: "", city: "", state: "", address: "", phone: "" });
+                    setNewStore({ name: "", city: "", state: "", address: "", phone: "", imageUrl: "" });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-3 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
               >
-                <input
-                  required
-                  placeholder="Shop Name *"
-                  value={newStore.name}
-                  onChange={(e) => setNewStore({ ...newStore, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  required
-                  placeholder="City *"
-                  value={newStore.city}
-                  onChange={(e) => setNewStore({ ...newStore, city: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  required
-                  placeholder="State *"
-                  value={newStore.state}
-                  onChange={(e) => setNewStore({ ...newStore, state: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  required
-                  placeholder="Street Address *"
-                  value={newStore.address}
-                  onChange={(e) => setNewStore({ ...newStore, address: e.target.value })}
-                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
-                />
-                <input
-                  required
-                  placeholder="Phone *"
-                  value={newStore.phone}
-                  onChange={(e) => setNewStore({ ...newStore, phone: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    required
+                    placeholder="Shop Name *"
+                    value={newStore.name}
+                    onChange={(e) => setNewStore({ ...newStore, name: e.target.value })}
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <input
+                    required
+                    placeholder="City *"
+                    value={newStore.city}
+                    onChange={(e) => setNewStore({ ...newStore, city: e.target.value })}
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <input
+                    required
+                    placeholder="State *"
+                    value={newStore.state}
+                    onChange={(e) => setNewStore({ ...newStore, state: e.target.value })}
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <input
+                    required
+                    placeholder="Street Address *"
+                    value={newStore.address}
+                    onChange={(e) => setNewStore({ ...newStore, address: e.target.value })}
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                  <input
+                    required
+                    placeholder="Phone *"
+                    value={newStore.phone}
+                    onChange={(e) => setNewStore({ ...newStore, phone: e.target.value })}
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  />
+                </div>
+                <ImageUploader
+                  label="Showroom Image (Upload from Local Device)"
+                  value={newStore.imageUrl}
+                  onChange={(url) => setNewStore({ ...newStore, imageUrl: url })}
                 />
                 <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
                   Add Showroom

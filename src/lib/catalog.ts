@@ -1,4 +1,4 @@
-﻿import { cache } from "react";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import {
@@ -18,6 +18,7 @@ import type {
   StorefrontBanner,
   WatchBrand,
   WatchCategory,
+  WatchColorVariant,
   WatchProduct,
   WatchReview,
 } from "@/lib/types";
@@ -44,6 +45,7 @@ type ProductDoc = {
   reviewCount: number;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  colorVariants?: WatchColorVariant[];
   createdAt: Date;
   updatedAt: Date;
 };
@@ -125,6 +127,9 @@ function mapProductDoc(p: ProductDoc, rel: Awaited<ReturnType<typeof loadProduct
       description: category?.description ?? null,
     },
     images: images.map((img) => ({ id: img._id, url: img.url, alt: img.alt ?? "", isPrimary: img.isPrimary })),
+    colorVariants: Array.isArray(p.colorVariants)
+      ? p.colorVariants.filter((v) => v && v.colorName && v.imageUrl)
+      : [],
     specification: spec
       ? {
           movement: spec.movement,

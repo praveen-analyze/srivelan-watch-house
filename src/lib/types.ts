@@ -44,6 +44,14 @@ export interface WatchReview {
   productSlug?: string;
 }
 
+export interface WatchColorVariant {
+  id: string;
+  colorName: string;
+  colorHex: string;
+  imageUrl: string;
+  stock?: number | null;
+}
+
 export interface WatchProduct {
   id: string;
   name: string;
@@ -71,6 +79,7 @@ export interface WatchProduct {
     alt: string | null;
     isPrimary: boolean;
   }>;
+  colorVariants?: WatchColorVariant[];
   specification: WatchSpecification | null;
   stock: number;
   reviews?: WatchReview[];

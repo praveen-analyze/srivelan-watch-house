@@ -41,6 +41,8 @@ const checkoutSchema = z.object({
       z.object({
         productId: z.string().min(1),
         quantity: z.number().int().min(1).max(20),
+        colorName: z.string().trim().max(60).nullable().optional(),
+        colorHex: z.string().trim().max(20).nullable().optional(),
       })
     )
     .min(1, "Bag is empty"),
@@ -106,11 +108,25 @@ export async function POST(req: NextRequest) {
     // Give back stock held by abandoned, unpaid orders before checking availability.
     await expireStaleOrders(db).catch((e) => console.error("Expire stale orders failed:", e));
 
-    // Merge duplicate product lines so stock is checked against the combined quantity.
-    const merged = new Map<string, number>();
-    for (const i of payload.items) merged.set(i.productId, (merged.get(i.productId) ?? 0) + i.quantity);
-    const items = [...merged.entries()].map(([productId, quantity]) => ({ productId, quantity }));
-    const productIds = items.map((i) => i.productId);
+    // Merge duplicate product + colour lines, and track combined stock per productId.
+    const merged = new Map<string, { productId: string; quantity: number; colorName: string | null; colorHex: string | null }>();
+    for (const i of payload.items) {
+      const cName = i.colorName?.trim() || null;
+      const key = `${i.productId}::${cName ?? ""}`;
+      const existing = merged.get(key);
+      if (existing) {
+        existing.quantity += i.quantity;
+      } else {
+        merged.set(key, {
+          productId: i.productId,
+          quantity: i.quantity,
+          colorName: cName,
+          colorHex: i.colorHex?.trim() || null,
+        });
+      }
+    }
+    const items = [...merged.values()];
+    const productIds = [...new Set(items.map((i) => i.productId))];
 
     const [products, inventories, images] = await Promise.all([
       db
@@ -140,17 +156,27 @@ export async function POST(req: NextRequest) {
       if (im.isPrimary || !imgMap.has(im.productId)) imgMap.set(im.productId, im.url);
     }
 
+    // Check combined stock across colour variants of the same watch
+    const qtyByProduct = new Map<string, number>();
+    for (const item of items) {
+      qtyByProduct.set(item.productId, (qtyByProduct.get(item.productId) ?? 0) + item.quantity);
+    }
+
     const lineItems = items.map((item) => {
       const product = products.find((p) => p._id === item.productId);
       if (!product) throw new Error(`PRODUCT_NOT_FOUND:${item.productId}`);
       const inv = invMap.get(product._id);
       const available = Math.max(0, (inv?.quantity ?? 0) - (inv?.reserved ?? 0));
-      if (available < item.quantity) throw new Error(`OUT_OF_STOCK:${product.name}`);
+      if (available < (qtyByProduct.get(product._id) ?? item.quantity)) {
+        throw new Error(`OUT_OF_STOCK:${product.name}`);
+      }
       const unitPrice = getEffectivePrice(product.price, product.discountPrice);
       return {
         product,
         productImage: imgMap.get(product._id) ?? null,
         quantity: item.quantity,
+        colorName: item.colorName,
+        colorHex: item.colorHex,
         unitPrice,
         totalPrice: unitPrice * item.quantity,
       };
@@ -226,20 +252,20 @@ export async function POST(req: NextRequest) {
     orderId = newId();
     const now = new Date();
 
-    // Reserve stock atomically per line. It stays reserved until the payment is
-    // verified (then deducted) or the order is cancelled / expires (then released).
-    for (const line of lineItems) {
+    // Reserve stock atomically per product (combined across colours).
+    for (const [productId, totalQty] of qtyByProduct.entries()) {
+      const product = products.find((p) => p._id === productId);
       const res = await db.collection("inventories").updateOne(
         {
-          productId: line.product._id,
+          productId,
           $expr: {
-            $gte: [{ $subtract: ["$quantity", { $ifNull: ["$reserved", 0] }] }, line.quantity],
+            $gte: [{ $subtract: ["$quantity", { $ifNull: ["$reserved", 0] }] }, totalQty],
           },
         } as never,
-        { $inc: { reserved: line.quantity }, $set: { updatedAt: now } }
+        { $inc: { reserved: totalQty }, $set: { updatedAt: now } }
       );
-      if (res.matchedCount === 0) throw new Error(`OUT_OF_STOCK:${line.product.name}`);
-      reservedSoFar.push({ productId: line.product._id, quantity: line.quantity });
+      if (res.matchedCount === 0) throw new Error(`OUT_OF_STOCK:${product?.name ?? productId}`);
+      reservedSoFar.push({ productId, quantity: totalQty });
     }
 
     const hasUtr = Boolean(payload.upiRef);
@@ -274,6 +300,8 @@ export async function POST(req: NextRequest) {
         productName: line.product.name,
         productSku: line.product.sku,
         productImage: line.productImage,
+        colorName: line.colorName ?? null,
+        colorHex: line.colorHex ?? null,
         unitPrice: line.unitPrice,
         quantity: line.quantity,
         totalPrice: line.totalPrice,
