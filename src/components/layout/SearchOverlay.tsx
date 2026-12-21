@@ -1,5 +1,6 @@
 "use client";
 
+import { usePresence } from "@/lib/use-presence";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -70,7 +71,8 @@ export function SearchOverlay() {
     };
   }, [query, smartMode, searchOpen]);
 
-  if (!searchOpen) return null;
+  const { value: shown, closing } = usePresence(searchOpen);
+  if (!shown) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,16 +90,18 @@ export function SearchOverlay() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
+      data-closing={closing}
+      className="m-backdrop fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={() => setSearchOpen(false)}
     >
       <div
-        className="w-full max-w-3xl bg-white border border-[#E5E2DC] shadow-2xl overflow-hidden"
+        data-closing={closing}
+        className="m-pop w-full max-w-3xl bg-white border border-[#E6E6E6] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-3 px-5 py-4 border-b border-[#E5E2DC]"
+          className="flex items-center gap-3 px-5 py-4 border-b border-[#E6E6E6]"
         >
           <Search className="w-5 h-5 text-[#666666] shrink-0" />
           <input
@@ -117,8 +121,8 @@ export function SearchOverlay() {
             onClick={() => setSmartMode((s) => !s)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border transition-colors ${
               smartMode
-                ? "bg-[#0B1B34] text-[#DFC073] border-[#0B1B34]"
-                : "bg-[#FAF8F3] text-[#0B1B34] border-[#E3DFD4]"
+                ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
+                : "bg-[#F7F7F7] text-[#111111] border-[#E6E6E6]"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -149,7 +153,7 @@ export function SearchOverlay() {
                       if (p.includes("under")) setSmartMode(true);
                       setQuery(p);
                     }}
-                    className="px-3.5 py-2 text-xs bg-[#FAF8F5] border border-[#E5E2DC] hover:border-[#C5A059] text-[#111111]"
+                    className="px-3.5 py-2 text-xs bg-[#F7F7F7] border border-[#E6E6E6] hover:border-[#E0A526] text-[#111111]"
                   >
                     {p}
                   </button>
@@ -163,8 +167,8 @@ export function SearchOverlay() {
           ) : (
             <div className="space-y-4">
               {smartSummary && (
-                <div className="p-3 bg-[#FAF8F5] border border-[#C5A059]/40 text-xs text-[#333333]">
-                  <span className="font-semibold text-[#A6823E] uppercase tracking-wider mr-2">
+                <div className="p-3 bg-[#F7F7F7] border border-[#E0A526]/40 text-xs text-[#333333]">
+                  <span className="font-semibold text-[#6B6B6B] uppercase tracking-wider mr-2">
                     AI Filter Match:
                   </span>
                   {smartSummary}
@@ -187,13 +191,13 @@ export function SearchOverlay() {
                         key={p.id}
                         href={`/watches/${p.slug}`}
                         onClick={() => setSearchOpen(false)}
-                        className="flex items-center gap-3 p-2.5 border border-[#E5E2DC] hover:border-[#C5A059] transition-colors"
+                        className="flex items-center gap-3 p-2.5 border border-[#E6E6E6] hover:border-[#E0A526] transition-colors"
                       >
-                        <div className="relative w-16 h-16 bg-[#F7F5F2] shrink-0">
+                        <div className="relative w-16 h-16 bg-[#F7F7F7] shrink-0">
                           <Image src={img} alt={p.name} fill className="object-cover" sizes="64px" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[10px] uppercase tracking-widest text-[#C5A059] font-semibold">
+                          <p className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">
                             {p.brand.name}
                           </p>
                           <p className="text-sm font-medium text-[#111111] truncate">

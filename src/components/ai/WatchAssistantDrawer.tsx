@@ -1,5 +1,6 @@
 "use client";
 
+import { usePresence } from "@/lib/use-presence";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,8 @@ export function WatchAssistantDrawer() {
     },
   ]);
 
-  if (!assistantOpen) return null;
+  const { value: shown, closing } = usePresence(assistantOpen);
+  if (!shown) return null;
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
@@ -83,14 +85,15 @@ export function WatchAssistantDrawer() {
   return (
     <div className="fixed inset-0 z-[105] flex justify-end">
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+        data-closing={closing}
+        className="m-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs"
         onClick={() => setAssistantOpen(false)}
       />
 
-      <aside className="relative z-10 w-full max-w-md bg-white h-full flex flex-col justify-between shadow-2xl border-l border-[#E5E2DC]">
-        <div className="px-6 py-4 bg-[#071224] text-white flex items-center justify-between border-b border-[#C9A44C]/30">
+      <aside data-closing={closing} className="m-drawer-r relative z-10 w-full max-w-md bg-white h-full flex flex-col justify-between shadow-2xl border-l border-[#E6E6E6]">
+        <div className="px-6 py-4 bg-[#111111] text-white flex items-center justify-between border-b border-[#E0A526]/30">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-[#DFC073]" />
+            <Sparkles className="w-5 h-5 text-[#FFFFFF]" />
             <div>
               <h2 className="font-editorial text-xl font-medium">
                 Sree Velan Watch Helper
@@ -110,7 +113,7 @@ export function WatchAssistantDrawer() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FAF8F5]">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F7F7F7]">
           {messages.map((msg, idx) => (
             <div
               key={idx}
@@ -122,7 +125,7 @@ export function WatchAssistantDrawer() {
                 className={`max-w-[88%] px-4 py-3 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "bg-[#111111] text-white"
-                    : "bg-white border border-[#E5E2DC] text-[#111111]"
+                    : "bg-white border border-[#E6E6E6] text-[#111111]"
                 }`}
               >
                 {msg.content}
@@ -140,13 +143,13 @@ export function WatchAssistantDrawer() {
                         key={p.id}
                         href={`/watches/${p.slug}`}
                         onClick={() => setAssistantOpen(false)}
-                        className="flex items-center gap-3 p-2.5 bg-white border border-[#E5E2DC] hover:border-[#C5A059]"
+                        className="flex items-center gap-3 p-2.5 bg-white border border-[#E6E6E6] hover:border-[#E0A526]"
                       >
-                        <div className="relative w-14 h-14 bg-[#F7F5F2] shrink-0">
+                        <div className="relative w-14 h-14 bg-[#F7F7F7] shrink-0">
                           <Image src={img} alt={p.name} fill className="object-cover" sizes="56px" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[10px] uppercase tracking-widest text-[#C5A059] font-semibold">
+                          <p className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">
                             {p.brand.name}
                           </p>
                           <p className="text-xs font-medium text-[#111111] truncate">
@@ -171,14 +174,14 @@ export function WatchAssistantDrawer() {
           )}
         </div>
 
-        <div className="p-4 bg-white border-t border-[#E5E2DC] space-y-3">
+        <div className="p-4 bg-white border-t border-[#E6E6E6] space-y-3">
           <div className="flex flex-wrap gap-1.5">
             {quickChips.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => sendMessage(chip)}
-                className="text-[11px] px-2.5 py-1 bg-[#FAF8F5] border border-[#E5E2DC] hover:border-[#C5A059] text-[#333333]"
+                className="text-[11px] px-2.5 py-1 bg-[#F7F7F7] border border-[#E6E6E6] hover:border-[#E0A526] text-[#333333]"
               >
                 {chip}
               </button>
@@ -197,7 +200,7 @@ export function WatchAssistantDrawer() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about budget, occasions, or specs..."
-              className="flex-1 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+              className="flex-1 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
             />
             <button
               type="submit"
@@ -205,7 +208,7 @@ export function WatchAssistantDrawer() {
               aria-label="Send message"
               className="p-2.5 bg-[#111111] text-white disabled:opacity-40"
             >
-              <Send className="w-4 h-4 text-[#C5A059]" />
+              <Send className="w-4 h-4 text-[#E0A526]" />
             </button>
           </form>
         </div>

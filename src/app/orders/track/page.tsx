@@ -55,7 +55,7 @@ export default function OrderTrackingPage() {
     <div className="bg-white min-h-screen py-14">
       <div className="max-w-2xl mx-auto px-4 space-y-8">
         <div className="text-center space-y-2">
-          <PackageSearch className="w-8 h-8 text-[#C5A059] mx-auto" />
+          <PackageSearch className="w-8 h-8 text-[#E0A526] mx-auto" />
           <h1 className="font-editorial text-4xl font-medium">
             Track Your Order
           </h1>
@@ -66,7 +66,7 @@ export default function OrderTrackingPage() {
 
         <form
           onSubmit={handleLookup}
-          className="p-6 border border-[#E5E2DC] bg-[#FAF8F5] space-y-4"
+          className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-4"
         >
           <input
             type="text"
@@ -74,7 +74,7 @@ export default function OrderTrackingPage() {
             placeholder="Order Number (e.g., SVW-261217-123456)"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
-            className="w-full px-4 py-3 text-sm bg-white border border-[#E5E2DC] outline-none"
+            className="w-full px-4 py-3 text-sm bg-white border border-[#E6E6E6] outline-none"
           />
           <input
             type="email"
@@ -82,7 +82,7 @@ export default function OrderTrackingPage() {
             placeholder="Order Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 text-sm bg-white border border-[#E5E2DC] outline-none"
+            className="w-full px-4 py-3 text-sm bg-white border border-[#E6E6E6] outline-none"
           />
           <button
             type="submit"
@@ -100,23 +100,23 @@ export default function OrderTrackingPage() {
         )}
 
         {order && (
-          <div className="p-6 border border-[#E5E2DC] space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E5E2DC]">
+          <div className="p-6 border border-[#E6E6E6] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E6E6E6]">
               <div>
-                <p className="text-[11px] uppercase tracking-widest text-[#C5A059] font-semibold">
+                <p className="text-[11px] uppercase tracking-widest text-[#E0A526] font-semibold">
                   Order {order.orderNumber}
                 </p>
                 <p className="text-xs text-[#666666] mt-0.5">
                   Placed {new Date(order.createdAt).toLocaleDateString("en-IN")}
                 </p>
               </div>
-              <span className="px-3 py-1 bg-[#111111] text-[#C5A059] text-[11px] uppercase tracking-wider">
+              <span className="px-3 py-1 bg-[#111111] text-[#E0A526] text-[11px] uppercase tracking-wider">
                 {order.status}
               </span>
             </div>
 
             {order.trackingNumber && (
-              <div className="p-3 bg-[#FAF8F5] text-xs">
+              <div className="p-3 bg-[#F7F7F7] text-xs">
                 Courier: <strong>{order.trackingCourier || "BlueDart Insured"}</strong> • AWB:{" "}
                 <strong>{order.trackingNumber}</strong>
               </div>
@@ -131,7 +131,7 @@ export default function OrderTrackingPage() {
                   <span className="font-medium">{formatINR(item.totalPrice)}</span>
                 </div>
               ))}
-              <div className="flex justify-between pt-3 border-t border-[#E5E2DC] font-semibold">
+              <div className="flex justify-between pt-3 border-t border-[#E6E6E6] font-semibold">
                 <span>Total ({order.paymentMethod} • {order.paymentStatus})</span>
                 <span>{formatINR(order.totalAmount)}</span>
               </div>

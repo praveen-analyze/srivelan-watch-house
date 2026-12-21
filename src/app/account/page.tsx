@@ -38,16 +38,16 @@ export default async function AccountPage() {
   return (
     <div className="bg-white min-h-screen py-12">
       <div className="atelier-container space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E3DFD4]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E6E6E6]">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-4xl text-[#0B1B34]">Welcome, {profile.fullName || profile.email}</h1>
-            <p className="text-sm text-[#434E61] mt-2">Manage your orders, saved addresses, and servicing requests.</p>
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#111111]">Welcome, {profile.fullName || profile.email}</h1>
+            <p className="text-sm text-[#555555] mt-2">Manage your orders, saved addresses, and servicing requests.</p>
           </div>
           <div className="flex items-center gap-3">
             {profile.role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="px-5 py-2.5 bg-[#0B1B34] text-[#DFC073] text-xs font-semibold tracking-[0.14em] uppercase"
+                className="px-5 py-2.5 bg-[#111111] text-[#FFFFFF] text-xs font-semibold tracking-[0.14em] uppercase"
               >
                 Admin Console
               </Link>
@@ -60,17 +60,17 @@ export default async function AccountPage() {
           <section className="lg:col-span-2 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[#1A1A1A] uppercase tracking-wider">Order History</h2>
-              <Link href="/orders/track" className="text-xs text-[#B8860B] hover:underline">Track an order</Link>
+              <Link href="/orders/track" className="text-xs text-[#6B6B6B] hover:underline">Track an order</Link>
             </div>
             {orders.length === 0 ? (
-              <div className="border border-[#E5E2DC] p-8 text-center bg-[#FAFAF8]">
+              <div className="border border-[#E6E6E6] p-8 text-center bg-[#F7F7F7]">
                 <p className="text-sm text-gray-500 mb-4">No orders yet.</p>
-                <Link href="/shop" className="text-xs font-semibold tracking-widest uppercase text-[#1A1A1A] border-b border-[#1A1A1A] pb-0.5 hover:text-[#B8860B] hover:border-[#B8860B]">Start Shopping</Link>
+                <Link href="/shop" className="text-xs font-semibold tracking-widest uppercase text-[#1A1A1A] border-b border-[#1A1A1A] pb-0.5 hover:text-[#6B6B6B] hover:border-[#6B6B6B]">Start Shopping</Link>
               </div>
             ) : (
               <div className="space-y-3">
                 {orders.map((order: any) => (
-                  <div key={order.id} className="border border-[#E5E2DC] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div key={order.id} className="border border-[#E6E6E6] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-semibold text-[#1A1A1A]">{order.orderNumber}</p>
                       <p className="text-xs text-gray-500 mt-1">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {order.items.length} item(s)</p>
@@ -89,15 +89,15 @@ export default async function AccountPage() {
           <section className="space-y-4">
             <h2 className="text-sm font-semibold text-[#1A1A1A] uppercase tracking-wider">Saved Addresses</h2>
             {addresses.length === 0 ? (
-              <div className="border border-[#E5E2DC] p-6 bg-[#FAFAF8] text-sm text-gray-500">
+              <div className="border border-[#E6E6E6] p-6 bg-[#F7F7F7] text-sm text-gray-500">
                 No saved addresses yet. Add one during checkout.
               </div>
             ) : (
               <div className="space-y-3">
                 {addresses.map((a: any) => (
-                  <div key={a.id} className="border border-[#E5E2DC] p-4 text-sm text-gray-600 space-y-1">
+                  <div key={a.id} className="border border-[#E6E6E6] p-4 text-sm text-gray-600 space-y-1">
                     <p className="font-medium text-[#1A1A1A]">
-                      {a.fullName} {a.isDefault && <span className="ml-2 text-[10px] text-[#B8860B] uppercase tracking-wider">Default</span>}
+                      {a.fullName} {a.isDefault && <span className="ml-2 text-[10px] text-[#6B6B6B] uppercase tracking-wider">Default</span>}
                     </p>
                     <p>{a.addressLine1}{a.addressLine2 ? `, ${a.addressLine2}` : ""}</p>
                     <p>{a.city}, {a.state} {a.postalCode}</p>
@@ -107,10 +107,10 @@ export default async function AccountPage() {
               </div>
             )}
 
-            <div className="border border-[#E5E2DC] p-5 bg-[#FAFAF8]">
+            <div className="border border-[#E6E6E6] p-5 bg-[#F7F7F7]">
               <p className="text-xs font-semibold text-[#1A1A1A] uppercase tracking-wider mb-2">Need help?</p>
               <p className="text-xs text-gray-500 mb-3">Contact us for help with your orders.</p>
-              <Link href="/contact" className="text-xs text-[#B8860B] hover:underline">Contact support</Link>
+              <Link href="/contact" className="text-xs text-[#6B6B6B] hover:underline">Contact support</Link>
             </div>
           </section>
         </div>

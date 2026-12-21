@@ -217,11 +217,11 @@ export default function CheckoutPage() {
   if (completedOrder) {
     return (
       <div className="bg-white min-h-screen py-16">
-        <div className="max-w-xl mx-auto px-4 border border-[#E5E2DC] bg-[#FAF8F5] p-10 text-center space-y-5">
+        <div className="max-w-xl mx-auto px-4 border border-[#E6E6E6] bg-[#F7F7F7] p-10 text-center space-y-5">
           {paymentReceived ? (
             <>
               <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" />
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#C5A059]">
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#E0A526]">
                 Payment Submitted
               </p>
               <h1 className="font-editorial text-4xl font-medium text-[#111111]">
@@ -232,7 +232,7 @@ export default function CheckoutPage() {
                 <strong>{formatINR(completedOrder.totalAmount)}</strong> has been submitted. We are matching your UTR with our bank
                 statement and will confirm your order by email shortly. Thank you for your purchase.
               </p>
-              <div className="p-4 bg-white border border-[#E5E2DC] space-y-1.5 text-xs text-[#555555]">
+              <div className="p-4 bg-white border border-[#E6E6E6] space-y-1.5 text-xs text-[#555555]">
                 <p className="font-semibold text-[#111111]">What happens next?</p>
                 <p>Once verified, a confirmation and GST invoice will be sent to {email || "your email"}.</p>
                 <p>Your watch is packed and dispatched within 1–2 business days of verification.</p>
@@ -240,8 +240,8 @@ export default function CheckoutPage() {
             </>
           ) : (
             <>
-              <Smartphone className="w-12 h-12 text-[#C5A059] mx-auto" />
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#C5A059]">
+              <Smartphone className="w-12 h-12 text-[#E0A526] mx-auto" />
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#E0A526]">
                 Order Created · Payment Pending
               </p>
               <h1 className="font-editorial text-4xl font-medium text-[#111111]">
@@ -254,7 +254,7 @@ export default function CheckoutPage() {
               </p>
 
               {completedOrder.upiDeepLink && (
-                <div className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-xs">
+                <div className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-xs">
                   <p className="font-semibold text-[#111111]">Pay with Google Pay (UPI)</p>
                   <p className="text-[#666666]">
                     Merchant UPI ID: <strong>{completedOrder.merchantUpiId ?? "shown in your UPI app"}</strong> • Amount:{" "}
@@ -264,13 +264,13 @@ export default function CheckoutPage() {
                     href={completedOrder.upiDeepLink}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#111111] text-white uppercase tracking-wider text-[11px]"
                   >
-                    <Smartphone className="w-4 h-4 text-[#C5A059]" />
+                    <Smartphone className="w-4 h-4 text-[#E0A526]" />
                     Open Google Pay / UPI App
                   </a>
                 </div>
               )}
 
-              <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E5E2DC] space-y-3 text-left">
+              <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-left">
                 <label className="block text-xs font-semibold text-[#111111]">
                   GPay UTR / Reference (12 digits, required)
                   <input
@@ -280,7 +280,7 @@ export default function CheckoutPage() {
                     placeholder="12-digit UPI reference from GPay"
                     inputMode="numeric"
                     required
-                    className="mt-2 w-full px-3 py-2 text-xs border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="mt-2 w-full px-3 py-2 text-xs border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                 </label>
                 <button
@@ -321,20 +321,20 @@ export default function CheckoutPage() {
   return (
     <div className="bg-white min-h-screen py-10 sm:py-14">
       <div className="atelier-container">
-        <div className="pb-6 border-b border-[#E3DFD4] mb-8 flex items-center justify-between">
+        <div className="pb-6 border-b border-[#E6E6E6] mb-8 flex items-center justify-between">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#0B1B34]">
+            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#111111]">
               {express ? "GPay Quick Checkout" : "Complete Your Order"}
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#434E61]">
-            <Lock className="w-4 h-4 text-[#876314]" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#555555]">
+            <Lock className="w-4 h-4 text-[#6B6B6B]" />
             256-Bit SSL
           </span>
         </div>
 
         {cart.length === 0 ? (
-          <div className="p-12 border border-[#E5E2DC] bg-[#FAF8F5] text-center">
+          <div className="p-12 border border-[#E6E6E6] bg-[#F7F7F7] text-center">
             <p className="font-editorial text-2xl">Your bag is empty.</p>
             <Link
               href="/shop"
@@ -347,20 +347,20 @@ export default function CheckoutPage() {
           <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-7 space-y-8">
               {/* Contact & Shipping */}
-              <div className="p-6 border border-[#E5E2DC] space-y-4">
+              <div className="p-6 border border-[#E6E6E6] space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-editorial text-2xl font-medium">
                     {express ? "Delivery Details" : "1. Delivery Details"}
                   </h2>
                   {express && !detailsOpen && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#876314]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
                       GPay Express
                     </span>
                   )}
                 </div>
 
                 {express && !detailsOpen && (
-                  <div className="bg-[#FAF8F5] border border-[#E5E2DC] p-4 text-xs space-y-1">
+                  <div className="bg-[#F7F7F7] border border-[#E6E6E6] p-4 text-xs space-y-1">
                     <p className="font-semibold text-[#111111]">
                       Delivering to {address.fullName}
                     </p>
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => setDetailsOpen(true)}
-                      className="mt-2 font-semibold uppercase tracking-wider text-[#876314]"
+                      className="mt-2 font-semibold uppercase tracking-wider text-[#6B6B6B]"
                     >
                       Edit delivery details
                     </button>
@@ -386,7 +386,7 @@ export default function CheckoutPage() {
                   <p className="text-xs text-[#666666]">
                     <Link
                       href="/login?next=%2Fcheckout%3Fexpress%3D1"
-                      className="font-semibold text-[#876314] underline"
+                      className="font-semibold text-[#6B6B6B] underline"
                     >
                       Sign in
                     </Link>{" "}
@@ -402,7 +402,7 @@ export default function CheckoutPage() {
                     placeholder="Email for Order Confirmation *"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -410,7 +410,7 @@ export default function CheckoutPage() {
                     placeholder="Full Name *"
                     value={address.fullName}
                     onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="tel"
@@ -418,7 +418,7 @@ export default function CheckoutPage() {
                     placeholder="Mobile Number *"
                     value={address.phone}
                     onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -428,7 +428,7 @@ export default function CheckoutPage() {
                     onChange={(e) =>
                       setAddress({ ...address, addressLine1: e.target.value })
                     }
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -437,7 +437,7 @@ export default function CheckoutPage() {
                     onChange={(e) =>
                       setAddress({ ...address, addressLine2: e.target.value })
                     }
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -445,7 +445,7 @@ export default function CheckoutPage() {
                     placeholder="City *"
                     value={address.city}
                     onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -453,7 +453,7 @@ export default function CheckoutPage() {
                     placeholder="State *"
                     value={address.state}
                     onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
@@ -462,30 +462,30 @@ export default function CheckoutPage() {
                     placeholder="6-Digit PIN Code *"
                     value={address.postalCode}
                     onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
                   />
                   <input
                     type="text"
                     readOnly
                     value={address.country}
-                    className="px-3.5 py-2.5 text-sm border border-[#E5E2DC] bg-[#FAF8F5]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] bg-[#F7F7F7]"
                   />
                 </div>
                 )}
               </div>
 
               {/* Payment Method */}
-              <div className="p-6 border border-[#E5E2DC] space-y-4">
+              <div className="p-6 border border-[#E6E6E6] space-y-4">
                 <h2 className="font-editorial text-2xl font-medium">
                   {express ? "GPay Payment" : "2. Payment Method"}
                 </h2>
 
-                <div className="p-4 border border-[#111111] bg-[#FAF8F5] flex items-start gap-3">
-                  <Smartphone className="w-5 h-5 text-[#C5A059] shrink-0 mt-0.5" />
+                <div className="p-4 border border-[#111111] bg-[#F7F7F7] flex items-start gap-3">
+                  <Smartphone className="w-5 h-5 text-[#E0A526] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-[#111111] flex items-center gap-1.5">
                       Google Pay
-                      <span className="px-1.5 py-0.5 bg-[#111111] text-[#C5A059] text-[9px] uppercase tracking-wider">
+                      <span className="px-1.5 py-0.5 bg-[#111111] text-[#E0A526] text-[9px] uppercase tracking-wider">
                         GPay
                       </span>
                     </p>
@@ -496,7 +496,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {paymentMethod === "GPAY" && (
-                  <div className="p-4 bg-[#FAF8F5] border border-[#C5A059]/40 space-y-3 text-xs">
+                  <div className="p-4 bg-[#F7F7F7] border border-[#E0A526]/40 space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold text-[#111111]">
@@ -518,14 +518,14 @@ export default function CheckoutPage() {
                         placeholder="Your GPay UPI ID (e.g. name@okaxis)"
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
-                        className="px-3 py-2 bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                        className="px-3 py-2 bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
                       />
                       <input
                         type="text"
                         placeholder="UTR (leave empty — enter it after paying)"
                         value={upiRef}
                         onChange={(e) => setUpiRef(e.target.value)}
-                        className="px-3 py-2 bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"
+                        className="px-3 py-2 bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
                       />
                     </div>
                   </div>
@@ -535,7 +535,7 @@ export default function CheckoutPage() {
 
             {/* Order Summary */}
             <div className="lg:col-span-5">
-              <div className="p-6 border border-[#E5E2DC] bg-[#FAF8F5] space-y-5 sticky top-24">
+              <div className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-5 sticky top-24">
                 <h2 className="font-editorial text-2xl font-medium">
                   Order Summary
                 </h2>
@@ -544,7 +544,7 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div
                       key={item.productId}
-                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E5E2DC]"
+                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E6E6E6]"
                     >
                       <div>
                         <p className="font-medium text-[#111111]">{item.name}</p>
@@ -569,7 +569,7 @@ export default function CheckoutPage() {
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                         placeholder="Promo code (e.g. AURELIA10)"
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E5E2DC] outline-none"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none"
                       />
                     </div>
                     <button
@@ -581,11 +581,11 @@ export default function CheckoutPage() {
                     </button>
                   </div>
                   {couponMessage && (
-                    <p className="text-xs text-[#A6823E]">{couponMessage}</p>
+                    <p className="text-xs text-[#6B6B6B]">{couponMessage}</p>
                   )}
                 </div>
 
-                <div className="space-y-2 text-sm border-t border-[#E5E2DC] pt-4">
+                <div className="space-y-2 text-sm border-t border-[#E6E6E6] pt-4">
                   <div className="flex justify-between">
                     <span className="text-[#666666]">Subtotal</span>
                     <span>{formatINR(cartSubtotal)}</span>
@@ -600,7 +600,7 @@ export default function CheckoutPage() {
                     <span className="text-[#666666]">Insured Shipping</span>
                     <span>{shipping === 0 ? "Complimentary" : formatINR(shipping)}</span>
                   </div>
-                  <div className="flex justify-between pt-3 border-t border-[#E5E2DC] text-lg font-semibold">
+                  <div className="flex justify-between pt-3 border-t border-[#E6E6E6] text-lg font-semibold">
                     <span>Total Payable</span>
                     <span>{formatINR(grandTotal)}</span>
                   </div>
@@ -625,7 +625,7 @@ export default function CheckoutPage() {
                 </button>
 
                 <p className="text-[11px] text-[#666666] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#C5A059] shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#E0A526] shrink-0" />
                   Official warranty &amp; server-verified order integrity guaranteed.
                 </p>
               </div>

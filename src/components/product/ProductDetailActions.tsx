@@ -70,12 +70,12 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
       {/* Quantity & Primary CTAs */}
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center border border-[#E5E2DC] h-12">
+          <div className="inline-flex items-center border border-[#E6E6E6] h-12">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
-              className="w-11 h-full flex items-center justify-center hover:bg-[#FAF8F5]"
+              className="w-11 h-full flex items-center justify-center hover:bg-[#F7F7F7]"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -84,7 +84,7 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
               type="button"
               onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
               aria-label="Increase quantity"
-              className="w-11 h-full flex items-center justify-center hover:bg-[#FAF8F5]"
+              className="w-11 h-full flex items-center justify-center hover:bg-[#F7F7F7]"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -94,9 +94,9 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
             type="button"
             disabled={!inStock}
             onClick={() => addToCart(product, quantity)}
-            className="flex-1 h-12 bg-[#0B1B34] hover:bg-[#13294D] disabled:bg-[#94A3B8] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 h-12 bg-[#111111] hover:bg-[#2B2B2B] disabled:bg-[#AAAAAA] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors"
           >
-            <ShoppingBag className="w-4 h-4 text-[#DFC073]" />
+            <ShoppingBag className="w-4 h-4 text-[#FFFFFF]" />
             Add to Bag
           </button>
 
@@ -106,8 +106,8 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
             aria-label="Toggle wishlist"
             className={`w-12 h-12 border flex items-center justify-center transition-colors ${
               wishlisted
-                ? "border-[#0B1B34] bg-[#0B1B34] text-[#DFC073]"
-                : "border-[#E3DFD4] hover:border-[#0B1B34]"
+                ? "border-[#111111] bg-[#111111] text-[#FFFFFF]"
+                : "border-[#E6E6E6] hover:border-[#111111]"
             }`}
           >
             <Heart className="w-4 h-4" fill={wishlisted ? "currentColor" : "none"} />
@@ -118,7 +118,7 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
           type="button"
           disabled={!inStock}
           onClick={handleBuyNow}
-          className="w-full h-12 bg-[#C9A44C] hover:bg-[#DFC073] disabled:opacity-50 text-[#071224] text-xs font-bold tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors"
+          className="w-full h-12 bg-[#E0A526] hover:bg-[#FFFFFF] disabled:opacity-50 text-[#111111] text-xs font-bold tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors"
         >
           <Zap className="w-4 h-4" />
           Buy Now with GPay
@@ -126,9 +126,9 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
       </div>
 
       {/* Delivery Availability Checker */}
-      <div className="p-4 bg-[#FAF8F5] border border-[#E5E2DC] space-y-2.5">
+      <div className="p-4 bg-[#F7F7F7] border border-[#E6E6E6] space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#111111]">
-          <Truck className="w-4 h-4 text-[#C5A059]" />
+          <Truck className="w-4 h-4 text-[#E0A526]" />
           Check Insured Delivery Availability
         </div>
         <form onSubmit={checkDelivery} className="flex gap-2">
@@ -138,7 +138,7 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
             value={pincode}
             onChange={(e) => setPincode(e.target.value)}
             placeholder="Enter 6-digit PIN code (e.g. 560001)"
-            className="flex-1 px-3 py-2 text-xs bg-white border border-[#E5E2DC] outline-none focus:border-[#111111]"
+            className="flex-1 px-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
           />
           <button
             type="submit"
@@ -156,8 +156,8 @@ export function ProductDetailActions({ product }: { product: WatchProduct }) {
       </div>
 
       {/* Authenticity & Warranty */}
-      <div className="flex items-start gap-3 text-xs text-[#555555] pt-2 border-t border-[#E5E2DC]">
-        <ShieldCheck className="w-5 h-5 text-[#C5A059] shrink-0" />
+      <div className="flex items-start gap-3 text-xs text-[#555555] pt-2 border-t border-[#E6E6E6]">
+        <ShieldCheck className="w-5 h-5 text-[#E0A526] shrink-0" />
         <div>
           <p className="font-semibold text-[#111111]">{product.warranty}</p>
           <p className="mt-0.5">

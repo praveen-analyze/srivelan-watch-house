@@ -49,12 +49,12 @@ export function NewsletterForm() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
           aria-label="Email address for newsletter"
-          className="flex-1 px-4 py-3.5 text-sm bg-white border border-[#E3DFD4] text-[#0F172A] placeholder:text-[#596475] outline-none focus:border-[#0B1B34]"
+          className="flex-1 px-4 py-3.5 text-sm bg-white border border-[#E6E6E6] text-[#111111] placeholder:text-[#555555] outline-none focus:border-[#111111]"
         />
         <button
           type="submit"
           disabled={loading}
-          className="bg-[#0B1B34] hover:bg-[#13294D] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.16em] uppercase px-8 py-3.5 transition-colors shrink-0"
+          className="bg-[#111111] hover:bg-[#2B2B2B] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.16em] uppercase px-8 py-3.5 transition-colors shrink-0"
         >
           {loading ? "Subscribing..." : "Subscribe"}
         </button>

@@ -363,7 +363,7 @@ export function AdminConsole() {
 
   if (error || !data) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-8 border border-[#E5E2DC] bg-[#FAF8F5] text-center space-y-3">
+      <div className="max-w-xl mx-auto my-12 p-8 border border-[#E6E6E6] bg-[#F7F7F7] text-center space-y-3">
         <h2 className="font-editorial text-2xl">Admin Console Unavailable</h2>
         <p className="text-sm text-[#666666]">{error}</p>
       </div>
@@ -372,17 +372,17 @@ export function AdminConsole() {
 
   return (
     <div className="atelier-container py-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E3DFD4] mb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E6E6E6] mb-6">
         <div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#0B1B34]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#111111]">
             Store &amp; Content Management
           </h1>
-          <p className="text-sm text-[#434E61] mt-1">
+          <p className="text-sm text-[#555555] mt-1">
             Sree Velan Watch House — Catalog, Inventory, Orders &amp; Storefront CMS
           </p>
         </div>
         {notice && (
-          <span className="px-4 py-2 bg-[#0B1B34] text-[#DFC073] text-xs font-medium">
+          <span className="px-4 py-2 bg-[#111111] text-[#FFFFFF] text-xs font-medium">
             {notice}
           </span>
         )}
@@ -402,10 +402,10 @@ export function AdminConsole() {
                 className={`flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium tracking-wider uppercase whitespace-nowrap border transition-colors ${
                   active
                     ? "bg-[#111111] text-white border-[#111111]"
-                    : "bg-[#FAF8F5] text-[#333333] border-[#E5E2DC] hover:border-[#C5A059]"
+                    : "bg-[#F7F7F7] text-[#333333] border-[#E6E6E6] hover:border-[#E0A526]"
                 }`}
               >
-                <Icon className="w-4 h-4 text-[#C5A059]" />
+                <Icon className="w-4 h-4 text-[#E0A526]" />
                 {t.label}
               </button>
             );
@@ -427,7 +427,7 @@ export function AdminConsole() {
                   { label: "Pending Reviews", val: data.analytics.pendingReviews },
                   { label: "Newsletter List", val: data.analytics.subscribersCount },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="p-5 border border-[#E5E2DC] bg-[#FAF8F5]">
+                  <div key={kpi.label} className="p-5 border border-[#E6E6E6] bg-[#F7F7F7]">
                     <p className="text-[10px] uppercase tracking-[0.18em] text-[#777777]">
                       {kpi.label}
                     </p>
@@ -460,7 +460,7 @@ export function AdminConsole() {
                     }));
                   }
                 }}
-                className="p-6 border border-[#E5E2DC] bg-[#FAF8F5] space-y-4"
+                className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-editorial text-2xl font-medium">
@@ -470,7 +470,7 @@ export function AdminConsole() {
                     type="button"
                     disabled={aiGenerating}
                     onClick={handleGenerateAiCopy}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] text-[#C5A059] text-xs uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] text-[#E0A526] text-xs uppercase tracking-wider"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     {aiGenerating ? "Generating..." : "AI Draft Description & SEO"}
@@ -483,19 +483,19 @@ export function AdminConsole() {
                     placeholder="Watch Name *"
                     value={prodForm.name}
                     onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     required
                     placeholder="SKU (e.g. SVW-ANA-005) *"
                     value={prodForm.sku}
                     onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <select
                     value={prodForm.brandId}
                     onChange={(e) => setProdForm({ ...prodForm, brandId: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   >
                     {data.brands.map((b) => (
                       <option key={b.id} value={b.id}>{b.name}</option>
@@ -504,7 +504,7 @@ export function AdminConsole() {
                   <select
                     value={prodForm.categoryId}
                     onChange={(e) => setProdForm({ ...prodForm, categoryId: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   >
                     {data.categories.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
@@ -513,7 +513,7 @@ export function AdminConsole() {
                   <select
                     value={prodForm.gender}
                     onChange={(e) => setProdForm({ ...prodForm, gender: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   >
                     <option value="MEN">Men</option>
                     <option value="WOMEN">Women</option>
@@ -525,27 +525,27 @@ export function AdminConsole() {
                     placeholder="MRP (INR) *"
                     value={prodForm.price}
                     onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     type="number"
                     placeholder="Offer Price (Optional)"
                     value={prodForm.discountPrice}
                     onChange={(e) => setProdForm({ ...prodForm, discountPrice: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     type="number"
                     placeholder="Initial Stock"
                     value={prodForm.stock}
                     onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     placeholder="Image path, e.g. /images/my-watch.jpg"
                     value={prodForm.imageUrl}
                     onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                 </div>
 
@@ -553,7 +553,7 @@ export function AdminConsole() {
                   placeholder="Short Summary"
                   value={prodForm.shortSummary}
                   onChange={(e) => setProdForm({ ...prodForm, shortSummary: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <textarea
                   required
@@ -561,20 +561,20 @@ export function AdminConsole() {
                   placeholder="Full Description (Review AI draft before publishing) *"
                   value={prodForm.description}
                   onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     placeholder="SEO Title"
                     value={prodForm.seoTitle}
                     onChange={(e) => setProdForm({ ...prodForm, seoTitle: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     placeholder="SEO Meta Description"
                     value={prodForm.seoDescription}
                     onChange={(e) => setProdForm({ ...prodForm, seoDescription: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                 </div>
 
@@ -582,14 +582,14 @@ export function AdminConsole() {
                   type="submit"
                   className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-widest"
                 >
-                  <Plus className="w-4 h-4 text-[#C5A059]" />
+                  <Plus className="w-4 h-4 text-[#E0A526]" />
                   Approve & Publish Watch
                 </button>
               </form>
 
-              <div className="border border-[#E5E2DC] overflow-x-auto">
+              <div className="border border-[#E6E6E6] overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#FAF8F5] border-b border-[#E5E2DC] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Watch</th>
                       <th className="p-3">Brand</th>
@@ -600,7 +600,7 @@ export function AdminConsole() {
                   </thead>
                   <tbody>
                     {data.products.map((p) => (
-                      <tr key={p.id} className="border-b border-[#F2EFE9]">
+                      <tr key={p.id} className="border-b border-[#EEEEEE]">
                         <td className="p-3 font-medium">
                           {p.name}
                           <span className="block text-[10px] text-[#777777]">{p.sku}</span>
@@ -618,7 +618,7 @@ export function AdminConsole() {
                               })
                             }
                             className={`px-2 py-0.5 border text-[10px] ${
-                              p.isTrending ? "bg-[#111111] text-[#C5A059]" : "bg-white"
+                              p.isTrending ? "bg-[#111111] text-[#E0A526]" : "bg-white"
                             }`}
                           >
                             Trending
@@ -665,20 +665,20 @@ export function AdminConsole() {
                     setNewCat({ name: "", description: "" });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] flex flex-wrap gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] flex flex-wrap gap-3"
               >
                 <input
                   required
                   placeholder="Category Name"
                   value={newCat.name}
                   onChange={(e) => setNewCat({ ...newCat, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   placeholder="Description"
                   value={newCat.description}
                   onChange={(e) => setNewCat({ ...newCat, description: e.target.value })}
-                  className="flex-1 px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="flex-1 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-5 py-2 bg-[#111111] text-white text-xs uppercase">
                   Add Category
@@ -687,7 +687,7 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.categories.map((c) => (
-                  <div key={c.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between text-sm">
+                  <div key={c.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-sm">
                     <div>
                       <p className="font-medium">{c.name}</p>
                       <p className="text-xs text-[#666666]">{c.description}</p>
@@ -714,26 +714,26 @@ export function AdminConsole() {
                     setNewBrand({ name: "", country: "India", description: "" });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-4 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-4 gap-3"
               >
                 <input
                   required
                   placeholder="Brand Name"
                   value={newBrand.name}
                   onChange={(e) => setNewBrand({ ...newBrand, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   placeholder="Country"
                   value={newBrand.country}
                   onChange={(e) => setNewBrand({ ...newBrand, country: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   placeholder="Description"
                   value={newBrand.description}
                   onChange={(e) => setNewBrand({ ...newBrand, description: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
                   Add Brand
@@ -742,7 +742,7 @@ export function AdminConsole() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {data.brands.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between">
+                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between">
                     <div>
                       <p className="font-medium text-sm">{b.name}</p>
                       <p className="text-xs text-[#666666]">{b.country}</p>
@@ -757,7 +757,7 @@ export function AdminConsole() {
                             data: { isActive: !b.isActive },
                           })
                         }
-                        className="text-[11px] px-2.5 py-1 border border-[#E5E2DC]"
+                        className="text-[11px] px-2.5 py-1 border border-[#E6E6E6]"
                       >
                         {b.isActive ? "Active" : "Paused"}
                       </button>
@@ -776,9 +776,9 @@ export function AdminConsole() {
           )}
 
           {tab === "inventory" && (
-            <div className="border border-[#E5E2DC]">
+            <div className="border border-[#E6E6E6]">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#FAF8F5] border-b border-[#E5E2DC] uppercase text-[10px]">
+                <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase text-[10px]">
                   <tr>
                     <th className="p-3">SKU</th>
                     <th className="p-3">Watch</th>
@@ -791,7 +791,7 @@ export function AdminConsole() {
                     const qty = p.inventory?.quantity ?? 0;
                     const low = qty <= (p.inventory?.lowStockThreshold ?? 3);
                     return (
-                      <tr key={p.id} className="border-b border-[#F2EFE9]">
+                      <tr key={p.id} className="border-b border-[#EEEEEE]">
                         <td className="p-3">{p.sku}</td>
                         <td className="p-3 font-medium">{p.name}</td>
                         <td className={`p-3 font-semibold ${low ? "text-red-700" : "text-emerald-700"}`}>
@@ -807,7 +807,7 @@ export function AdminConsole() {
                                 data: { quantity: Math.max(0, qty - 1) },
                               })
                             }
-                            className="px-2.5 py-1 border border-[#E5E2DC]"
+                            className="px-2.5 py-1 border border-[#E6E6E6]"
                           >
                             -1
                           </button>
@@ -820,7 +820,7 @@ export function AdminConsole() {
                                 data: { quantity: qty + 5 },
                               })
                             }
-                            className="px-2.5 py-1 border border-[#E5E2DC]"
+                            className="px-2.5 py-1 border border-[#E6E6E6]"
                           >
                             +5
                           </button>
@@ -836,7 +836,7 @@ export function AdminConsole() {
           {tab === "orders" && (
             <div className="space-y-3">
               {data.orders.map((o) => (
-                <div key={o.id} className="p-4 border border-[#E5E2DC] flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div key={o.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
                   <div>
                     <p className="font-semibold text-sm">{o.orderNumber}</p>
                     <p className="text-[#666666]">
@@ -851,7 +851,7 @@ export function AdminConsole() {
                       onChange={(e) =>
                         mutate("PATCH", { resource: "order", id: o.id, data: { paymentStatus: e.target.value } })
                       }
-                      className="px-3 py-1.5 border border-[#E5E2DC] bg-white"
+                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
                     >
                       {["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"].map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -866,7 +866,7 @@ export function AdminConsole() {
                           data: { status: e.target.value },
                         })
                       }
-                      className="px-3 py-1.5 border border-[#E5E2DC] bg-white"
+                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
                     >
                       {["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -879,9 +879,9 @@ export function AdminConsole() {
           )}
 
           {tab === "customers" && (
-            <div className="border border-[#E5E2DC]">
+            <div className="border border-[#E6E6E6]">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#FAF8F5] border-b border-[#E5E2DC] uppercase text-[10px]">
+                <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase text-[10px]">
                   <tr>
                     <th className="p-3">Name</th>
                     <th className="p-3">Email</th>
@@ -891,7 +891,7 @@ export function AdminConsole() {
                 </thead>
                 <tbody>
                   {data.customers.map((c) => (
-                    <tr key={c.id} className="border-b border-[#F2EFE9]">
+                    <tr key={c.id} className="border-b border-[#EEEEEE]">
                       <td className="p-3">{c.fullName || "—"}</td>
                       <td className="p-3">{c.email}</td>
                       <td className="p-3">{c.role}</td>
@@ -912,19 +912,19 @@ export function AdminConsole() {
                     setNewCoupon({ code: "", discountType: "PERCENTAGE", discountValue: "10", minOrderAmount: "200" });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-5 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-5 gap-3"
               >
                 <input
                   required
                   placeholder="Code (e.g. DIWALI15)"
                   value={newCoupon.code}
                   onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <select
                   value={newCoupon.discountType}
                   onChange={(e) => setNewCoupon({ ...newCoupon, discountType: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 >
                   <option value="PERCENTAGE">Percentage</option>
                   <option value="FIXED">Fixed INR</option>
@@ -935,14 +935,14 @@ export function AdminConsole() {
                   placeholder="Value"
                   value={newCoupon.discountValue}
                   onChange={(e) => setNewCoupon({ ...newCoupon, discountValue: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   type="number"
                   placeholder="Min Order"
                   value={newCoupon.minOrderAmount}
                   onChange={(e) => setNewCoupon({ ...newCoupon, minOrderAmount: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
                   Create Coupon
@@ -951,7 +951,7 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.coupons.map((c) => (
-                  <div key={c.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between text-xs">
+                  <div key={c.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-semibold text-sm">{c.code}</p>
                       <p className="text-[#666666]">
@@ -964,7 +964,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "coupon", id: c.id, data: { isActive: !c.isActive } })
                         }
-                        className="px-3 py-1 border border-[#E5E2DC]"
+                        className="px-3 py-1 border border-[#E6E6E6]"
                       >
                         {c.isActive ? "Active" : "Paused"}
                       </button>
@@ -998,12 +998,12 @@ export function AdminConsole() {
                     });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-3 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-3 gap-3"
               >
                 <select
                   value={newBanner.placement}
                   onChange={(e) => setNewBanner({ ...newBanner, placement: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 >
                   <option value="ANNOUNCEMENT">Announcement Bar</option>
                   <option value="HERO">Hero Banner</option>
@@ -1015,19 +1015,19 @@ export function AdminConsole() {
                   placeholder="Headline / Announcement Text *"
                   value={newBanner.title}
                   onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
-                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   placeholder="Subtitle"
                   value={newBanner.subtitle}
                   onChange={(e) => setNewBanner({ ...newBanner, subtitle: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   placeholder="Image path, e.g. /images/my-watch.jpg"
                   value={newBanner.imageUrl}
                   onChange={(e) => setNewBanner({ ...newBanner, imageUrl: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
                   Add Homepage Banner
@@ -1036,9 +1036,9 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.banners.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between gap-3 text-xs">
+                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-[#C5A059] font-semibold">
+                      <span className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">
                         {b.placement}
                       </span>
                       <p className="font-medium text-sm">{b.title}</p>
@@ -1049,7 +1049,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "banner", id: b.id, data: { isActive: !b.isActive } })
                         }
-                        className="px-3 py-1 border border-[#E5E2DC]"
+                        className="px-3 py-1 border border-[#E6E6E6]"
                       >
                         {b.isActive ? "Visible" : "Hidden"}
                       </button>
@@ -1082,7 +1082,7 @@ export function AdminConsole() {
                     });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] space-y-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
@@ -1090,13 +1090,13 @@ export function AdminConsole() {
                     placeholder="Article Title *"
                     value={newBlog.title}
                     onChange={(e) => setNewBlog({ ...newBlog, title: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                   <input
                     placeholder="Category"
                     value={newBlog.category}
                     onChange={(e) => setNewBlog({ ...newBlog, category: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                   />
                 </div>
                 <input
@@ -1104,7 +1104,7 @@ export function AdminConsole() {
                   placeholder="Excerpt *"
                   value={newBlog.excerpt}
                   onChange={(e) => setNewBlog({ ...newBlog, excerpt: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <textarea
                   required
@@ -1112,7 +1112,7 @@ export function AdminConsole() {
                   placeholder="Full Article Content *"
                   value={newBlog.content}
                   onChange={(e) => setNewBlog({ ...newBlog, content: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-5 py-2 bg-[#111111] text-white text-xs uppercase">
                   Publish Story
@@ -1121,7 +1121,7 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.blogs.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between text-xs">
+                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-medium text-sm">{b.title}</p>
                       <p className="text-[#666666]">{b.category} • /blog/{b.slug}</p>
@@ -1132,7 +1132,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "blog", id: b.id, data: { isPublished: !b.isPublished } })
                         }
-                        className="px-3 py-1 border border-[#E5E2DC]"
+                        className="px-3 py-1 border border-[#E6E6E6]"
                       >
                         {b.isPublished ? "Published" : "Draft"}
                       </button>
@@ -1159,42 +1159,42 @@ export function AdminConsole() {
                     setNewStore({ name: "", city: "", state: "", address: "", phone: "" });
                   }
                 }}
-                className="p-5 border border-[#E5E2DC] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-3 gap-3"
+                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-3 gap-3"
               >
                 <input
                   required
                   placeholder="Shop Name *"
                   value={newStore.name}
                   onChange={(e) => setNewStore({ ...newStore, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   required
                   placeholder="City *"
                   value={newStore.city}
                   onChange={(e) => setNewStore({ ...newStore, city: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   required
                   placeholder="State *"
                   value={newStore.state}
                   onChange={(e) => setNewStore({ ...newStore, state: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   required
                   placeholder="Street Address *"
                   value={newStore.address}
                   onChange={(e) => setNewStore({ ...newStore, address: e.target.value })}
-                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <input
                   required
                   placeholder="Phone *"
                   value={newStore.phone}
                   onChange={(e) => setNewStore({ ...newStore, phone: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E5E2DC]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
                 />
                 <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
                   Add Showroom
@@ -1203,7 +1203,7 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.stores.map((s) => (
-                  <div key={s.id} className="p-4 border border-[#E5E2DC] flex items-center justify-between text-xs">
+                  <div key={s.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-medium text-sm">{s.name}</p>
                       <p className="text-[#666666]">{s.city}, {s.state} • {s.phone}</p>
@@ -1227,7 +1227,7 @@ export function AdminConsole() {
                 <p className="text-sm text-[#666666]">No service enquiries yet.</p>
               ) : (
                 data.enquiries.map((eq) => (
-                  <div key={eq.id} className="p-4 border border-[#E5E2DC] flex flex-wrap items-center justify-between gap-4 text-xs">
+                  <div key={eq.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
                     <div>
                       <p className="font-semibold text-sm">
                         {eq.name} — {eq.brand} ({eq.serviceType})
@@ -1240,7 +1240,7 @@ export function AdminConsole() {
                       onChange={(e) =>
                         mutate("PATCH", { resource: "enquiry", id: eq.id, data: { status: e.target.value } })
                       }
-                      className="px-3 py-1.5 border border-[#E5E2DC] bg-white"
+                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
                     >
                       {["NEW", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -1255,7 +1255,7 @@ export function AdminConsole() {
           {tab === "reviews" && (
             <div className="space-y-3">
               {data.reviews.map((r) => (
-                <div key={r.id} className="p-4 border border-[#E5E2DC] flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div key={r.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
                   <div className="max-w-xl">
                     <p className="font-semibold text-sm">
                       {r.authorName} ({r.rating}★) — {r.product.name}
@@ -1289,12 +1289,12 @@ export function AdminConsole() {
           )}
 
           {tab === "newsletter" && (
-            <div className="border border-[#E5E2DC]">
-              <div className="p-4 bg-[#FAF8F5] border-b border-[#E5E2DC] flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
-                <MessageSquare className="w-4 h-4 text-[#C5A059]" />
+            <div className="border border-[#E6E6E6]">
+              <div className="p-4 bg-[#F7F7F7] border-b border-[#E6E6E6] flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+                <MessageSquare className="w-4 h-4 text-[#E0A526]" />
                 {data.subscribers.length} Newsletter Subscribers
               </div>
-              <div className="divide-y divide-[#F2EFE9]">
+              <div className="divide-y divide-[#EEEEEE]">
                 {data.subscribers.map((s) => (
                   <div key={s.id} className="p-3.5 flex justify-between text-xs">
                     <span>{s.email}</span>

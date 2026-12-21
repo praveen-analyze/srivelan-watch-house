@@ -24,7 +24,7 @@ export function AnnouncementBar({
   const current = announcements[index % announcements.length];
 
   return (
-    <div className="bg-[#071224] text-white border-b border-[#C9A44C]/25">
+    <div className="bg-[#111111] text-white border-b border-[#E0A526]/25">
       <div className="atelier-container h-9 flex items-center justify-between gap-4 text-[11px] tracking-[0.14em] uppercase">
         <button
           type="button"
@@ -32,7 +32,7 @@ export function AnnouncementBar({
             setIndex((i) => (i - 1 + announcements.length) % announcements.length)
           }
           aria-label="Previous announcement"
-          className="w-7 h-7 flex items-center justify-center text-white/75 hover:text-[#DFC073] transition-colors shrink-0"
+          className="w-7 h-7 flex items-center justify-center text-white/75 hover:text-[#FFFFFF] transition-colors shrink-0"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -42,7 +42,7 @@ export function AnnouncementBar({
           {current.ctaLabel && current.ctaHref && (
             <Link
               href={current.ctaHref}
-              className="hidden sm:inline-block text-[#DFC073] hover:text-white underline underline-offset-4 font-semibold shrink-0 transition-colors"
+              className="hidden sm:inline-block text-[#FFFFFF] hover:text-white underline underline-offset-4 font-semibold shrink-0 transition-colors"
             >
               {current.ctaLabel}
             </Link>
@@ -53,7 +53,7 @@ export function AnnouncementBar({
           type="button"
           onClick={() => setIndex((i) => (i + 1) % announcements.length)}
           aria-label="Next announcement"
-          className="w-7 h-7 flex items-center justify-center text-white/75 hover:text-[#DFC073] transition-colors shrink-0"
+          className="w-7 h-7 flex items-center justify-center text-white/75 hover:text-[#FFFFFF] transition-colors shrink-0"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAdminUser } from "@/lib/auth";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getDiscountPercent, slugify } from "@/lib/format";
@@ -40,7 +41,7 @@ function idFilter(id: string) {
   return { _id: id } as never;
 }
 
-export async function POST(req: NextRequest) {
+async function postImpl(req: NextRequest) {
   const denied = await guardAdmin();
   if (denied) return denied;
 
@@ -278,7 +279,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PATCH(req: NextRequest) {
+async function patchImpl(req: NextRequest) {
   const denied = await guardAdmin();
   if (denied) return denied;
   try {
@@ -447,7 +448,7 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+async function deleteImpl(req: NextRequest) {
   const denied = await guardAdmin();
   if (denied) return denied;
   try {
@@ -505,4 +506,19 @@ export async function DELETE(req: NextRequest) {
     console.error("Admin DELETE error:", err);
     return NextResponse.json({ error: "Failed to delete resource" }, { status: 500 });
   }
+}
+
+// After any successful admin change, drop the cached storefront data so shoppers see it at once.
+async function withCatalogRefresh(res: NextResponse): Promise<NextResponse> {
+  if (res.status < 400) revalidateTag("catalog", { expire: 0 });
+  return res;
+}
+export async function POST(req: NextRequest) {
+  return withCatalogRefresh(await postImpl(req));
+}
+export async function PATCH(req: NextRequest) {
+  return withCatalogRefresh(await patchImpl(req));
+}
+export async function DELETE(req: NextRequest) {
+  return withCatalogRefresh(await deleteImpl(req));
 }

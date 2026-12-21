@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import Image from "next/image";
+import { blurFor } from "@/lib/blur-data";
 import { ZoomIn } from "lucide-react";
 
 interface GalleryImage {
@@ -13,9 +14,11 @@ interface GalleryImage {
 export function ProductGallery({
   images,
   productName,
+  viewName,
 }: {
   images: GalleryImage[];
   productName: string;
+  viewName?: string;
 }) {
   const safeImages = images.length
     ? images
@@ -35,8 +38,9 @@ export function ProductGallery({
 
   return (
     <div className="space-y-4">
+      <ViewTransition name={viewName} share="morph" default="none">
       <div
-        className="relative aspect-square bg-[#F7F5F2] border border-[#E5E2DC] overflow-hidden cursor-zoom-in"
+        className="relative aspect-square bg-[#F7F7F7] border border-[#E6E6E6] overflow-hidden cursor-zoom-in"
         onMouseEnter={() => setZoomActive(true)}
         onMouseLeave={() => setZoomActive(false)}
         onMouseMove={handleMouseMove}
@@ -46,7 +50,10 @@ export function ProductGallery({
           src={current.url}
           alt={current.alt || productName}
           fill
-          priority
+          preload
+          fetchPriority="high"
+          placeholder="blur"
+          blurDataURL={blurFor(current.url)}
           sizes="(max-width: 1024px) 100vw, 50vw"
           style={{
             transformOrigin: `${origin.x}% ${origin.y}%`,
@@ -55,11 +62,12 @@ export function ProductGallery({
             zoomActive ? "scale-150" : "scale-100"
           }`}
         />
-        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/90 border border-[#E5E2DC] text-[10px] uppercase tracking-wider text-[#111111] pointer-events-none">
-          <ZoomIn className="w-3.5 h-3.5 text-[#C5A059]" />
+        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/90 border border-[#E6E6E6] text-[10px] uppercase tracking-wider text-[#111111] pointer-events-none">
+          <ZoomIn className="w-3.5 h-3.5 text-[#E0A526]" />
           {zoomActive ? "Zoomed" : "Hover to Zoom"}
         </span>
       </div>
+      </ViewTransition>
 
       {safeImages.length > 1 && (
         <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
@@ -68,10 +76,10 @@ export function ProductGallery({
               key={img.id}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={`relative aspect-square bg-[#F7F5F2] border overflow-hidden transition-colors ${
+              className={`relative aspect-square bg-[#F7F7F7] border overflow-hidden transition-colors ${
                 idx === selectedIdx
                   ? "border-[#111111] ring-1 ring-[#111111]"
-                  : "border-[#E5E2DC] hover:border-[#C5A059]"
+                  : "border-[#E6E6E6] hover:border-[#E0A526]"
               }`}
             >
               <Image

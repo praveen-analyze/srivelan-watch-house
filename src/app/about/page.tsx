@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="bg-white">
-      <section className="bg-[#071224] text-white py-20">
+      <section className="bg-[#111111] text-white py-20">
         <div className="atelier-container max-w-4xl text-center space-y-4">
           <h1 className="font-editorial text-4xl sm:text-6xl font-medium">Sree Velan Watch House</h1>
           <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto leading-relaxed">
@@ -20,7 +20,7 @@ export default function AboutPage() {
       </section>
 
       <section className="atelier-container py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <div className="relative aspect-[16/10] border border-[#E5E2DC] bg-[#0F2442]">
+        <div className="relative aspect-[16/10] border border-[#E6E6E6] bg-[#111111]">
           <Image src="/images/sree-velan-logo.jpg" alt="Sree Velan Watch House" fill className="object-cover" />
         </div>
         <div className="space-y-4">

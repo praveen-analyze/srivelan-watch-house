@@ -10,8 +10,8 @@ export default async function AdminPage() {
 
   if (!profile) {
     return (
-      <div className="max-w-xl mx-auto my-20 p-8 border border-[#E5E2DC] bg-[#FAF8F5] text-center space-y-4">
-        <ShieldAlert className="w-9 h-9 text-[#C5A059] mx-auto" />
+      <div className="max-w-xl mx-auto my-20 p-8 border border-[#E6E6E6] bg-[#F7F7F7] text-center space-y-4">
+        <ShieldAlert className="w-9 h-9 text-[#E0A526] mx-auto" />
         <h1 className="font-editorial text-3xl font-medium">
           Admin Authentication Required
         </h1>
@@ -30,7 +30,7 @@ export default async function AdminPage() {
 
   if (profile.role !== "ADMIN") {
     return (
-      <div className="max-w-xl mx-auto my-20 p-8 border border-[#E5E2DC] bg-[#FAF8F5] text-center space-y-4">
+      <div className="max-w-xl mx-auto my-20 p-8 border border-[#E6E6E6] bg-[#F7F7F7] text-center space-y-4">
         <ShieldAlert className="w-9 h-9 text-red-700 mx-auto" />
         <h1 className="font-editorial text-3xl font-medium">
           Administrator Role Required

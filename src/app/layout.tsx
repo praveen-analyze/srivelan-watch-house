@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Figtree, JetBrains_Mono } from "next/font/google";
+import { Cormorant, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SearchOverlay } from "@/components/layout/SearchOverlay";
-import { CartDrawer } from "@/components/layout/CartDrawer";
-import { QuickViewModal } from "@/components/ui/QuickViewModal";
-import { WatchAssistantDrawer } from "@/components/ai/WatchAssistantDrawer";
+import { LazyOverlays } from "@/components/layout/LazyOverlays";
 import { getHomepageData } from "@/lib/catalog";
 
-const bodoni = Bodoni_Moda({
+const bodoni = Cormorant({
   variable: "--font-bodoni",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const figtree = Figtree({
+const figtree = DM_Sans({
   variable: "--font-figtree",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -26,6 +23,7 @@ const figtree = Figtree({
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  preload: false, // only used for small SKU/spec labels; not needed for first paint
   weight: ["400", "500", "600"],
 });
 
@@ -63,16 +61,13 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       className={`${bodoni.variable} ${figtree.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#0F172A]">
+      <body className="min-h-full flex flex-col bg-white text-[#111111]">
         <StoreProvider>
           <AnnouncementBar announcements={announcements} />
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
-          <SearchOverlay />
-          <CartDrawer />
-          <QuickViewModal />
-          <WatchAssistantDrawer />
+          <LazyOverlays />
         </StoreProvider>
       </body>
     </html>

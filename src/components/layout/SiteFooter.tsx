@@ -4,13 +4,13 @@ import { Mail, ShieldCheck } from "lucide-react";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#071224] text-white border-t border-[#C9A44C]/30">
+    <footer className="bg-[#111111] text-white border-t border-[#E0A526]/30">
       <div className="atelier-container py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div data-stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand Summary */}
           <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3.5">
-              <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#C9A44C]/80 shrink-0">
+              <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#E0A526]/80 shrink-0">
                 <Image
                   src="/images/sree-velan-emblem.jpg"
                   alt="Sree Velan Watch House"
@@ -23,7 +23,7 @@ export function SiteFooter() {
                 <span className="font-editorial text-2xl sm:text-3xl font-semibold tracking-[0.1em] uppercase text-white">
                   Sree Velan
                 </span>
-                <p className="text-[10px] tracking-[0.26em] uppercase text-[#DFC073] mt-0.5">
+                <p className="text-[10px] tracking-[0.26em] uppercase text-[#FFFFFF] mt-0.5">
                   Watch House • Budget Watches
                 </p>
               </div>
@@ -35,7 +35,7 @@ export function SiteFooter() {
 
             <div className="space-y-2.5 text-xs text-white/80 pt-1">
               <p className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#DFC073] shrink-0" />
+                <Mail className="w-4 h-4 text-[#FFFFFF] shrink-0" />
                 <span>ssri83954@gmail.com</span>
               </p>
             </div>
@@ -43,19 +43,19 @@ export function SiteFooter() {
 
           {/* Company */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#DFC073] mb-4">
+            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
               Company
             </h3>
             <ul className="space-y-2.5 text-sm text-white/80">
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact Desk</Link></li>
-              <li><Link href="/admin" className="hover:text-[#DFC073] transition-colors">Admin Console</Link></li>
+              <li><Link href="/admin" className="hover:text-[#FFFFFF] transition-colors">Admin Console</Link></li>
             </ul>
           </div>
 
           {/* Customer Support */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#DFC073] mb-4">
+            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
               Customer Support
             </h3>
             <ul className="space-y-2.5 text-sm text-white/80">
@@ -70,7 +70,7 @@ export function SiteFooter() {
 
           {/* Shopping */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#DFC073] mb-4">
+            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
               Shopping
             </h3>
             <ul className="space-y-2.5 text-sm text-white/80">
@@ -92,7 +92,7 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 border border-[#C9A44C]/40 text-[10px] uppercase tracking-wider text-[#DFC073]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 border border-[#E0A526]/40 text-[10px] uppercase tracking-wider text-[#FFFFFF]">
               <ShieldCheck className="w-3.5 h-3.5" />
               GPay / UPI accepted
             </span>

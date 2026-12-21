@@ -75,11 +75,11 @@ export default async function PolicyPage({
   return (
     <div className="bg-white min-h-screen py-14">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="pb-6 border-b border-[#E3DFD4]">
-          <h1 className="font-editorial text-4xl font-medium text-[#0B1B34]">
+        <div className="pb-6 border-b border-[#E6E6E6]">
+          <h1 className="font-editorial text-4xl font-medium text-[#111111]">
             {policy.title}
           </h1>
-          <p className="text-sm text-[#434E61] mt-1.5">{policy.subtitle}</p>
+          <p className="text-sm text-[#555555] mt-1.5">{policy.subtitle}</p>
         </div>
         <div className="space-y-4 text-sm text-[#444444] leading-relaxed">
           {policy.body.map((p, idx) => (

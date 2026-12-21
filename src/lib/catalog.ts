@@ -145,7 +145,7 @@ function mapProductDoc(p: ProductDoc, rel: Awaited<ReturnType<typeof loadProduct
   };
 }
 
-export const getHomepageData = cache(async (): Promise<{
+type HomepageData = {
   announcements: StorefrontBanner[];
   heroBanners: StorefrontBanner[];
   discoverCards: StorefrontBanner[];
@@ -157,7 +157,9 @@ export const getHomepageData = cache(async (): Promise<{
   stores: StoreShowroom[];
   blogPosts: BlogArticle[];
   usingFallbackPreview: boolean;
-}> => {
+};
+
+async function loadHomepageData(): Promise<HomepageData> {
   if (!isDatabaseConfigured()) {
     return {
       announcements: DEV_BANNERS.filter((b) => b.placement === "ANNOUNCEMENT"),
@@ -247,7 +249,15 @@ export const getHomepageData = cache(async (): Promise<{
       usingFallbackPreview: true,
     };
   }
+}
+
+// Cached for 60s so a page view does not run ~7 MongoDB queries; the admin API refreshes
+// it immediately (revalidateTag("catalog")) whenever something is saved.
+const getHomepageDataCached = unstable_cache(loadHomepageData, ["homepage-data"], {
+  revalidate: 60,
+  tags: ["catalog"],
 });
+export const getHomepageData = cache(getHomepageDataCached);
 
 export interface ShopFilterParams {
   q?: string; brand?: string; category?: string; gender?: string; budget?: string;

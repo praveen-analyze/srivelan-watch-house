@@ -25,8 +25,8 @@ export default function WishlistPage() {
   return (
     <div className="bg-white min-h-screen py-12">
       <div className="atelier-container">
-        <div className="pb-6 border-b border-[#E3DFD4] mb-8">
-          <h1 className="font-editorial text-4xl font-medium text-[#0B1B34]">
+        <div className="pb-6 border-b border-[#E6E6E6] mb-8">
+          <h1 className="font-editorial text-4xl font-medium text-[#111111]">
             Saved Wishlist
           </h1>
         </div>
@@ -34,8 +34,8 @@ export default function WishlistPage() {
         {loading ? (
           <p className="text-sm text-[#666666]">Loading saved watches...</p>
         ) : products.length === 0 ? (
-          <div className="border border-[#E5E2DC] bg-[#FAF8F5] p-12 text-center space-y-4">
-            <Heart className="w-8 h-8 text-[#C5A059] mx-auto" />
+          <div className="border border-[#E6E6E6] bg-[#F7F7F7] p-12 text-center space-y-4">
+            <Heart className="w-8 h-8 text-[#E0A526] mx-auto" />
             <h2 className="font-editorial text-2xl">No Saved Watches Yet</h2>
             <p className="text-xs text-[#666666]">
               Tap the heart icon on any watch to save it here.

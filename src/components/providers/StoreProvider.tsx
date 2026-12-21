@@ -338,7 +338,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] bg-[#0B1B34] text-white px-5 py-3 text-xs font-medium tracking-wider uppercase border border-[#C9A44C]/60 shadow-2xl"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] bg-[#111111] text-white px-5 py-3 text-xs font-medium tracking-wider uppercase border border-[#E0A526]/60 shadow-2xl"
         >
           {toast}
         </div>

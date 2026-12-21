@@ -59,17 +59,17 @@ export function ProductReviewsSection({
   };
 
   return (
-    <section className="pt-14 border-t border-[#E5E2DC]">
+    <section className="pt-14 border-t border-[#E6E6E6]">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7 space-y-5">
           <div>
-            <h2 className="font-editorial text-3xl font-medium text-[#0B1B34]">
+            <h2 className="font-editorial text-3xl font-medium text-[#111111]">
               Customer Reviews ({reviews.length})
             </h2>
           </div>
 
           {reviews.length === 0 ? (
-            <p className="text-sm text-[#666666] py-6 border border-[#E5E2DC] bg-[#FAF8F5] px-5">
+            <p className="text-sm text-[#666666] py-6 border border-[#E6E6E6] bg-[#F7F7F7] px-5">
               Be the first to review this watch.
             </p>
           ) : (
@@ -77,10 +77,10 @@ export function ProductReviewsSection({
               {reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-5 border border-[#E5E2DC] bg-[#FAF8F5]"
+                  className="p-5 border border-[#E6E6E6] bg-[#F7F7F7]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 text-[#C5A059]">
+                    <div className="flex items-center gap-1 text-[#E0A526]">
                       {Array.from({ length: rev.rating }).map((_, i) => (
                         <Star key={i} className="w-3.5 h-3.5" fill="currentColor" />
                       ))}
@@ -111,7 +111,7 @@ export function ProductReviewsSection({
         <div className="lg:col-span-5">
           <form
             onSubmit={handleSubmit}
-            className="p-6 border border-[#E5E2DC] bg-white space-y-4"
+            className="p-6 border border-[#E6E6E6] bg-white space-y-4"
           >
             <h3 className="font-editorial text-2xl font-medium">
               Write a Review
@@ -122,7 +122,7 @@ export function ProductReviewsSection({
               placeholder="Your Name *"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
             />
             <div>
               <label className="block text-[11px] uppercase tracking-wider text-[#666666] mb-1.5">
@@ -131,7 +131,7 @@ export function ProductReviewsSection({
               <select
                 value={rating}
                 onChange={(e) => setRating(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#E5E2DC] bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#E6E6E6] bg-white outline-none"
               >
                 <option value={5}>5 Stars — Exceptional</option>
                 <option value={4}>4 Stars — Very Good</option>
@@ -145,7 +145,7 @@ export function ProductReviewsSection({
               placeholder="Headline (e.g., Exceptional dial finishing)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
             />
             <textarea
               rows={3}
@@ -153,7 +153,7 @@ export function ProductReviewsSection({
               placeholder="Share your ownership experience *"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#E5E2DC] outline-none focus:border-[#111111]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
             />
             {msg && (
               <p
