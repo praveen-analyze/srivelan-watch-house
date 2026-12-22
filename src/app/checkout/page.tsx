@@ -29,7 +29,7 @@ export default function CheckoutPage() {
   });
   const paymentMethod = "GPAY" as const;
   const [upiId, setUpiId] = useState("");
-  const [upiRef, setUpiRef] = useState("");
+  const [upiRef] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
@@ -505,19 +505,12 @@ export default function CheckoutPage() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="grid grid-cols-1 gap-3 pt-1">
                       <input
                         type="text"
-                        placeholder="Your GPay UPI ID (e.g. name@okaxis)"
+                        placeholder="Your UPI ID (optional, e.g. name@okaxis)"
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
-                        className="px-3 py-2 bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
-                      />
-                      <input
-                        type="text"
-                        placeholder="UTR (leave empty — enter it after paying)"
-                        value={upiRef}
-                        onChange={(e) => setUpiRef(e.target.value)}
                         className="px-3 py-2 bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
                       />
                     </div>
@@ -564,7 +557,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        placeholder="Promo code (e.g. AURELIA10)"
+                        placeholder="Have a promo code? Enter it here"
                         className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none"
                       />
                     </div>

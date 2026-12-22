@@ -133,14 +133,14 @@ async function hydrateCart(db: any, cart: any) {
 
 export async function GET() {
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({ cartId: null, items: [], subtotal: 0, itemCount: 0 });
+    return NextResponse.json({ cartId: null, items: [], subtotal: 0, itemCount: 0, unconfigured: true });
   }
   try {
     const { db, cart } = await getOrCreateCart(false);
     return NextResponse.json(await hydrateCart(db, cart));
   } catch (err) {
     console.error("Cart GET error:", err);
-    return NextResponse.json({ cartId: null, items: [], subtotal: 0, itemCount: 0 });
+    return NextResponse.json({ cartId: null, items: [], subtotal: 0, itemCount: 0, unconfigured: true });
   }
 }
 
