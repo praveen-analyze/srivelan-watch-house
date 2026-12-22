@@ -497,6 +497,7 @@ async function patchImpl(req: NextRequest) {
             description: data.description,
             seoTitle: data.seoTitle,
             seoDescription: data.seoDescription,
+            warranty: typeof data.warranty === "string" ? data.warranty.trim() || "Store warranty" : undefined,
             price,
             discountPrice,
             discountPercent:
@@ -509,6 +510,54 @@ async function patchImpl(req: NextRequest) {
             isActive: data.isActive !== undefined ? Boolean(data.isActive) : undefined,
           }),
         });
+        const specKeys = [
+          "movement",
+          "caliber",
+          "powerReserve",
+          "caseMaterial",
+          "caseDiameter",
+          "caseThickness",
+          "dialColor",
+          "strapMaterial",
+          "strapColor",
+          "claspType",
+          "glassType",
+          "waterResistance",
+        ] as const;
+        if (specKeys.some((k) => data[k] !== undefined)) {
+          const optText = (val: unknown) =>
+            typeof val === "string" ? val.trim() || null : val === null ? null : undefined;
+          const reqText = (val: unknown, fallback: string) =>
+            typeof val === "string" ? val.trim() || fallback : undefined;
+          const specSet: Record<string, unknown> = {};
+          const map: Record<string, unknown> = {
+            movement: reqText(data.movement, "Quartz"),
+            caliber: optText(data.caliber),
+            powerReserve: optText(data.powerReserve),
+            caseMaterial: reqText(data.caseMaterial, "Alloy"),
+            caseDiameter: reqText(data.caseDiameter, "40 mm"),
+            caseThickness: optText(data.caseThickness),
+            dialColor: reqText(data.dialColor, "Black"),
+            strapMaterial: reqText(data.strapMaterial, "Synthetic Leather"),
+            strapColor: optText(data.strapColor),
+            claspType: optText(data.claspType),
+            glassType: reqText(data.glassType, "Mineral Glass"),
+            waterResistance: reqText(data.waterResistance, "Splash resistant"),
+          };
+          for (const [k, v] of Object.entries(map)) {
+            if (v !== undefined) specSet[k] = v;
+          }
+          if (Object.keys(specSet).length > 0) {
+            await db.collection("specifications").updateOne(
+              { productId: id } as never,
+              {
+                $set: specSet,
+                $setOnInsert: { _id: newId(), productId: id, extraSpecs: null },
+              },
+              { upsert: true }
+            );
+          }
+        }
         if (Array.isArray(data.imageUrls) || typeof data.imageUrl === "string") {
           const rawUrls: string[] = Array.isArray(data.imageUrls)
             ? data.imageUrls.filter((u: unknown): u is string => typeof u === "string" && u.trim().length > 0)

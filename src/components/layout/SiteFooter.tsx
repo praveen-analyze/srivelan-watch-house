@@ -24,18 +24,6 @@ export function SiteFooter() {
               </p>
             </div>
           </div>
-
-          {/* Company */}
-          <div>
-            <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FFFFFF] mb-4">
-              Company
-            </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
-              <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">Contact Desk</Link></li>
-              <li><Link href="/admin" className="hover:text-[#FFFFFF] transition-colors">Admin Console</Link></li>
-            </ul>
-          </div>
         </div>
 
         {/* Bottom Legal & Payments Bar */}

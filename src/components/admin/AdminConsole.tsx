@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
+  Calendar,
   Check,
+  ChevronDown,
+  ChevronUp,
+  Home,
   Layers,
   Mail,
   MapPin,
@@ -11,7 +15,9 @@ import {
   Package,
   Pencil,
   Percent,
+  Phone,
   Plus,
+  Search,
   ShoppingCart,
   Sparkles,
   Star,
@@ -31,6 +37,11 @@ import {
   ColorVariantsEditor,
   type ColorVariantDraft,
 } from "@/components/admin/ColorVariantsEditor";
+import {
+  DEFAULT_TECH_SPECS,
+  TechnicalSpecsFields,
+  type TechnicalSpecsDraft,
+} from "@/components/admin/TechnicalSpecsFields";
 
 type TabId =
   | "analytics"
@@ -69,6 +80,7 @@ interface AdminOverviewData {
     seoDescription?: string | null;
     price: number;
     discountPrice: number | null;
+    warranty?: string | null;
     isActive: boolean;
     isTrending: boolean;
     isLuxury: boolean;
@@ -82,6 +94,20 @@ interface AdminOverviewData {
       imageUrl: string;
       stock?: number | null;
     }>;
+    specification?: {
+      movement?: string | null;
+      caliber?: string | null;
+      powerReserve?: string | null;
+      caseMaterial?: string | null;
+      caseDiameter?: string | null;
+      caseThickness?: string | null;
+      dialColor?: string | null;
+      strapMaterial?: string | null;
+      strapColor?: string | null;
+      claspType?: string | null;
+      glassType?: string | null;
+      waterResistance?: string | null;
+    } | null;
     inventory: { quantity: number; lowStockThreshold: number } | null;
   }>;
   brands: Array<{
@@ -105,25 +131,99 @@ interface AdminOverviewData {
     paymentMethod: string;
     paymentStatus: string;
     totalAmount: number;
+    subtotal?: number;
+    discountAmount?: number;
+    shippingAmount?: number;
+    couponCode?: string | null;
     trackingNumber: string | null;
+    trackingCourier?: string | null;
+    notes?: string | null;
     createdAt: string;
     guestEmail: string | null;
+    shippingAddress?: {
+      fullName?: string;
+      phone?: string;
+      addressLine1?: string;
+      addressLine2?: string | null;
+      city?: string;
+      state?: string;
+      postalCode?: string;
+      country?: string;
+    } | null;
+    payment?: {
+      method?: string;
+      status?: string;
+      upiId?: string | null;
+      upiRef?: string | null;
+      amount?: number;
+    } | null;
     items?: Array<{
       id: string;
       productName: string;
       quantity: number;
+      totalPrice?: number;
       colorName?: string | null;
       colorHex?: string | null;
     }>;
-    user: { email: string; fullName: string | null } | null;
+    user: { id?: string; email: string; fullName: string | null; phone?: string | null } | null;
   }>;
   customers: Array<{
     id: string;
     email: string;
     fullName: string | null;
+    phone?: string | null;
+    accountPhone?: string | null;
+    avatarUrl?: string | null;
     role: string;
     createdAt: string;
-    _count: { orders: number };
+    updatedAt?: string;
+    totalSpent?: number;
+    lastOrderAt?: string | null;
+    addresses?: Array<{
+      id: string;
+      fullName: string;
+      phone: string;
+      addressLine1: string;
+      addressLine2?: string | null;
+      city: string;
+      state: string;
+      postalCode: string;
+      country: string;
+      isDefault?: boolean;
+    }>;
+    orders?: Array<{
+      id: string;
+      orderNumber: string;
+      status: string;
+      paymentStatus: string;
+      paymentMethod: string;
+      totalAmount: number;
+      createdAt: string;
+      shippingAddress?: {
+        fullName?: string;
+        phone?: string;
+        addressLine1?: string;
+        addressLine2?: string | null;
+        city?: string;
+        state?: string;
+        postalCode?: string;
+        country?: string;
+      } | null;
+      items?: Array<{
+        id: string;
+        productName: string;
+        quantity: number;
+        colorName?: string | null;
+      }>;
+    }>;
+    _count: {
+      orders: number;
+      addresses?: number;
+      wishlist?: number;
+      reviews?: number;
+      enquiries?: number;
+      cartItems?: number;
+    };
   }>;
   coupons: Array<{
     id: string;
@@ -171,11 +271,13 @@ interface AdminOverviewData {
   }>;
   reviews: Array<{
     id: string;
+    userId?: string | null;
     authorName: string;
     rating: number;
     comment: string;
     isVerified: boolean;
     isApproved: boolean;
+    createdAt?: string;
     product: { name: string };
   }>;
   subscribers: Array<{
@@ -219,12 +321,7 @@ export function AdminConsole() {
     price: "",
     discountPrice: "",
     stock: "10",
-    movement: "Quartz",
-    caseMaterial: "Alloy",
-    caseDiameter: "40 mm",
-    dialColor: "Black",
-    strapMaterial: "Synthetic Leather",
-    waterResistance: "Splash resistant",
+    ...DEFAULT_TECH_SPECS,
     imageUrl: "",
     shortSummary: "",
     description: "",
@@ -246,6 +343,7 @@ export function AdminConsole() {
     price: "",
     discountPrice: "",
     stock: "0",
+    ...DEFAULT_TECH_SPECS,
     imageUrl: "",
     shortSummary: "",
     description: "",
@@ -257,6 +355,10 @@ export function AdminConsole() {
   const [editExtraImages, setEditExtraImages] = useState<string[]>([]);
   const [editColorVariants, setEditColorVariants] = useState<ColorVariantDraft[]>([]);
   const [aiGenerating, setAiGenerating] = useState(false);
+
+  // Customers search & expanded profile view
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [expandedCustomerId, setExpandedCustomerId] = useState<string | null>(null);
 
   // Simple creation states for other modules
   const [newBrand, setNewBrand] = useState({ name: "", country: "India", description: "" });
@@ -405,6 +507,7 @@ export function AdminConsole() {
 
   const startEditingProduct = (p: AdminOverviewData["products"][number]) => {
     const imgs = (p.images ?? []).map((i) => i.url).filter(Boolean);
+    const spec = p.specification;
     setEditingId(p.id);
     setEditForm({
       name: p.name,
@@ -414,6 +517,19 @@ export function AdminConsole() {
       price: String(p.price),
       discountPrice: p.discountPrice ? String(p.discountPrice) : "",
       stock: String(p.inventory?.quantity ?? 0),
+      movement: spec?.movement || "Quartz",
+      caliber: spec?.caliber || "",
+      powerReserve: spec?.powerReserve || "",
+      caseMaterial: spec?.caseMaterial || "Alloy",
+      caseDiameter: spec?.caseDiameter || "40 mm",
+      caseThickness: spec?.caseThickness || "",
+      dialColor: spec?.dialColor || "Black",
+      strapMaterial: spec?.strapMaterial || "Synthetic Leather",
+      strapColor: spec?.strapColor || "",
+      claspType: spec?.claspType || "",
+      glassType: spec?.glassType || "Mineral Glass",
+      waterResistance: spec?.waterResistance || "Splash resistant",
+      warranty: p.warranty || "Store warranty",
       imageUrl: imgs[0] || "",
       shortSummary: p.shortSummary || "",
       description: p.description || "",
@@ -690,6 +806,15 @@ export function AdminConsole() {
                   onChange={setColorVariants}
                 />
 
+                {/* Technical Specifications */}
+                <TechnicalSpecsFields
+                  values={prodForm}
+                  onChange={(patch: Partial<TechnicalSpecsDraft>) =>
+                    setProdForm((prev) => ({ ...prev, ...patch }))
+                  }
+                  defaultOpen
+                />
+
                 <input
                   placeholder="Short Summary"
                   value={prodForm.shortSummary}
@@ -872,6 +997,14 @@ export function AdminConsole() {
                   <ColorVariantsEditor
                     variants={editColorVariants}
                     onChange={setEditColorVariants}
+                  />
+
+                  <TechnicalSpecsFields
+                    values={editForm}
+                    onChange={(patch: Partial<TechnicalSpecsDraft>) =>
+                      setEditForm((prev) => ({ ...prev, ...patch }))
+                    }
+                    defaultOpen
                   />
 
                   <input
@@ -1196,84 +1329,514 @@ export function AdminConsole() {
 
           {tab === "orders" && (
             <div className="space-y-3">
-              {data.orders.map((o) => (
-                <div key={o.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
-                  <div>
-                    <p className="font-semibold text-sm">{o.orderNumber}</p>
-                    <p className="text-[#666666]">
-                      {o.user?.email || o.guestEmail} • {o.paymentMethod} ({o.paymentStatus}) •{" "}
-                      <strong>{formatINR(o.totalAmount)}</strong>
-                    </p>
-                    {o.items && o.items.length > 0 && (
-                      <p className="text-[11px] text-[#444444] mt-1">
-                        {o.items
-                          .map((it) =>
-                            it.colorName
-                              ? `${it.productName} (${it.colorName}) × ${it.quantity}`
-                              : `${it.productName} × ${it.quantity}`
-                          )
-                          .join(" • ")}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={o.paymentStatus}
-                      title="Payment status — set to PAID only after matching the UTR in your bank statement"
-                      onChange={(e) =>
-                        mutate("PATCH", { resource: "order", id: o.id, data: { paymentStatus: e.target.value } })
-                      }
-                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+              {data.orders.length === 0 ? (
+                <p className="text-sm text-[#666666]">No orders placed yet.</p>
+              ) : (
+                data.orders.map((o) => {
+                  const addr = o.shippingAddress;
+                  const buyerName = addr?.fullName || o.user?.fullName || "Guest Customer";
+                  const buyerEmail = o.user?.email || o.guestEmail || "—";
+                  const buyerPhone = addr?.phone || o.user?.phone || "—";
+                  const addressLine = addr
+                    ? [
+                        addr.addressLine1,
+                        addr.addressLine2,
+                        [addr.city, addr.state].filter(Boolean).join(", "),
+                        addr.postalCode,
+                        addr.country,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")
+                    : null;
+
+                  return (
+                    <div
+                      key={o.id}
+                      className="p-4 border border-[#E6E6E6] bg-white space-y-3 text-xs"
                     >
-                      {["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"].map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                    <select
-                      value={o.status}
-                      onChange={(e) =>
-                        mutate("PATCH", {
-                          resource: "order",
-                          id: o.id,
-                          data: { status: e.target.value },
-                        })
-                      }
-                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
-                    >
-                      {["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              ))}
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold text-sm text-[#111111]">{o.orderNumber}</p>
+                            <span className="text-[10px] px-2 py-0.5 bg-[#F7F7F7] border border-[#E6E6E6] text-[#555555]">
+                              {new Date(o.createdAt).toLocaleString("en-IN", {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })}
+                            </span>
+                          </div>
+                          <p className="text-[#444444]">
+                            <strong>{buyerName}</strong> • {buyerEmail} •{" "}
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-[#888888]" />
+                              {buyerPhone}
+                            </span>
+                          </p>
+                          <p className="text-[#666666]">
+                            {o.paymentMethod} ({o.paymentStatus}) •{" "}
+                            <strong className="text-[#111111]">{formatINR(o.totalAmount)}</strong>
+                            {(o.subtotal !== undefined || o.shippingAmount !== undefined || o.discountAmount) ? (
+                              <span className="text-[11px] text-[#777777]">
+                                {" "}
+                                (Subtotal {formatINR(o.subtotal ?? o.totalAmount)}
+                                {o.discountAmount ? ` − Discount ${formatINR(o.discountAmount)}` : ""}
+                                {o.couponCode ? ` [${o.couponCode}]` : ""}
+                                {o.shippingAmount ? ` + Shipping ${formatINR(o.shippingAmount)}` : ""})
+                              </span>
+                            ) : null}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={o.paymentStatus}
+                            title="Payment status — set to PAID only after matching the UTR in your bank statement"
+                            onChange={(e) =>
+                              mutate("PATCH", {
+                                resource: "order",
+                                id: o.id,
+                                data: { paymentStatus: e.target.value },
+                              })
+                            }
+                            className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+                          >
+                            {["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"].map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                          <select
+                            value={o.status}
+                            onChange={(e) =>
+                              mutate("PATCH", {
+                                resource: "order",
+                                id: o.id,
+                                data: { status: e.target.value },
+                              })
+                            }
+                            className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+                          >
+                            {["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {o.items && o.items.length > 0 && (
+                        <div className="px-3 py-2 bg-[#FAFAFA] border border-[#EEEEEE] text-[11px] text-[#333333]">
+                          <span className="font-semibold uppercase tracking-wider text-[10px] text-[#666666] mr-2">
+                            Items:
+                          </span>
+                          {o.items
+                            .map((it) =>
+                              it.colorName
+                                ? `${it.productName} (${it.colorName}) × ${it.quantity}`
+                                : `${it.productName} × ${it.quantity}`
+                            )
+                            .join(" • ")}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] text-[#555555]">
+                        {addressLine && (
+                          <p className="flex items-start gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-[#E0A526] shrink-0 mt-0.5" />
+                            <span>
+                              <strong className="text-[#222222]">Shipping:</strong> {addressLine}
+                            </span>
+                          </p>
+                        )}
+                        {(o.payment?.upiRef || o.payment?.upiId || o.notes) && (
+                          <p className="break-words">
+                            <strong className="text-[#222222]">Payment Details:</strong>{" "}
+                            {o.payment?.upiId ? `UPI: ${o.payment.upiId}` : ""}
+                            {o.payment?.upiRef ? ` • UTR: ${o.payment.upiRef}` : ""}
+                            {o.notes ? ` • ${o.notes}` : ""}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           )}
 
-          {tab === "customers" && (
-            <div className="border border-[#E6E6E6]">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase text-[10px]">
-                  <tr>
-                    <th className="p-3">Name</th>
-                    <th className="p-3">Email</th>
-                    <th className="p-3">Role</th>
-                    <th className="p-3">Orders</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.customers.map((c) => (
-                    <tr key={c.id} className="border-b border-[#EEEEEE]">
-                      <td className="p-3">{c.fullName || "—"}</td>
-                      <td className="p-3">{c.email}</td>
-                      <td className="p-3">{c.role}</td>
-                      <td className="p-3">{c._count.orders}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {tab === "customers" && (() => {
+            const q = customerSearch.trim().toLowerCase();
+            const filteredCustomers = data.customers.filter((c) => {
+              if (!q) return true;
+              const matchAddr = (c.addresses ?? []).some((a) =>
+                `${a.fullName} ${a.phone} ${a.city} ${a.state} ${a.postalCode}`
+                  .toLowerCase()
+                  .includes(q)
+              );
+              return (
+                (c.fullName ?? "").toLowerCase().includes(q) ||
+                c.email.toLowerCase().includes(q) ||
+                (c.phone ?? "").toLowerCase().includes(q) ||
+                c.role.toLowerCase().includes(q) ||
+                matchAddr
+              );
+            });
+
+            return (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="relative flex-1 min-w-[220px] max-w-md">
+                    <Search className="w-4 h-4 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={customerSearch}
+                      onChange={(e) => setCustomerSearch(e.target.value)}
+                      placeholder="Search by name, email, phone, city, or PIN..."
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    />
+                  </div>
+                  <p className="text-[11px] text-[#666666]">
+                    Showing <strong className="text-[#111111]">{filteredCustomers.length}</strong> of{" "}
+                    {data.customers.length} users
+                  </p>
+                </div>
+
+                {filteredCustomers.length === 0 ? (
+                  <p className="text-sm text-[#666666] p-6 border border-[#E6E6E6] bg-[#F7F7F7]">
+                    No users match your search.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredCustomers.map((c) => {
+                      const isExpanded = expandedCustomerId === c.id;
+                      const addresses = c.addresses ?? [];
+                      const userOrders = c.orders ?? [];
+                      const userEnquiries = data.enquiries.filter(
+                        (eq) => eq.email.toLowerCase() === c.email.toLowerCase()
+                      );
+                      const userReviews = data.reviews.filter(
+                        (r) => r.userId && r.userId === c.id
+                      );
+                      const initials = (c.fullName || c.email || "U")
+                        .split(/\s+/)
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase();
+
+                      return (
+                        <div
+                          key={c.id}
+                          className={`border bg-white transition-colors ${
+                            isExpanded ? "border-[#E0A526]" : "border-[#E6E6E6]"
+                          }`}
+                        >
+                          {/* Summary Row */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedCustomerId(isExpanded ? null : c.id)
+                            }
+                            className="w-full p-4 flex flex-wrap items-center justify-between gap-4 text-left hover:bg-[#FAFAFA] transition-colors"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-10 h-10 bg-[#111111] text-[#E0A526] flex items-center justify-center text-xs font-semibold shrink-0 overflow-hidden">
+                                {c.avatarUrl ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={c.avatarUrl}
+                                    alt={c.fullName || c.email}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  initials
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="font-semibold text-sm text-[#111111] truncate">
+                                    {c.fullName || "Unnamed User"}
+                                  </p>
+                                  <span
+                                    className={`px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
+                                      c.role === "ADMIN"
+                                        ? "bg-[#111111] text-[#E0A526] border-[#111111]"
+                                        : "bg-[#F7F7F7] text-[#444444] border-[#E6E6E6]"
+                                    }`}
+                                  >
+                                    {c.role}
+                                  </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#666666] mt-0.5">
+                                  <span className="inline-flex items-center gap-1 truncate">
+                                    <Mail className="w-3 h-3" />
+                                    {c.email}
+                                  </span>
+                                  {c.phone && (
+                                    <span className="inline-flex items-center gap-1">
+                                      <Phone className="w-3 h-3" />
+                                      {c.phone}
+                                    </span>
+                                  )}
+                                  <span className="inline-flex items-center gap-1">
+                                    <Calendar className="w-3 h-3" />
+                                    Joined {new Date(c.createdAt).toLocaleDateString("en-IN")}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-5 text-xs shrink-0">
+                              <div className="text-right">
+                                <p className="font-semibold text-[#111111]">
+                                  {c._count.orders} order{c._count.orders === 1 ? "" : "s"}
+                                </p>
+                                <p className="text-[11px] text-[#666666]">
+                                  Spent {formatINR(c.totalSpent ?? 0)}
+                                </p>
+                              </div>
+                              <div className="text-right hidden sm:block">
+                                <p className="font-medium text-[#111111]">
+                                  {addresses.length} addr{addresses.length === 1 ? "" : "s"}
+                                </p>
+                                <p className="text-[11px] text-[#666666]">
+                                  {c._count.wishlist ?? 0} saved • {c._count.reviews ?? 0} rev
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E6E6] text-[10px] font-semibold uppercase tracking-wider text-[#333333]">
+                                {isExpanded ? (
+                                  <>
+                                    Hide <ChevronUp className="w-3.5 h-3.5" />
+                                  </>
+                                ) : (
+                                  <>
+                                    All Info <ChevronDown className="w-3.5 h-3.5" />
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                          </button>
+
+                          {/* Expanded Full User Info Panel */}
+                          {isExpanded && (
+                            <div className="p-4 sm:p-5 border-t border-[#EEEEEE] bg-[#FAFAFA] space-y-5 text-xs">
+                              {/* Quick Metrics */}
+                              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                                {[
+                                  { label: "Orders", val: c._count.orders },
+                                  { label: "Total Spent", val: formatINR(c.totalSpent ?? 0) },
+                                  { label: "Addresses", val: addresses.length },
+                                  { label: "Wishlist", val: c._count.wishlist ?? 0 },
+                                  { label: "Cart Items", val: c._count.cartItems ?? 0 },
+                                  { label: "Reviews", val: c._count.reviews ?? 0 },
+                                ].map((m) => (
+                                  <div key={m.label} className="p-3 bg-white border border-[#E6E6E6]">
+                                    <p className="text-[10px] uppercase tracking-wider text-[#777777]">
+                                      {m.label}
+                                    </p>
+                                    <p className="font-semibold text-sm text-[#111111] mt-0.5">
+                                      {m.val}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* Profile Info Grid */}
+                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555]">
+                                  Account Information
+                                </h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Full Name</span>
+                                    <span className="font-medium text-[#111111]">{c.fullName || "—"}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Email</span>
+                                    <span className="font-medium text-[#111111] break-all">{c.email}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Phone</span>
+                                    <span className="font-medium text-[#111111]">
+                                      {c.phone || "—"}
+                                      {!c.accountPhone && c.phone && (
+                                        <span className="text-[10px] text-[#888888] ml-1">(from address/order)</span>
+                                      )}
+                                    </span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Role</span>
+                                    <span className="font-medium text-[#111111]">{c.role}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Joined On</span>
+                                    <span className="font-medium text-[#111111]">
+                                      {new Date(c.createdAt).toLocaleString("en-IN", {
+                                        dateStyle: "medium",
+                                        timeStyle: "short",
+                                      })}
+                                    </span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[#777777] block text-[10px] uppercase">Last Order</span>
+                                    <span className="font-medium text-[#111111]">
+                                      {c.lastOrderAt
+                                        ? new Date(c.lastOrderAt).toLocaleDateString("en-IN", {
+                                            dateStyle: "medium",
+                                          })
+                                        : "No orders yet"}
+                                    </span>
+                                  </div>
+                                  <div className="sm:col-span-2 lg:col-span-3">
+                                    <span className="text-[#777777] block text-[10px] uppercase">User ID</span>
+                                    <span className="font-mono text-[11px] text-[#444444] break-all">{c.id}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Saved Addresses */}
+                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2.5">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
+                                  <Home className="w-3.5 h-3.5 text-[#E0A526]" />
+                                  Saved Addresses ({addresses.length})
+                                </h4>
+                                {addresses.length === 0 ? (
+                                  <p className="text-[#777777]">No saved addresses on file.</p>
+                                ) : (
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {addresses.map((addr) => (
+                                      <div
+                                        key={addr.id}
+                                        className="p-3 bg-[#FAFAFA] border border-[#E6E6E6] space-y-0.5"
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="font-semibold text-[#111111]">{addr.fullName}</span>
+                                          {addr.isDefault && (
+                                            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 bg-[#111111] text-[#E0A526]">
+                                              Default
+                                            </span>
+                                          )}
+                                        </div>
+                                        <p className="text-[#444444]">
+                                          {addr.addressLine1}
+                                          {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
+                                        </p>
+                                        <p className="text-[#444444]">
+                                          {addr.city}, {addr.state} — {addr.postalCode}, {addr.country}
+                                        </p>
+                                        <p className="text-[#666666] inline-flex items-center gap-1 pt-0.5">
+                                          <Phone className="w-3 h-3" />
+                                          {addr.phone}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* User Order History */}
+                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2.5">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
+                                  <ShoppingCart className="w-3.5 h-3.5 text-[#E0A526]" />
+                                  Order History ({userOrders.length})
+                                </h4>
+                                {userOrders.length === 0 ? (
+                                  <p className="text-[#777777]">No orders placed by this user yet.</p>
+                                ) : (
+                                  <div className="space-y-2">
+                                    {userOrders.map((ord) => (
+                                      <div
+                                        key={ord.id}
+                                        className="p-3 bg-[#FAFAFA] border border-[#E6E6E6] flex flex-wrap items-start justify-between gap-3"
+                                      >
+                                        <div className="space-y-0.5">
+                                          <p className="font-semibold text-[#111111]">
+                                            {ord.orderNumber}{" "}
+                                            <span className="font-normal text-[#777777]">
+                                              • {new Date(ord.createdAt).toLocaleDateString("en-IN")}
+                                            </span>
+                                          </p>
+                                          {ord.items && ord.items.length > 0 && (
+                                            <p className="text-[11px] text-[#444444]">
+                                              {ord.items
+                                                .map((it) =>
+                                                  it.colorName
+                                                    ? `${it.productName} (${it.colorName}) × ${it.quantity}`
+                                                    : `${it.productName} × ${it.quantity}`
+                                                )
+                                                .join(", ")}
+                                            </p>
+                                          )}
+                                          {ord.shippingAddress && (
+                                            <p className="text-[11px] text-[#666666]">
+                                              Ship to: {ord.shippingAddress.city}, {ord.shippingAddress.state}{" "}
+                                              {ord.shippingAddress.postalCode} • {ord.shippingAddress.phone}
+                                            </p>
+                                          )}
+                                        </div>
+                                        <div className="text-right space-y-0.5 shrink-0">
+                                          <p className="font-semibold text-[#111111]">
+                                            {formatINR(ord.totalAmount)}
+                                          </p>
+                                          <p className="text-[10px] uppercase tracking-wider text-[#555555]">
+                                            {ord.status} • {ord.paymentStatus}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* User Reviews & Enquiries (if any) */}
+                              {(userReviews.length > 0 || userEnquiries.length > 0) && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  {userReviews.length > 0 && (
+                                    <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
+                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
+                                        <Star className="w-3.5 h-3.5 text-[#E0A526]" />
+                                        Reviews ({userReviews.length})
+                                      </h4>
+                                      <div className="space-y-2">
+                                        {userReviews.map((rev) => (
+                                          <div key={rev.id} className="p-2.5 bg-[#FAFAFA] border border-[#EEEEEE]">
+                                            <p className="font-semibold text-[#111111]">
+                                              {rev.rating}★ — {rev.product.name}
+                                            </p>
+                                            <p className="text-[#555555] mt-0.5">{rev.comment}</p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                  {userEnquiries.length > 0 && (
+                                    <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
+                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
+                                        <Wrench className="w-3.5 h-3.5 text-[#E0A526]" />
+                                        Service Enquiries ({userEnquiries.length})
+                                      </h4>
+                                      <div className="space-y-2">
+                                        {userEnquiries.map((eq) => (
+                                          <div key={eq.id} className="p-2.5 bg-[#FAFAFA] border border-[#EEEEEE]">
+                                            <p className="font-semibold text-[#111111]">
+                                              {eq.brand} ({eq.serviceType}) — {eq.status}
+                                            </p>
+                                            <p className="text-[#555555] mt-0.5">{eq.message}</p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {tab === "coupons" && (
             <div className="space-y-6">
@@ -1404,6 +1967,7 @@ export function AdminConsole() {
                   label="Banner Image (Upload from Local Device)"
                   value={newBanner.imageUrl}
                   onChange={(url) => setNewBanner({ ...newBanner, imageUrl: url })}
+                  defaultAspect={16 / 9}
                 />
               </form>
 
@@ -1476,6 +2040,7 @@ export function AdminConsole() {
                   label="Cover Image (Upload from Local Device)"
                   value={newBlog.coverImage}
                   onChange={(url) => setNewBlog({ ...newBlog, coverImage: url })}
+                  defaultAspect={16 / 9}
                 />
                 <input
                   required

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Loader2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Crop as CropIcon, Loader2, Upload, X } from "lucide-react";
+import { ImageCropperModal } from "@/components/admin/ImageCropperModal";
 
 interface ImageUploaderProps {
   label?: string;
@@ -9,6 +10,7 @@ interface ImageUploaderProps {
   onChange: (url: string) => void;
   compact?: boolean;
   placeholder?: string;
+  defaultAspect?: number | null;
 }
 
 const MAX_DIMENSION = 1600;
@@ -69,19 +71,33 @@ export function ImageUploader({
   onChange,
   compact = false,
   placeholder = "Or paste image path (optional)",
+  defaultAspect = 1,
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cropTarget, setCropTarget] = useState<{
+    src: string;
+    fileName: string;
+    originalFile?: File;
+    revokeOnClose: boolean;
+  } | null>(null);
 
-  const handleFile = async (rawFile: File | undefined) => {
-    if (!rawFile) return;
-    if (!rawFile.type.startsWith("image/")) {
-      setError("Please select an image file (JPG, PNG, WEBP, GIF, or AVIF).");
-      return;
-    }
+  useEffect(() => {
+    return () => {
+      if (cropTarget?.revokeOnClose) {
+        URL.revokeObjectURL(cropTarget.src);
+      }
+    };
+  }, [cropTarget]);
 
+  const closeCropper = () => {
+    setCropTarget(null);
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const uploadFile = async (rawFile: File) => {
     setError(null);
     setUploading(true);
     try {
@@ -105,6 +121,40 @@ export function ImageUploader({
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
     }
+  };
+
+  const handleFile = async (rawFile: File | undefined) => {
+    if (!rawFile) return;
+    if (!rawFile.type.startsWith("image/")) {
+      setError("Please select an image file (JPG, PNG, WEBP, GIF, or AVIF).");
+      return;
+    }
+
+    setError(null);
+    // Keep animated GIFs uncropped so animation isn't lost
+    if (rawFile.type === "image/gif") {
+      await uploadFile(rawFile);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(rawFile);
+    setCropTarget({
+      src: objectUrl,
+      fileName: rawFile.name,
+      originalFile: rawFile,
+      revokeOnClose: true,
+    });
+  };
+
+  const openExistingCropper = () => {
+    if (!value) return;
+    setError(null);
+    const name = value.split("/").pop()?.split("?")[0] || "watch-image";
+    setCropTarget({
+      src: value,
+      fileName: name,
+      revokeOnClose: false,
+    });
   };
 
   return (
@@ -184,15 +234,26 @@ export function ImageUploader({
             </button>
 
             {value && !uploading && (
-              <button
-                type="button"
-                onClick={() => onChange("")}
-                title="Remove image"
-                className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#E6E6E6] text-[10px] text-[#666666] hover:text-red-700 hover:border-red-300"
-              >
-                <X className="w-3 h-3" />
-                Remove
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={openExistingCropper}
+                  title="Crop image"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E6E6E6] text-[10px] font-medium uppercase tracking-wider text-[#333333] hover:text-[#111111] hover:border-[#111111]"
+                >
+                  <CropIcon className="w-3 h-3 text-[#E0A526]" />
+                  Crop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange("")}
+                  title="Remove image"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#E6E6E6] text-[10px] text-[#666666] hover:text-red-700 hover:border-red-300"
+                >
+                  <X className="w-3 h-3" />
+                  Remove
+                </button>
+              </>
             )}
           </div>
 
@@ -209,6 +270,28 @@ export function ImageUploader({
       </div>
 
       {error && <p className="text-[11px] text-red-700">{error}</p>}
+
+      {cropTarget && (
+        <ImageCropperModal
+          src={cropTarget.src}
+          fileName={cropTarget.fileName}
+          defaultAspect={defaultAspect}
+          onCancel={closeCropper}
+          onSkipCrop={
+            cropTarget.originalFile
+              ? () => {
+                  const file = cropTarget.originalFile!;
+                  closeCropper();
+                  void uploadFile(file);
+                }
+              : undefined
+          }
+          onConfirm={(croppedFile) => {
+            closeCropper();
+            void uploadFile(croppedFile);
+          }}
+        />
+      )}
     </div>
   );
 }

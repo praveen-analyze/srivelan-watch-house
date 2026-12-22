@@ -33,8 +33,8 @@ export async function GET() {
       db.collection("products").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("brands").find({}).sort({ sortOrder: 1 }).toArray(),
       db.collection("categories").find({}).sort({ sortOrder: 1 }).toArray(),
-      db.collection("orders").find({}).sort({ createdAt: -1 }).limit(100).toArray(),
-      db.collection("profiles").find({}).sort({ createdAt: -1 }).limit(200).toArray(),
+      db.collection("orders").find({}).sort({ createdAt: -1 }).limit(200).toArray(),
+      db.collection("profiles").find({}, { projection: { passwordHash: 0 } }).sort({ createdAt: -1 }).limit(200).toArray(),
       db.collection("coupons").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("banners").find({}).sort({ sortOrder: 1 }).toArray(),
       db.collection("blog_posts").find({}).sort({ publishedAt: -1 }).toArray(),
@@ -66,9 +66,14 @@ export async function GET() {
     const invMap = new Map((inventories as any[]).map((i) => [i.productId, { ...i, id: i._id }]));
 
     const orderIds = (orders as any[]).map((o) => o._id);
-    const [orderItems, orderUsers] = await Promise.all([
+    const customerIds = (customers as any[]).map((u) => u._id);
+    const [orderItems, orderPayments, orderUsers, allAddresses, allWishlists, allCartItems] = await Promise.all([
       orderIds.length ? db.collection("order_items").find({ orderId: { $in: orderIds } }).toArray() : [],
-      db.collection("profiles").find({ _id: { $in: [...new Set((orders as any[]).map((o) => o.userId).filter(Boolean))] } as any }).project({ _id: 1, email: 1, fullName: 1 }).toArray(),
+      orderIds.length ? db.collection("payments").find({ orderId: { $in: orderIds } }).toArray() : [],
+      db.collection("profiles").find({ _id: { $in: [...new Set((orders as any[]).map((o) => o.userId).filter(Boolean))] } as any }).project({ _id: 1, email: 1, fullName: 1, phone: 1 }).toArray(),
+      customerIds.length ? db.collection("addresses").find({ userId: { $in: customerIds } }).sort({ isDefault: -1, createdAt: -1 }).toArray() : [],
+      customerIds.length ? db.collection("wishlists").find({ userId: { $in: customerIds } }).project({ userId: 1, productId: 1 }).toArray() : [],
+      customerIds.length ? db.collection("cart_items").find({ userId: { $in: customerIds } }).project({ userId: 1, quantity: 1 }).toArray() : [],
     ]);
     const itemsBy = new Map<string, any[]>();
     for (const it of orderItems as any[]) {
@@ -76,12 +81,47 @@ export async function GET() {
       a.push({ ...it, id: it._id });
       itemsBy.set(it.orderId, a);
     }
+    const paymentByOrder = new Map((orderPayments as any[]).map((p) => [p.orderId, p]));
     const userMap = new Map((orderUsers as any[]).map((u) => [u._id, u]));
 
-    const orderCountsByUser = new Map<string, number>();
+    const addressesByUser = new Map<string, any[]>();
+    for (const addr of allAddresses as any[]) {
+      const a = addressesByUser.get(addr.userId) ?? [];
+      a.push({ ...addr, id: addr._id });
+      addressesByUser.set(addr.userId, a);
+    }
+
+    const wishlistCountsByUser = new Map<string, number>();
+    for (const w of allWishlists as any[]) {
+      wishlistCountsByUser.set(w.userId, (wishlistCountsByUser.get(w.userId) ?? 0) + 1);
+    }
+
+    const cartCountsByUser = new Map<string, number>();
+    for (const c of allCartItems as any[]) {
+      cartCountsByUser.set(c.userId, (cartCountsByUser.get(c.userId) ?? 0) + (Number(c.quantity) || 1));
+    }
+
+    const reviewCountsByUser = new Map<string, number>();
+    for (const r of reviews as any[]) {
+      if (r.userId) {
+        reviewCountsByUser.set(r.userId, (reviewCountsByUser.get(r.userId) ?? 0) + 1);
+      }
+    }
+
+    const enquiryCountsByEmail = new Map<string, number>();
+    for (const eq of enquiries as any[]) {
+      if (eq.email) {
+        const key = String(eq.email).toLowerCase();
+        enquiryCountsByEmail.set(key, (enquiryCountsByEmail.get(key) ?? 0) + 1);
+      }
+    }
+
+    const ordersByUser = new Map<string, any[]>();
     for (const o of orders as any[]) {
       if (o.userId) {
-        orderCountsByUser.set(o.userId, (orderCountsByUser.get(o.userId) ?? 0) + 1);
+        const a = ordersByUser.get(o.userId) ?? [];
+        a.push(o);
+        ordersByUser.set(o.userId, a);
       }
     }
 
@@ -102,15 +142,82 @@ export async function GET() {
       inventory: invMap.get(p._id) ?? { quantity: 0, lowStockThreshold: 3 },
     }));
 
-    const hydratedOrders = (orders as any[]).map((o) => ({
-      ...o,
-      id: o._id,
-      totalAmount: o.totalAmount ?? o.total ?? 0,
-      items: itemsBy.get(o._id) ?? [],
-      user: o.userId && userMap.get(o.userId)
-        ? { email: userMap.get(o.userId).email, fullName: userMap.get(o.userId).fullName }
-        : null,
-    }));
+    const hydratedOrders = (orders as any[]).map((o) => {
+      const pay = paymentByOrder.get(o._id);
+      const usr = o.userId ? userMap.get(o.userId) : null;
+      return {
+        ...o,
+        id: o._id,
+        totalAmount: o.totalAmount ?? o.total ?? 0,
+        subtotal: o.subtotal ?? 0,
+        discountAmount: o.discountAmount ?? 0,
+        shippingAmount: o.shippingAmount ?? 0,
+        couponCode: o.couponCode ?? null,
+        shippingAddress: o.shippingAddress ?? null,
+        notes: o.notes ?? null,
+        trackingCourier: o.trackingCourier ?? null,
+        payment: pay
+          ? {
+              method: pay.method ?? o.paymentMethod,
+              status: pay.status ?? o.paymentStatus,
+              upiId: pay.upiId ?? null,
+              upiRef: pay.upiRef ?? null,
+              amount: pay.amount ?? o.totalAmount ?? o.total ?? 0,
+            }
+          : null,
+        items: itemsBy.get(o._id) ?? [],
+        user: usr
+          ? { id: usr._id, email: usr.email, fullName: usr.fullName ?? null, phone: usr.phone ?? null }
+          : null,
+      };
+    });
+
+    const hydratedCustomers = (customers as any[]).map((u) => {
+      const userOrders = ordersByUser.get(u._id) ?? [];
+      const userAddresses = addressesByUser.get(u._id) ?? [];
+      const emailKey = String(u.email || "").toLowerCase();
+      const nonCancelled = userOrders.filter((o) => o.status !== "CANCELLED");
+      const totalSpent = nonCancelled.reduce((sum, o) => sum + (o.totalAmount ?? o.total ?? 0), 0);
+      const fallbackPhone =
+        u.phone ||
+        userAddresses.find((a) => a.phone)?.phone ||
+        userOrders.find((o) => o.shippingAddress?.phone)?.shippingAddress?.phone ||
+        null;
+
+      return {
+        id: u._id,
+        email: u.email,
+        fullName: u.fullName ?? null,
+        phone: fallbackPhone,
+        accountPhone: u.phone ?? null,
+        avatarUrl: u.avatarUrl ?? null,
+        role: u.role ?? "CUSTOMER",
+        createdAt: u.createdAt,
+        updatedAt: u.updatedAt ?? u.createdAt,
+        totalSpent,
+        lastOrderAt: userOrders[0]?.createdAt ?? null,
+        addresses: userAddresses,
+        orders: userOrders.map((o) => ({
+          id: o._id,
+          orderNumber: o.orderNumber,
+          status: o.status,
+          paymentStatus: o.paymentStatus,
+          paymentMethod: o.paymentMethod,
+          totalAmount: o.totalAmount ?? o.total ?? 0,
+          createdAt: o.createdAt,
+          shippingAddress: o.shippingAddress ?? null,
+          items: itemsBy.get(o._id) ?? [],
+        })),
+        _count: {
+          orders: userOrders.length,
+          addresses: userAddresses.length,
+          wishlist: wishlistCountsByUser.get(u._id) ?? 0,
+          reviews: reviewCountsByUser.get(u._id) ?? 0,
+          enquiries: enquiryCountsByEmail.get(emailKey) ?? 0,
+          cartItems: cartCountsByUser.get(u._id) ?? 0,
+        },
+      };
+    });
 
     const hydratedReviews = (reviews as any[]).map((r) => ({
       ...r,
@@ -143,14 +250,7 @@ export async function GET() {
       brands: (brands as any[]).map((b) => ({ ...b, id: b._id })),
       categories: (categories as any[]).map((c) => ({ ...c, id: c._id })),
       orders: hydratedOrders,
-      customers: (customers as any[]).map((u) => ({
-        id: u._id,
-        email: u.email,
-        fullName: u.fullName ?? null,
-        role: u.role ?? "CUSTOMER",
-        createdAt: u.createdAt,
-        _count: { orders: orderCountsByUser.get(u._id) ?? 0 },
-      })),
+      customers: hydratedCustomers,
       coupons: (coupons as any[]).map((c) => ({
         ...c,
         id: c._id,
