@@ -100,20 +100,6 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  // After the order is created, hand off to the GPay/UPI app immediately.
-  // The confirmation screen stays available as a fallback on desktop.
-  useEffect(() => {
-    if (!completedOrder?.upiDeepLink) return;
-    const id = window.setTimeout(() => {
-      try {
-        window.location.href = completedOrder.upiDeepLink as string;
-      } catch {
-        // Keep the visible GPay link on the confirmation screen.
-      }
-    }, 400);
-    return () => window.clearTimeout(id);
-  }, [completedOrder]);
-
   const shipping = cartSubtotal === 0 ? 0 : shippingFor(cartSubtotal);
   const discount = appliedCoupon?.discountAmount ?? 0;
   const grandTotal = Math.max(0, cartSubtotal - discount + shipping);
@@ -260,22 +246,28 @@ export default function CheckoutPage() {
                 then enter the UTR below. Unpaid orders are cancelled automatically.
               </p>
 
-              {completedOrder.upiDeepLink && (
-                <div className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-xs">
-                  <p className="font-semibold text-[#111111]">Pay with Google Pay (UPI)</p>
-                  <p className="text-[#666666]">
-                    Merchant UPI ID: <strong>{completedOrder.merchantUpiId ?? "shown in your UPI app"}</strong> • Amount:{" "}
-                    <strong>{formatINR(completedOrder.totalAmount)}</strong>
-                  </p>
-                  <a
-                    href={completedOrder.upiDeepLink}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#111111] text-white uppercase tracking-wider text-[11px]"
+              <div className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-xs text-left">
+                <p className="font-semibold text-[#111111]">Pay manually in Google Pay / any UPI app</p>
+                <ol className="list-decimal pl-4 space-y-1 text-[#555555]">
+                  <li>Open Google Pay and tap <strong>Pay UPI ID or number</strong>.</li>
+                  <li>Enter the UPI ID below and verify the name.</li>
+                  <li>Pay exactly <strong>{formatINR(completedOrder.totalAmount)}</strong>, with order number <strong>{completedOrder.orderNumber}</strong> as the note.</li>
+                  <li>Copy the 12-digit UTR / transaction ID and enter it below.</li>
+                </ol>
+                <div className="flex items-center justify-between gap-2 p-3 bg-[#F7F7F7] border border-[#E6E6E6]">
+                  <strong className="text-sm break-all">{completedOrder.merchantUpiId ?? "paytm.s1w0u58@pty"}</strong>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(completedOrder.merchantUpiId ?? "paytm.s1w0u58@pty");
+                      showToast("UPI ID copied");
+                    }}
+                    className="px-3 py-1.5 bg-[#111111] text-white uppercase tracking-wider text-[10px] shrink-0"
                   >
-                    <Smartphone className="w-4 h-4 text-[#E0A526]" />
-                    Open Google Pay / UPI App
-                  </a>
+                    Copy
+                  </button>
                 </div>
-              )}
+              </div>
 
               <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-left">
                 <label className="block text-xs font-semibold text-[#111111]">
@@ -508,8 +500,8 @@ export default function CheckoutPage() {
                         </p>
                       </div>
                       <p className="text-[#666666] max-w-[220px]">
-                        Confirm your order below — GPay opens automatically with
-                        this amount and order reference.
+                        Confirm your order, then pay the UPI ID shown on the next
+                        screen and enter the UTR.
                       </p>
                     </div>
 
