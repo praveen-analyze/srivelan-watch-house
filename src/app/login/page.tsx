@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { useStore } from "@/components/providers/StoreProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { showToast } = useStore();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -38,6 +40,7 @@ export default function LoginPage() {
           requested && requested.startsWith("/") && !requested.startsWith("//")
             ? requested
             : "/account";
+        showToast(mode === "signin" ? "Signed in successfully" : "Account created successfully");
         router.push(destination);
         router.refresh();
       }

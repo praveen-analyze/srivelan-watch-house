@@ -463,10 +463,35 @@ export function AdminConsole() {
       setNotice(`Error: ${json.error || "Action failed"}`);
       return false;
     }
-    setNotice("Changes saved to MongoDB.");
+    const resource =
+      method === "DELETE"
+        ? new URLSearchParams(deleteQuery || "").get("resource")
+        : (payload?.resource as string | undefined);
+    const label =
+      (
+        {
+          product: "Product",
+          category: "Category",
+          brand: "Brand",
+          coupon: "Coupon",
+          banner: "Banner",
+          blog: "Blog post",
+          store: "Store",
+          enquiry: "Enquiry",
+          review: "Review",
+        } as Record<string, string>
+      )[resource ?? ""] ?? "Item";
+    const verb = method === "POST" ? "added" : method === "DELETE" ? "deleted" : "updated";
+    setNotice(`${label} ${verb} successfully.`);
     await loadData();
     return true;
   };
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const handleGenerateAiCopy = async () => {
     if (!prodForm.name.trim()) {
@@ -509,6 +534,13 @@ export function AdminConsole() {
     const imgs = (p.images ?? []).map((i) => i.url).filter(Boolean);
     const spec = p.specification;
     setEditingId(p.id);
+    setTimeout(
+      () =>
+        document
+          .getElementById("edit-product-form")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      50
+    );
     setEditForm({
       name: p.name,
       brandId: p.brand.id,
@@ -583,9 +615,14 @@ export function AdminConsole() {
           </div>
         </div>
         {notice && (
-          <span className="px-4 py-2 bg-[#111111] text-[#FFFFFF] text-xs font-medium">
+          <div
+            role="status"
+            className={`fixed top-4 right-4 z-[100] max-w-sm px-5 py-3 shadow-lg text-sm font-medium text-white ${
+              /^error/i.test(notice) ? "bg-red-700" : "bg-emerald-700"
+            }`}
+          >
             {notice}
-          </span>
+          </div>
         )}
       </div>
 
@@ -855,6 +892,7 @@ export function AdminConsole() {
 
               {editingId && (
                 <form
+                  id="edit-product-form"
                   onSubmit={async (e) => {
                     e.preventDefault();
                     const imageUrls = [editForm.imageUrl, ...editExtraImages]
@@ -1129,9 +1167,10 @@ export function AdminConsole() {
                                 type="button"
                                 onClick={() => startEditingProduct(p)}
                                 title="Edit watch & add colours"
-                                className="text-[#111111] hover:text-[#E0A526]"
+                                className="inline-flex items-center gap-1 px-2 py-1 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#E0A526]"
                               >
                                 <Pencil className="w-4 h-4" />
+                                <span className="text-[10px] uppercase tracking-wider">Edit</span>
                               </button>
                               <button
                                 type="button"

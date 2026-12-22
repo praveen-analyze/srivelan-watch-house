@@ -2,12 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useStore } from "@/components/providers/StoreProvider";
 
 export function SignOutButton() {
   const router = useRouter();
+  const { showToast } = useStore();
 
   const handleSignOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    showToast("Signed out successfully");
     router.push("/");
     router.refresh();
   };

@@ -8,7 +8,7 @@ import { useStore } from "@/components/providers/StoreProvider";
 import { formatINR, getEffectivePrice } from "@/lib/format";
 
 export default function CheckoutPage() {
-  const { cart, cartSubtotal, clearCart } = useStore();
+  const { cart, cartSubtotal, clearCart, showToast } = useStore();
   const [express, setExpress] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [user, setUser] = useState<{
@@ -182,6 +182,7 @@ export default function CheckoutPage() {
         upiDeepLink: data.upiDeepLink ?? null,
         merchantUpiId: data.merchantUpiId ?? null,
       });
+      showToast(`Order ${data.orderNumber} placed successfully!`);
       setConfirmUtr(upiRef);
       setPaymentReceived(false);
       setPaymentError(null);
@@ -211,6 +212,7 @@ export default function CheckoutPage() {
         setPaymentError(data.error || "Unable to confirm payment.");
       } else {
         setPaymentReceived(true);
+        showToast("Payment submitted successfully. We will verify it shortly.");
       }
     } catch {
       setPaymentError("Network error while confirming payment.");
@@ -502,7 +504,7 @@ export default function CheckoutPage() {
                           Pay via Google Pay (UPI) to Sree Velan Watch House
                         </p>
                         <p className="text-[#666666] mt-0.5">
-                          Merchant UPI ID: <strong>skgowtham324-1@oksbi</strong>
+                          Merchant UPI ID: <strong>paytm.s1w0u58@pty</strong>
                         </p>
                       </div>
                       <p className="text-[#666666] max-w-[220px]">
