@@ -160,7 +160,7 @@ export function ImageUploader({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#555555]">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4F4A42]">
           {label}
         </label>
       )}
@@ -179,12 +179,12 @@ export function ImageUploader({
         className={`flex items-center gap-3 bg-white border border-dashed transition-colors ${
           compact ? "p-2" : "p-3"
         } ${
-          dragActive ? "border-[#E0A526] bg-[#FFFDF6]" : "border-[#CCCCCC]"
+          dragActive ? "border-[#D9361A] bg-[#FFFDF6]" : "border-[#CCCCCC]"
         }`}
       >
         {value ? (
           <div
-            className={`relative shrink-0 bg-[#F3F3F3] border border-[#E6E6E6] overflow-hidden ${
+            className={`relative shrink-0 bg-[#F1EDE3] border border-[#E7E1D5] overflow-hidden ${
               compact ? "w-11 h-11" : "w-16 h-16"
             }`}
           >
@@ -197,7 +197,7 @@ export function ImageUploader({
           </div>
         ) : (
           <div
-            className={`shrink-0 bg-[#F7F7F7] border border-[#E6E6E6] flex items-center justify-center text-[#999999] ${
+            className={`shrink-0 bg-[#F6F3EC] border border-[#E7E1D5] flex items-center justify-center text-[#999999] ${
               compact ? "w-11 h-11" : "w-16 h-16"
             }`}
           >
@@ -218,7 +218,7 @@ export function ImageUploader({
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111111] hover:bg-[#2B2B2B] disabled:opacity-50 text-white text-[11px] font-medium uppercase tracking-wider transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#17140F] hover:bg-[#2E2924] disabled:opacity-50 text-white text-[11px] font-medium uppercase tracking-wider transition-colors"
             >
               {uploading ? (
                 <>
@@ -227,7 +227,7 @@ export function ImageUploader({
                 </>
               ) : (
                 <>
-                  <Upload className="w-3.5 h-3.5 text-[#E0A526]" />
+                  <Upload className="w-3.5 h-3.5 text-[#D9361A]" />
                   {value ? "Change Image" : "Upload from Device"}
                 </>
               )}
@@ -239,16 +239,16 @@ export function ImageUploader({
                   type="button"
                   onClick={openExistingCropper}
                   title="Crop image"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E6E6E6] text-[10px] font-medium uppercase tracking-wider text-[#333333] hover:text-[#111111] hover:border-[#111111]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E7E1D5] text-[10px] font-medium uppercase tracking-wider text-[#333333] hover:text-[#17140F] hover:border-[#17140F]"
                 >
-                  <CropIcon className="w-3 h-3 text-[#E0A526]" />
+                  <CropIcon className="w-3 h-3 text-[#D9361A]" />
                   Crop
                 </button>
                 <button
                   type="button"
                   onClick={() => onChange("")}
                   title="Remove image"
-                  className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#E6E6E6] text-[10px] text-[#666666] hover:text-red-700 hover:border-red-300"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#E7E1D5] text-[10px] text-[#5E584F] hover:text-red-700 hover:border-red-300"
                 >
                   <X className="w-3 h-3" />
                   Remove
@@ -263,7 +263,7 @@ export function ImageUploader({
               placeholder={placeholder}
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              className="w-full px-2.5 py-1 text-[11px] text-[#444444] bg-[#FAFAFA] border border-[#E6E6E6] outline-none focus:border-[#111111]"
+              className="w-full px-2.5 py-1 text-[11px] text-[#444444] bg-[#FAF8F3] border border-[#E7E1D5] outline-none focus:border-[#17140F]"
             />
           )}
         </div>

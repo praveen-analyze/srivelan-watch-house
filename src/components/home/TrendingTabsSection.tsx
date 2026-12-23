@@ -29,14 +29,14 @@ export function TrendingTabsSection({
   }, [products, selectedTab]);
 
   return (
-    <section className="py-10 sm:py-14 bg-white">
+    <section className="py-12 sm:py-16 bg-white">
       <div className="atelier-container">
         <div data-reveal className="mb-6">
-          <SectionTitle>Our Watches</SectionTitle>
+          <SectionTitle>Popular right now</SectionTitle>
           <p className="section-sub">Popular picks, all between ₹50 and ₹500</p>
         </div>
 
-        <div className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-5 mb-6 border-b border-[#E6E6E6]">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 -mx-5 px-5 sm:mx-0 sm:px-0">
           {tabs.map((tab) => {
             const active = selectedTab === tab.slug;
             return (
@@ -47,10 +47,11 @@ export function TrendingTabsSection({
                   setSelectedTab(tab.slug);
                   setSwitched(true);
                 }}
-                className={`px-4 sm:px-5 py-2 text-[11px] font-semibold tracking-[0.14em] uppercase whitespace-nowrap border transition-colors ${
+                aria-pressed={active}
+                className={`px-5 py-2.5 text-sm font-semibold whitespace-nowrap border-2 transition-colors ${
                   active
-                    ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
-                    : "bg-white text-[#555555] border-[#E6E6E6] hover:border-[#111111] hover:text-[#111111]"
+                    ? "bg-[#17140F] text-white border-[#17140F]"
+                    : "bg-white text-[#17140F] border-[#E7E1D5] hover:border-[#17140F]"
                 }`}
               >
                 {tab.label}
@@ -68,9 +69,9 @@ export function TrendingTabsSection({
         <div className="mt-8 text-center">
           <Link
             href={selectedTab === "all" ? "/shop" : `/shop?category=${selectedTab}`}
-            className="inline-flex items-center gap-2 px-8 py-3 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#17140F] text-white hover:bg-[#2E2924] text-sm font-bold transition-colors"
           >
-            View all
+            See all watches
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

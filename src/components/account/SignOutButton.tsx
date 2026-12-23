@@ -19,7 +19,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#E6E6E6] hover:border-[#111111] text-xs uppercase tracking-wider"
+      className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#E7E1D5] hover:border-[#17140F] text-xs uppercase tracking-wider"
     >
       <LogOut className="w-3.5 h-3.5" />
       Sign Out

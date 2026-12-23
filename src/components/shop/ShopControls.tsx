@@ -44,15 +44,15 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
   const FilterContent = (
     <div className="space-y-6 text-sm">
-      <div className="flex items-center justify-between pb-3 border-b border-[#E6E6E6]">
-        <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#111111]">
+      <div className="flex items-center justify-between pb-3 border-b border-[#E7E1D5]">
+        <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#17140F]">
           Refine Selection
         </span>
         {hasFilters && (
           <button
             type="button"
             onClick={clearAll}
-            className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B] hover:text-[#111111]"
+            className="text-xs font-semibold uppercase tracking-wider text-[#635D54] hover:text-[#17140F]"
           >
             Reset
           </button>
@@ -61,14 +61,14 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
       {/* Availability */}
       <div>
-        <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#111111]">
+        <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#17140F]">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) =>
               updateParam("inStock", e.target.checked ? "true" : null)
             }
-            className="accent-[#111111] w-4 h-4"
+            className="accent-[#17140F] w-4 h-4"
           />
           In Stock Only
         </label>
@@ -76,7 +76,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
       {/* Gender */}
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#555555]">
+        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4F4A42]">
           Gender
         </p>
         <div className="grid grid-cols-2 gap-1.5">
@@ -92,8 +92,8 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
               onClick={() => updateParam("gender", g.val || null)}
               className={`px-3 py-2 text-xs font-medium border transition-colors ${
                 currentGender === g.val
-                  ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
-                  : "bg-white text-[#111111] border-[#E6E6E6] hover:border-[#111111]"
+                  ? "bg-[#17140F] text-[#FFFFFF] border-[#17140F]"
+                  : "bg-white text-[#17140F] border-[#E7E1D5] hover:border-[#17140F]"
               }`}
             >
               {g.label}
@@ -104,7 +104,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
       {/* Budget / Price Range */}
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#555555]">
+        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4F4A42]">
           Price
         </p>
         <div className="space-y-1.5">
@@ -117,8 +117,8 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
               }
               className={`tabular-nums block w-full text-left px-3 py-2 text-xs font-medium border transition-colors ${
                 currentBudget === b.value
-                  ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
-                  : "bg-[#F7F7F7] text-[#111111] border-[#E6E6E6] hover:border-[#111111]"
+                  ? "bg-[#17140F] text-[#FFFFFF] border-[#17140F]"
+                  : "bg-[#F6F3EC] text-[#17140F] border-[#E7E1D5] hover:border-[#17140F]"
               }`}
             >
               {b.label}
@@ -129,13 +129,13 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
       {/* Category */}
       <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#555555]">
+        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4F4A42]">
           Watch Category
         </label>
         <select
           value={currentCategory}
           onChange={(e) => updateParam("category", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E6E6E6] bg-white outline-none focus:border-[#111111]"
+          className="w-full px-3 py-2.5 text-xs border border-[#E7E1D5] bg-white outline-none focus:border-[#17140F]"
         >
           <option value="">All Categories</option>
           {facets.categories.map((c) => (
@@ -148,13 +148,13 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
       {/* Strap Material */}
       <div className="space-y-1.5">
-        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#555555]">
+        <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4F4A42]">
           Strap Material
         </label>
         <select
           value={currentStrap}
           onChange={(e) => updateParam("strapMaterial", e.target.value || null)}
-          className="w-full px-3 py-2.5 text-xs border border-[#E6E6E6] bg-white outline-none focus:border-[#111111]"
+          className="w-full px-3 py-2.5 text-xs border border-[#E7E1D5] bg-white outline-none focus:border-[#17140F]"
         >
           <option value="">All Straps</option>
           {facets.strapMaterials.map((s) => (
@@ -170,11 +170,11 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
 
   return (
     <>
-      <div className="lg:hidden w-full flex items-center justify-between gap-3 pb-4 border-b border-[#E6E6E6]">
+      <div className="lg:hidden w-full flex items-center justify-between gap-3 pb-4 border-b border-[#E7E1D5]">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#111111] text-[#111111] text-xs font-semibold uppercase tracking-wider"
+          className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#17140F] text-[#17140F] text-xs font-semibold uppercase tracking-wider"
         >
           <SlidersHorizontal className="w-4 h-4" />
           Filters ({total})
@@ -184,7 +184,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
           value={currentSort}
           onChange={(e) => updateParam("sort", e.target.value)}
           aria-label="Sort watches"
-          className="px-3 py-2.5 text-xs border border-[#E6E6E6] bg-white outline-none"
+          className="px-3 py-2.5 text-xs border border-[#E7E1D5] bg-white outline-none"
         >
           <option value="featured">Sort: Featured</option>
           <option value="price-asc">Price: Low to High</option>
@@ -196,7 +196,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
       </div>
 
       {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 pr-7 border-r border-[#E6E6E6] lg:sticky lg:top-24">
+      <aside className="hidden lg:block w-64 shrink-0 pr-7 border-r border-[#E7E1D5] lg:sticky lg:top-24">
         {FilterContent}
       </aside>
 
@@ -204,12 +204,12 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-[100] lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#111111]/60"
+            className="fixed inset-0 bg-[#17140F]/60"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full overflow-y-auto p-6">
             <div className="flex items-center justify-between mb-5">
-              <span className="font-editorial text-xl font-medium text-[#111111]">Filters</span>
+              <span className="font-editorial text-xl font-medium text-[#17140F]">Filters</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
@@ -243,7 +243,7 @@ export function ShopSortSelect() {
       value={currentSort}
       onChange={(e) => handleChange(e.target.value)}
       aria-label="Sort products"
-      className="hidden lg:block px-4 py-2.5 text-xs font-medium border border-[#E6E6E6] bg-white text-[#111111] outline-none focus:border-[#111111]"
+      className="hidden lg:block px-4 py-2.5 text-xs font-medium border border-[#E7E1D5] bg-white text-[#17140F] outline-none focus:border-[#17140F]"
     >
       <option value="featured">Sort: Featured</option>
       <option value="price-asc">Price: Low to High</option>

@@ -55,18 +55,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#F7F7F7] min-h-[80vh] py-16 px-4 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-[#E6E6E6] p-8 space-y-6 shadow-[0_20px_48px_rgba(11,27,52,0.06)]">
+    <div className="bg-[#F6F3EC] min-h-[80vh] py-16 px-4 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white border border-[#E7E1D5] p-8 space-y-6 shadow-[0_20px_48px_rgba(11,27,52,0.06)]">
         <div className="text-center space-y-4">
           <div className="flex justify-center">
             <BrandLogo tone="dark" size="md" />
           </div>
-          <h1 className="font-editorial text-3xl font-medium text-[#111111]">
+          <h1 className="font-editorial text-3xl font-medium text-[#17140F]">
             {mode === "signin" ? "Sign In to Your Account" : "Create Collector Account"}
           </h1>
         </div>
 
-        <div className="grid grid-cols-2 border border-[#E6E6E6] text-xs font-semibold uppercase tracking-wider">
+        <div className="grid grid-cols-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider">
           <button
             type="button"
             onClick={() => {
@@ -74,7 +74,7 @@ export default function LoginPage() {
               setMsg(null);
             }}
             className={`py-3 transition-colors ${
-              mode === "signin" ? "bg-[#111111] text-[#FFFFFF]" : "bg-white text-[#555555]"
+              mode === "signin" ? "bg-[#17140F] text-[#FFFFFF]" : "bg-white text-[#4F4A42]"
             }`}
           >
             Sign In
@@ -86,7 +86,7 @@ export default function LoginPage() {
               setMsg(null);
             }}
             className={`py-3 transition-colors ${
-              mode === "signup" ? "bg-[#111111] text-[#FFFFFF]" : "bg-white text-[#555555]"
+              mode === "signup" ? "bg-[#17140F] text-[#FFFFFF]" : "bg-white text-[#4F4A42]"
             }`}
           >
             Register
@@ -101,7 +101,7 @@ export default function LoginPage() {
               placeholder="Full Name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-4 py-3 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+              className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
             />
           )}
           <input
@@ -110,7 +110,7 @@ export default function LoginPage() {
             placeholder="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+            className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
           />
           <input
             type="password"
@@ -119,7 +119,7 @@ export default function LoginPage() {
             placeholder="Password (min. 8 characters)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+            className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
           />
 
           {msg && (
@@ -137,7 +137,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-[#111111] text-white text-xs font-medium tracking-[0.18em] uppercase disabled:opacity-50"
+            className="w-full py-3.5 bg-[#17140F] text-white text-xs font-medium tracking-[0.18em] uppercase disabled:opacity-50"
           >
             {loading
               ? "Please wait..."

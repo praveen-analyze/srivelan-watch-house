@@ -25,24 +25,24 @@ export default function WishlistPage() {
   return (
     <div className="bg-white min-h-screen py-12">
       <div className="atelier-container">
-        <div className="pb-6 border-b border-[#E6E6E6] mb-8">
-          <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+        <div className="pb-6 border-b border-[#E7E1D5] mb-8">
+          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">
             Saved Wishlist
           </h1>
         </div>
 
         {loading ? (
-          <p className="text-sm text-[#666666]">Loading saved watches...</p>
+          <p className="text-sm text-[#5E584F]">Loading saved watches...</p>
         ) : products.length === 0 ? (
-          <div className="border border-[#E6E6E6] bg-[#F7F7F7] p-12 text-center space-y-4">
-            <Heart className="w-8 h-8 text-[#E0A526] mx-auto" />
+          <div className="border border-[#E7E1D5] bg-[#F6F3EC] p-12 text-center space-y-4">
+            <Heart className="w-8 h-8 text-[#D9361A] mx-auto" />
             <h2 className="font-editorial text-2xl">No Saved Watches Yet</h2>
-            <p className="text-xs text-[#666666]">
+            <p className="text-xs text-[#5E584F]">
               Tap the heart icon on any watch to save it here.
             </p>
             <Link
               href="/shop"
-              className="inline-block px-6 py-3 bg-[#111111] text-white text-xs uppercase tracking-widest"
+              className="inline-block px-6 py-3 bg-[#17140F] text-white text-xs uppercase tracking-widest"
             >
               Explore Catalog
             </Link>

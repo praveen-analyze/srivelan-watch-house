@@ -49,6 +49,8 @@ export default function CheckoutPage() {
   const [confirmUtr, setConfirmUtr] = useState("");
   const [confirmingPayment, setConfirmingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [orderCancelled, setOrderCancelled] = useState(false);
 
   // Signed-in MongoDB shoppers get their details pre-filled so GPay checkout
   // is a single confirm step. Guests can still enter the same details manually.
@@ -179,6 +181,31 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleCancelOrder = async () => {
+    if (!completedOrder) return;
+    if (!window.confirm("Cancel this order? Your payment has not been recorded, so nothing will be charged.")) return;
+    setCancelling(true);
+    setPaymentError(null);
+    try {
+      const res = await fetch("/api/checkout/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: completedOrder.orderNumber, email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPaymentError(data.error || "Unable to cancel the order.");
+      } else {
+        setOrderCancelled(true);
+        showToast("Order cancelled successfully.");
+      }
+    } catch {
+      setPaymentError("Network error while cancelling the order.");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   const handleConfirmPayment = async () => {
     if (!completedOrder) return;
     setConfirmingPayment(true);
@@ -207,54 +234,71 @@ export default function CheckoutPage() {
     }
   };
 
+  if (completedOrder && orderCancelled) {
+    return (
+      <div className="bg-white min-h-screen py-16">
+        <div className="max-w-xl mx-auto px-4 border border-[#E7E1D5] bg-[#F6F3EC] p-10 text-center space-y-5">
+          <CheckCircle2 className="w-12 h-12 text-[#4F4A42] mx-auto" />
+          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">Order Cancelled</h1>
+          <p className="text-sm text-[#4F4A42]">
+            Order <strong>{completedOrder.orderNumber}</strong> has been cancelled. No payment was taken.
+          </p>
+          <Link href="/shop" className="inline-block px-6 py-3 bg-[#17140F] text-white text-xs tracking-[0.18em] uppercase">
+            Back to Shop
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (completedOrder) {
     return (
       <div className="bg-white min-h-screen py-16">
-        <div className="max-w-xl mx-auto px-4 border border-[#E6E6E6] bg-[#F7F7F7] p-10 text-center space-y-5">
+        <div className="max-w-xl mx-auto px-4 border border-[#E7E1D5] bg-[#F6F3EC] p-10 text-center space-y-5">
           {paymentReceived ? (
             <>
               <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" />
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#E0A526]">
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#D9361A]">
                 Payment Submitted
               </p>
-              <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+              <h1 className="font-editorial text-4xl font-medium text-[#17140F]">
                 Payment Under Verification
               </h1>
-              <p className="text-sm text-[#555555]">
+              <p className="text-sm text-[#4F4A42]">
                 Your order <strong>{completedOrder.orderNumber}</strong> for{" "}
                 <strong>{formatINR(completedOrder.totalAmount)}</strong> has been submitted. We are matching your UTR with our bank
                 statement and will confirm your order by email shortly. Thank you for your purchase.
               </p>
-              <div className="p-4 bg-white border border-[#E6E6E6] space-y-1.5 text-xs text-[#555555]">
-                <p className="font-semibold text-[#111111]">What happens next?</p>
+              <div className="p-4 bg-white border border-[#E7E1D5] space-y-1.5 text-xs text-[#4F4A42]">
+                <p className="font-semibold text-[#17140F]">What happens next?</p>
                 <p>Once verified, a confirmation and GST invoice will be sent to {email || "your email"}.</p>
                 <p>Your watch is packed and dispatched within 1–2 business days of verification.</p>
               </div>
             </>
           ) : (
             <>
-              <Smartphone className="w-12 h-12 text-[#E0A526] mx-auto" />
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#E0A526]">
+              <Smartphone className="w-12 h-12 text-[#D9361A] mx-auto" />
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#D9361A]">
                 Order Created · Payment Pending
               </p>
-              <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+              <h1 className="font-editorial text-4xl font-medium text-[#17140F]">
                 Complete Your GPay Payment
               </h1>
-              <p className="text-sm text-[#555555]">
+              <p className="text-sm text-[#4F4A42]">
                 Order <strong>{completedOrder.orderNumber}</strong> for{" "}
                 <strong>{formatINR(completedOrder.totalAmount)}</strong> is reserved for 30 minutes. Pay in Google Pay,
                 then enter the UTR below. Unpaid orders are cancelled automatically.
               </p>
 
-              <div className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-xs text-left">
-                <p className="font-semibold text-[#111111]">Pay manually in Google Pay / any UPI app</p>
-                <ol className="list-decimal pl-4 space-y-1 text-[#555555]">
+              <div className="p-4 bg-white border border-[#E7E1D5] space-y-3 text-xs text-left">
+                <p className="font-semibold text-[#17140F]">Pay manually in Google Pay / any UPI app</p>
+                <ol className="list-decimal pl-4 space-y-1 text-[#4F4A42]">
                   <li>Open Google Pay and tap <strong>Pay UPI ID or number</strong>.</li>
                   <li>Enter the UPI ID below and verify the name.</li>
                   <li>Pay exactly <strong>{formatINR(completedOrder.totalAmount)}</strong>, with order number <strong>{completedOrder.orderNumber}</strong> as the note.</li>
                   <li>Copy the 12-digit UTR / transaction ID and enter it below.</li>
                 </ol>
-                <div className="flex items-center justify-between gap-2 p-3 bg-[#F7F7F7] border border-[#E6E6E6]">
+                <div className="flex items-center justify-between gap-2 p-3 bg-[#F6F3EC] border border-[#E7E1D5]">
                   <strong className="text-sm break-all">{completedOrder.merchantUpiId ?? "paytm.s1w0u58@pty"}</strong>
                   <button
                     type="button"
@@ -262,15 +306,15 @@ export default function CheckoutPage() {
                       void navigator.clipboard?.writeText(completedOrder.merchantUpiId ?? "paytm.s1w0u58@pty");
                       showToast("UPI ID copied");
                     }}
-                    className="px-3 py-1.5 bg-[#111111] text-white uppercase tracking-wider text-[10px] shrink-0"
+                    className="px-3 py-1.5 bg-[#17140F] text-white uppercase tracking-wider text-[10px] shrink-0"
                   >
                     Copy
                   </button>
                 </div>
               </div>
 
-              <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E6E6E6] space-y-3 text-left">
-                <label className="block text-xs font-semibold text-[#111111]">
+              <form onSubmit={(e) => { e.preventDefault(); void handleConfirmPayment(); }} className="p-4 bg-white border border-[#E7E1D5] space-y-3 text-left">
+                <label className="block text-xs font-semibold text-[#17140F]">
                   GPay UTR / Reference (12 digits, required)
                   <input
                     type="text"
@@ -279,13 +323,13 @@ export default function CheckoutPage() {
                     placeholder="12-digit UPI reference from GPay"
                     inputMode="numeric"
                     required
-                    className="mt-2 w-full px-3 py-2 text-xs border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="mt-2 w-full px-3 py-2 text-xs border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                 </label>
                 <button
                   type="submit"
                   disabled={confirmingPayment}
-                  className="w-full py-3 bg-[#111111] text-white text-[11px] font-semibold tracking-[0.18em] uppercase disabled:opacity-50"
+                  className="w-full py-3.5 bg-[#FFCD1F] hover:bg-[#F5B800] text-[#17140F] text-[11px] font-semibold tracking-[0.18em] uppercase disabled:opacity-50"
                 >
                   {confirmingPayment ? "Confirming..." : "Submit Payment Reference"}
                 </button>
@@ -295,13 +339,21 @@ export default function CheckoutPage() {
                   </p>
                 )}
               </form>
+              <button
+                type="button"
+                onClick={() => void handleCancelOrder()}
+                disabled={cancelling || confirmingPayment}
+                className="w-full py-3 border border-[#17140F] text-[#17140F] bg-white text-[11px] font-semibold tracking-[0.18em] uppercase disabled:opacity-50"
+              >
+                {cancelling ? "Cancelling..." : "Cancel Order"}
+              </button>
             </>
           )}
 
           <div className="flex flex-wrap justify-center gap-3 pt-4">
             <Link
               href="/shop"
-              className="px-6 py-3 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase"
+              className="px-6 py-3 bg-[#17140F] text-white text-xs tracking-[0.18em] uppercase"
             >
               Continue Shopping
             </Link>
@@ -314,24 +366,24 @@ export default function CheckoutPage() {
   return (
     <div className="bg-white min-h-screen py-10 sm:py-14">
       <div className="atelier-container">
-        <div className="pb-6 border-b border-[#E6E6E6] mb-8 flex items-center justify-between">
+        <div className="pb-6 border-b border-[#E7E1D5] mb-8 flex items-center justify-between">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#111111]">
+            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#17140F]">
               {express ? "GPay Quick Checkout" : "Complete Your Order"}
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#555555]">
-            <Lock className="w-4 h-4 text-[#6B6B6B]" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4F4A42]">
+            <Lock className="w-4 h-4 text-[#635D54]" />
             256-Bit SSL
           </span>
         </div>
 
         {cart.length === 0 ? (
-          <div className="p-12 border border-[#E6E6E6] bg-[#F7F7F7] text-center">
+          <div className="p-12 border border-[#E7E1D5] bg-[#F6F3EC] text-center">
             <p className="font-editorial text-2xl">Your bag is empty.</p>
             <Link
               href="/shop"
-              className="inline-block mt-4 px-6 py-3 bg-[#111111] text-white text-xs uppercase tracking-widest"
+              className="inline-block mt-4 px-6 py-3 bg-[#17140F] text-white text-xs uppercase tracking-widest"
             >
               Explore Watches
             </Link>
@@ -340,35 +392,35 @@ export default function CheckoutPage() {
           <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-7 space-y-8">
               {/* Contact & Shipping */}
-              <div className="p-6 border border-[#E6E6E6] space-y-4">
+              <div className="p-6 border border-[#E7E1D5] space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-editorial text-2xl font-medium">
                     {express ? "Delivery Details" : "1. Delivery Details"}
                   </h2>
                   {express && !detailsOpen && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#635D54]">
                       GPay Express
                     </span>
                   )}
                 </div>
 
                 {express && !detailsOpen && (
-                  <div className="bg-[#F7F7F7] border border-[#E6E6E6] p-4 text-xs space-y-1">
-                    <p className="font-semibold text-[#111111]">
+                  <div className="bg-[#F6F3EC] border border-[#E7E1D5] p-4 text-xs space-y-1">
+                    <p className="font-semibold text-[#17140F]">
                       Delivering to {address.fullName}
                     </p>
-                    <p className="text-[#666666]">
+                    <p className="text-[#5E584F]">
                       {address.addressLine1}
                       {address.addressLine2 ? `, ${address.addressLine2}` : ""},{" "}
                       {address.city}, {address.state} {address.postalCode}
                     </p>
-                    <p className="text-[#666666]">
+                    <p className="text-[#5E584F]">
                       {address.phone} · {email}
                     </p>
                     <button
                       type="button"
                       onClick={() => setDetailsOpen(true)}
-                      className="mt-2 font-semibold uppercase tracking-wider text-[#6B6B6B]"
+                      className="mt-2 font-semibold uppercase tracking-wider text-[#635D54]"
                     >
                       Edit delivery details
                     </button>
@@ -376,10 +428,10 @@ export default function CheckoutPage() {
                 )}
 
                 {express && !user && detailsOpen && (
-                  <p className="text-xs text-[#666666]">
+                  <p className="text-xs text-[#5E584F]">
                     <Link
                       href="/login?next=%2Fcheckout%3Fexpress%3D1"
-                      className="font-semibold text-[#6B6B6B] underline"
+                      className="font-semibold text-[#635D54] underline"
                     >
                       Sign in
                     </Link>{" "}
@@ -395,7 +447,7 @@ export default function CheckoutPage() {
                     placeholder="Email for Order Confirmation *"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -403,7 +455,7 @@ export default function CheckoutPage() {
                     placeholder="Full Name *"
                     value={address.fullName}
                     onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="tel"
@@ -411,7 +463,7 @@ export default function CheckoutPage() {
                     placeholder="Mobile Number *"
                     value={address.phone}
                     onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -421,7 +473,7 @@ export default function CheckoutPage() {
                     onChange={(e) =>
                       setAddress({ ...address, addressLine1: e.target.value })
                     }
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -430,7 +482,7 @@ export default function CheckoutPage() {
                     onChange={(e) =>
                       setAddress({ ...address, addressLine2: e.target.value })
                     }
-                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -438,7 +490,7 @@ export default function CheckoutPage() {
                     placeholder="City *"
                     value={address.city}
                     onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -446,7 +498,7 @@ export default function CheckoutPage() {
                     placeholder="State *"
                     value={address.state}
                     onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
@@ -455,51 +507,51 @@ export default function CheckoutPage() {
                     placeholder="6-Digit PIN Code *"
                     value={address.postalCode}
                     onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                   />
                   <input
                     type="text"
                     readOnly
                     value={address.country}
-                    className="px-3.5 py-2.5 text-sm border border-[#E6E6E6] bg-[#F7F7F7]"
+                    className="px-3.5 py-2.5 text-sm border border-[#E7E1D5] bg-[#F6F3EC]"
                   />
                 </div>
                 )}
               </div>
 
               {/* Payment Method */}
-              <div className="p-6 border border-[#E6E6E6] space-y-4">
+              <div className="p-6 border border-[#E7E1D5] space-y-4">
                 <h2 className="font-editorial text-2xl font-medium">
                   {express ? "GPay Payment" : "2. Payment Method"}
                 </h2>
 
-                <div className="p-4 border border-[#111111] bg-[#F7F7F7] flex items-start gap-3">
-                  <Smartphone className="w-5 h-5 text-[#E0A526] shrink-0 mt-0.5" />
+                <div className="p-4 border border-[#17140F] bg-[#F6F3EC] flex items-start gap-3">
+                  <Smartphone className="w-5 h-5 text-[#D9361A] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-[#111111] flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-[#17140F] flex items-center gap-1.5">
                       Google Pay
-                      <span className="px-1.5 py-0.5 bg-[#111111] text-[#E0A526] text-[9px] uppercase tracking-wider">
+                      <span className="px-1.5 py-0.5 bg-[#17140F] text-[#D9361A] text-[9px] uppercase tracking-wider">
                         GPay
                       </span>
                     </p>
-                    <p className="text-xs text-[#666666] mt-0.5">
+                    <p className="text-xs text-[#5E584F] mt-0.5">
                       Instant GPay UPI app &amp; QR checkout — our only payment option
                     </p>
                   </div>
                 </div>
 
                 {paymentMethod === "GPAY" && (
-                  <div className="p-4 bg-[#F7F7F7] border border-[#E0A526]/40 space-y-3 text-xs">
+                  <div className="p-4 bg-[#F6F3EC] border border-[#D9361A]/40 space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-[#111111]">
+                        <p className="font-semibold text-[#17140F]">
                           Pay via Google Pay (UPI) to Sree Velan Watch House
                         </p>
-                        <p className="text-[#666666] mt-0.5">
+                        <p className="text-[#5E584F] mt-0.5">
                           Merchant UPI ID: <strong>paytm.s1w0u58@pty</strong>
                         </p>
                       </div>
-                      <p className="text-[#666666] max-w-[220px]">
+                      <p className="text-[#5E584F] max-w-[220px]">
                         Confirm your order, then pay the UPI ID shown on the next
                         screen and enter the UTR.
                       </p>
@@ -511,7 +563,7 @@ export default function CheckoutPage() {
                         placeholder="Your UPI ID (optional, e.g. name@okaxis)"
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
-                        className="px-3 py-2 bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                        className="px-3 py-2 bg-white border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                       />
                     </div>
                   </div>
@@ -521,7 +573,7 @@ export default function CheckoutPage() {
 
             {/* Order Summary */}
             <div className="lg:col-span-5">
-              <div className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-5 sticky top-24">
+              <div className="p-6 border border-[#E7E1D5] bg-[#F6F3EC] space-y-5 sticky top-24">
                 <h2 className="font-editorial text-2xl font-medium">
                   Order Summary
                 </h2>
@@ -530,14 +582,14 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div
                       key={`${item.productId}-${item.colorName ?? "default"}`}
-                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E6E6E6]"
+                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-[#E7E1D5]"
                     >
                       <div>
-                        <p className="font-medium text-[#111111]">
+                        <p className="font-medium text-[#17140F]">
                           {item.name}
                           {item.colorName ? ` (${item.colorName})` : ""}
                         </p>
-                        <p className="text-[#666666]">Qty: {item.quantity}</p>
+                        <p className="text-[#5E584F]">Qty: {item.quantity}</p>
                       </div>
                       <span className="font-semibold">
                         {formatINR(
@@ -552,31 +604,31 @@ export default function CheckoutPage() {
                 <div className="space-y-2">
                   <div className="flex gap-2">
                     <div className="relative flex-1">
-                      <Tag className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Tag className="w-3.5 h-3.5 text-[#7D776D] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                         placeholder="Have a promo code? Enter it here"
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E7E1D5] outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleApplyCoupon}
-                      className="px-4 py-2 bg-[#111111] text-white text-[11px] uppercase tracking-wider"
+                      className="px-4 py-2 bg-[#17140F] text-white text-[11px] uppercase tracking-wider"
                     >
                       Apply
                     </button>
                   </div>
                   {couponMessage && (
-                    <p className="text-xs text-[#6B6B6B]">{couponMessage}</p>
+                    <p className="text-xs text-[#635D54]">{couponMessage}</p>
                   )}
                 </div>
 
-                <div className="space-y-2 text-sm border-t border-[#E6E6E6] pt-4">
+                <div className="space-y-2 text-sm border-t border-[#E7E1D5] pt-4">
                   <div className="flex justify-between">
-                    <span className="text-[#666666]">Subtotal</span>
+                    <span className="text-[#5E584F]">Subtotal</span>
                     <span>{formatINR(cartSubtotal)}</span>
                   </div>
                   {discount > 0 && (
@@ -586,10 +638,10 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-[#666666]">Insured Shipping</span>
+                    <span className="text-[#5E584F]">Insured Shipping</span>
                     <span>{shipping === 0 ? "Complimentary" : formatINR(shipping)}</span>
                   </div>
-                  <div className="flex justify-between pt-3 border-t border-[#E6E6E6] text-lg font-semibold">
+                  <div className="flex justify-between pt-3 border-t border-[#E7E1D5] text-lg font-semibold">
                     <span>Total Payable</span>
                     <span>{formatINR(grandTotal)}</span>
                   </div>
@@ -604,7 +656,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-4 bg-[#111111] hover:bg-[#1A1A1A] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.2em] uppercase"
+                  className="w-full py-4 text-base bg-[#FFCD1F] hover:bg-[#F5B800] disabled:opacity-50 text-[#17140F] text-xs font-semibold tracking-[0.2em] uppercase"
                 >
                   {submitting
                     ? "Processing Order..."
@@ -613,8 +665,8 @@ export default function CheckoutPage() {
                     : `Confirm GPay Order (${formatINR(grandTotal)})`}
                 </button>
 
-                <p className="text-[11px] text-[#666666] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#E0A526] shrink-0" />
+                <p className="text-[11px] text-[#5E584F] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#D9361A] shrink-0" />
                   Official warranty &amp; server-verified order integrity guaranteed.
                 </p>
               </div>

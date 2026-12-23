@@ -2,16 +2,21 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #111111;
-  --surface-ivory: #F7F7F7;
-  --surface-pedestal: #F3F3F3;
-  --navy: #111111;
-  --navy-deep: #111111;
-  --ink-secondary: #555555;
-  --gold: #E0A526;
+  --foreground: #17140F;
+  --surface-ivory: #F6F3EC;
+  --surface-pedestal: #F1EDE3;
+  --navy: #17140F;
+  --navy-deep: #17140F;
+  --ink-secondary: #4F4A42;
+  --gold: #D9361A;
   --gold-bright: #FFFFFF;
-  --gold-ink: #6B6B6B;
-  --border: #E6E6E6;
+  --gold-ink: #635D54;
+  --border: #E7E1D5;
+  --sun: #FFCD1F;
+  --sun-deep: #F5B800;
+  --vermilion: #D9361A;
+  --radius-card: 16px;
+  --radius-field: 12px;
   --ease-atelier: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -26,6 +31,8 @@
   --color-gold: var(--gold);
   --color-gold-dark: var(--gold-ink);
   --color-border: var(--border);
+  --color-sun: var(--sun);
+  --color-vermilion: var(--vermilion);
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-bodoni), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -47,14 +54,17 @@ body {
 }
 
 ::selection {
-  background-color: var(--navy);
-  color: var(--gold-bright);
+  background-color: var(--sun);
+  color: var(--navy);
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 3px solid var(--navy);
   outline-offset: 2px;
+  border-radius: 6px;
 }
+
+input, textarea, select { caret-color: var(--vermilion); accent-color: var(--navy); }
 
 h1,
 h2,
@@ -62,8 +72,9 @@ h3,
 .font-editorial {
   font-family: var(--font-bodoni), ui-serif, Georgia, serif;
   text-wrap: balance;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 92;
 }
 
 p {
@@ -88,7 +99,8 @@ p {
   background: var(--surface-ivory);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CCCCCC;
+  background: #CFC7B8;
+  border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--navy);
@@ -120,22 +132,61 @@ p {
 
 /* Storefront helpers */
 .section-title {
-  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-align: center;
-  font-size: 1.35rem;
-  color: #111111;
+  font-family: var(--font-bodoni), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 90;
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: #17140F;
 }
 @media (min-width: 640px) {
-  .section-title { font-size: 1.75rem; }
+  .section-title { font-size: 2.5rem; }
 }
 .section-sub {
-  text-align: center;
-  font-size: 0.8rem;
-  color: #6b6b6b;
+  font-size: 0.95rem;
+  color: #5E584F;
   margin-top: 0.4rem;
+}
+
+@layer base {
+/* ---- Shape language: rounded cards, soft fields, pill controls ---- */
+button, [role="button"] { border-radius: 999px; }
+input, textarea, select { border-radius: var(--radius-field); }
+input[type="checkbox"] { border-radius: 4px; }
+input[type="radio"] { border-radius: 999px; }
+[class*="border-[#E7E1D5]"]:not(button):not(input):not(select):not(textarea):not(a):not(li):not(tr):not(td):not(th):not(span),
+[class*="bg-[#F6F3EC]"]:not(button):not(input):not(a):not(span):not(tr):not(td),
+[class*="bg-[#F1EDE3]"]:not(button):not(span) {
+  border-radius: var(--radius-card);
+}
+a[class*="px-"][class*="py-"] { border-radius: 999px; }
+/* Dividers drawn as one-sided borders stay square */
+[class*="border-b"][class*="border-[#E7E1D5]"],
+[class*="border-t"][class*="border-[#E7E1D5]"] { border-radius: 0; }
+/* Table wrappers and lists keep their content clipped to the rounded edge */
+div[class*="border-[#E7E1D5]"][class*="overflow-"] { border-radius: var(--radius-card); }
+
+}
+
+@layer components {
+/* Price tag: the store signature. A punched hole on the left edge. */
+.price-tag {
+  border-radius: 14px 10px 10px 14px !important;
+  padding-left: 2.1rem;
+}
+.price-tag::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: -0.3rem;
+  border-radius: 999px;
+  background: var(--tag-hole, #fff);
+  box-shadow: inset 0 1px 2px rgba(23, 20, 15, 0.35);
+}
 }
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -226,7 +277,7 @@ button:not(:disabled):active {
     right: 0;
     bottom: -1px;
     height: 2px;
-    background: #111111;
+    background: #17140F;
     transform-origin: left center;
     transform: scaleX(0);
     animation: m-progress linear both;
@@ -240,4 +291,15 @@ button:not(:disabled):active {
 ::view-transition-group(.morph) { animation-duration: 400ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; }
+}
+
+/* Button and link labels read as plain sentence text, not tracked small caps (easier to read, friendlier). */
+button.uppercase, a.uppercase, [role="button"].uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+button[class*="text-[11px]"], a[class*="text-[11px]"],
+button[class*="text-[10px]"], a[class*="text-[10px]"],
+button[class*="text-xs"], a[class*="text-xs"] {
+  font-size: 0.875rem;
 }

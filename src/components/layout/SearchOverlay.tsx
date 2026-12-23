@@ -96,14 +96,14 @@ export function SearchOverlay() {
     >
       <div
         data-closing={closing}
-        className="m-pop w-full max-w-3xl bg-white border border-[#E6E6E6] shadow-2xl overflow-hidden"
+        className="m-pop w-full max-w-3xl bg-white border border-[#E7E1D5] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-3 px-5 py-4 border-b border-[#E6E6E6]"
+          className="flex items-center gap-3 px-5 py-4 border-b border-[#E7E1D5]"
         >
-          <Search className="w-5 h-5 text-[#666666] shrink-0" />
+          <Search className="w-5 h-5 text-[#5E584F] shrink-0" />
           <input
             type="text"
             autoFocus
@@ -114,15 +114,15 @@ export function SearchOverlay() {
                 ? 'Ask naturally: "black digital watch under ₹200"'
                 : "Search watches by name, type, colour..."
             }
-            className="flex-1 text-sm sm:text-base outline-none text-[#111111] placeholder:text-[#999999]"
+            className="flex-1 text-sm sm:text-base outline-none text-[#17140F] placeholder:text-[#999999]"
           />
           <button
             type="button"
             onClick={() => setSmartMode((s) => !s)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border transition-colors ${
               smartMode
-                ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
-                : "bg-[#F7F7F7] text-[#111111] border-[#E6E6E6]"
+                ? "bg-[#17140F] text-[#FFFFFF] border-[#17140F]"
+                : "bg-[#F6F3EC] text-[#17140F] border-[#E7E1D5]"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -132,7 +132,7 @@ export function SearchOverlay() {
             type="button"
             onClick={() => setSearchOpen(false)}
             aria-label="Close search"
-            className="p-1.5 text-[#666666] hover:text-[#111111]"
+            className="p-1.5 text-[#5E584F] hover:text-[#17140F]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -141,7 +141,7 @@ export function SearchOverlay() {
         <div className="p-5 max-h-[65vh] overflow-y-auto">
           {!query.trim() ? (
             <div>
-              <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#888888] mb-3">
+              <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#7D776D] mb-3">
                 Popular Searches
               </p>
               <div className="flex flex-wrap gap-2">
@@ -153,7 +153,7 @@ export function SearchOverlay() {
                       if (p.includes("under")) setSmartMode(true);
                       setQuery(p);
                     }}
-                    className="px-3.5 py-2 text-xs bg-[#F7F7F7] border border-[#E6E6E6] hover:border-[#E0A526] text-[#111111]"
+                    className="px-3.5 py-2 text-xs bg-[#F6F3EC] border border-[#E7E1D5] hover:border-[#D9361A] text-[#17140F]"
                   >
                     {p}
                   </button>
@@ -161,14 +161,14 @@ export function SearchOverlay() {
               </div>
             </div>
           ) : loading ? (
-            <p className="text-sm text-[#666666] py-6 text-center">
+            <p className="text-sm text-[#5E584F] py-6 text-center">
               Searching watches...
             </p>
           ) : (
             <div className="space-y-4">
               {smartSummary && (
-                <div className="p-3 bg-[#F7F7F7] border border-[#E0A526]/40 text-xs text-[#333333]">
-                  <span className="font-semibold text-[#6B6B6B] uppercase tracking-wider mr-2">
+                <div className="p-3 bg-[#F6F3EC] border border-[#D9361A]/40 text-xs text-[#333333]">
+                  <span className="font-semibold text-[#635D54] uppercase tracking-wider mr-2">
                     AI Filter Match:
                   </span>
                   {smartSummary}
@@ -176,7 +176,7 @@ export function SearchOverlay() {
               )}
 
               {results.length === 0 ? (
-                <p className="text-sm text-[#666666] py-6 text-center">
+                <p className="text-sm text-[#5E584F] py-6 text-center">
                   No watches matched &ldquo;{query}&rdquo;. Try another brand or dial colour.
                 </p>
               ) : (
@@ -191,19 +191,19 @@ export function SearchOverlay() {
                         key={p.id}
                         href={`/watches/${p.slug}`}
                         onClick={() => setSearchOpen(false)}
-                        className="flex items-center gap-3 p-2.5 border border-[#E6E6E6] hover:border-[#E0A526] transition-colors"
+                        className="flex items-center gap-3 p-2.5 border border-[#E7E1D5] hover:border-[#D9361A] transition-colors"
                       >
-                        <div className="relative w-16 h-16 bg-[#F7F7F7] shrink-0">
+                        <div className="relative w-16 h-16 bg-[#F6F3EC] shrink-0">
                           <Image src={img} alt={p.name} fill unoptimized={isDynamicImage(img)} className="object-cover" sizes="64px" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">
+                          <p className="text-[10px] uppercase tracking-widest text-[#D9361A] font-semibold">
                             {p.brand.name}
                           </p>
-                          <p className="text-sm font-medium text-[#111111] truncate">
+                          <p className="text-sm font-medium text-[#17140F] truncate">
                             {p.name}
                           </p>
-                          <p className="text-xs font-semibold text-[#111111] mt-0.5">
+                          <p className="text-xs font-semibold text-[#17140F] mt-0.5">
                             {formatINR(getEffectivePrice(p.price, p.discountPrice))}
                           </p>
                         </div>
@@ -217,7 +217,7 @@ export function SearchOverlay() {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="w-full py-2.5 bg-[#111111] text-white text-xs tracking-[0.18em] uppercase flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-[#17140F] text-white text-xs tracking-[0.18em] uppercase flex items-center justify-center gap-2"
                 >
                   View All Results in Shop
                   <ArrowRight className="w-3.5 h-3.5" />

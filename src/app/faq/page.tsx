@@ -28,18 +28,18 @@ export default function FaqPage() {
   return (
     <div className="bg-white min-h-screen py-14">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
-        <div className="pb-6 border-b border-[#E6E6E6]">
-          <h1 className="font-editorial text-4xl font-medium text-[#111111]">
+        <div className="pb-6 border-b border-[#E7E1D5]">
+          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">
             Frequently Asked Questions
           </h1>
         </div>
         <div className="space-y-4">
           {FAQS.map((f) => (
-            <div key={f.q} className="p-6 border border-[#E6E6E6] bg-[#F7F7F7]">
-              <h2 className="font-editorial text-2xl font-medium text-[#111111]">
+            <div key={f.q} className="p-6 border border-[#E7E1D5] bg-[#F6F3EC]">
+              <h2 className="font-editorial text-2xl font-medium text-[#17140F]">
                 {f.q}
               </h2>
-              <p className="text-sm text-[#555555] mt-2 leading-relaxed">{f.a}</p>
+              <p className="text-sm text-[#4F4A42] mt-2 leading-relaxed">{f.a}</p>
             </div>
           ))}
         </div>

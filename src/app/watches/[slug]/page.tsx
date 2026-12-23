@@ -97,24 +97,24 @@ export default async function ProductDetailPage({
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#555555]"
+          className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#4F4A42]"
         >
-          <Link href="/" className="hover:text-[#111111]">
+          <Link href="/" className="hover:text-[#17140F]">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link href="/shop" className="hover:text-[#111111]">
+          <Link href="/shop" className="hover:text-[#17140F]">
             Shop
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <Link
             href={`/shop?brand=${product.brand.slug}`}
-            className="hover:text-[#111111]"
+            className="hover:text-[#17140F]"
           >
             {product.brand.name}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#111111] font-semibold truncate">
+          <span className="text-[#17140F] font-semibold truncate">
             {product.name}
           </span>
         </nav>
@@ -124,21 +124,21 @@ export default async function ProductDetailPage({
 
         {/* Technical Specifications Grid */}
         {specRows.length > 0 && (
-          <section className="pt-14 border-t border-[#E6E6E6]">
-            <h2 className="font-editorial text-3xl font-medium text-[#111111] mb-6">
+          <section className="pt-14 border-t border-[#E7E1D5]">
+            <h2 className="font-editorial text-3xl font-medium text-[#17140F] mb-6">
               Technical Specifications
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#E6E6E6]">
+            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#E7E1D5]">
               {specRows.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 px-5 py-3.5 border-r border-b border-[#E6E6E6] bg-[#F7F7F7]/60"
+                  className="flex items-center justify-between gap-4 px-5 py-3.5 border-r border-b border-[#E7E1D5] bg-[#F6F3EC]/60"
                 >
-                  <span className="text-xs uppercase tracking-wider text-[#555555]">
+                  <span className="text-xs uppercase tracking-wider text-[#4F4A42]">
                     {row.label}
                   </span>
-                  <span className="text-sm font-semibold text-[#111111] text-right">
+                  <span className="text-sm font-semibold text-[#17140F] text-right">
                     {row.value}
                   </span>
                 </div>
@@ -155,14 +155,14 @@ export default async function ProductDetailPage({
 
         {/* Related Watches */}
         {related.length > 0 && (
-          <section className="pt-14 border-t border-[#E6E6E6]">
+          <section className="pt-14 border-t border-[#E7E1D5]">
             <div className="flex items-end justify-between mb-8">
-              <h2 className="font-editorial text-3xl font-medium text-[#111111]">
+              <h2 className="font-editorial text-3xl font-medium text-[#17140F]">
                 Related Watches
               </h2>
               <Link
                 href="/shop"
-                className="text-xs font-semibold tracking-[0.16em] uppercase text-[#111111] hover:text-[#6B6B6B]"
+                className="text-xs font-semibold tracking-[0.16em] uppercase text-[#17140F] hover:text-[#635D54]"
               >
                 Explore All →
               </Link>

@@ -44,7 +44,7 @@ function sanitizeColorVariants(raw: unknown) {
     const colorHex =
       typeof item.colorHex === "string" && HEX_RE.test(item.colorHex.trim())
         ? item.colorHex.trim()
-        : "#111111";
+        : "#17140F";
     const parsedStock =
       item.stock === "" || item.stock === null || item.stock === undefined
         ? null

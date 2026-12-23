@@ -24,7 +24,7 @@ export function AnnouncementBar({
   const current = announcements[index % announcements.length];
 
   return (
-    <div className="bg-[#111111] text-white border-b border-[#E0A526]/25">
+    <div className="bg-[#17140F] text-white border-b border-[#D9361A]/25">
       <div className="atelier-container h-9 flex items-center justify-between gap-4 text-[11px] tracking-[0.14em] uppercase">
         <button
           type="button"

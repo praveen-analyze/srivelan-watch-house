@@ -94,31 +94,31 @@ export default async function ShopPage({
   return (
     <div className="bg-white min-h-screen">
       {/* Collection Header */}
-      <div className="bg-[#F7F7F7] border-b border-[#E6E6E6] py-10 sm:py-14">
+      <div className="bg-[#F6F3EC] border-b border-[#E7E1D5] py-10 sm:py-14">
         <div className="atelier-container">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#555555] mb-4"
+            className="flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#4F4A42] mb-4"
           >
-            <Link href="/" className="hover:text-[#111111]">
+            <Link href="/" className="hover:text-[#17140F]">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#111111] font-semibold">Shop</span>
+            <span className="text-[#17140F] font-semibold">Shop</span>
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#111111]">
+              <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#17140F]">
                 {heading.title}
               </h1>
-              <p className="text-sm sm:text-base text-[#555555] mt-2 max-w-2xl">
+              <p className="text-sm sm:text-base text-[#4F4A42] mt-2 max-w-2xl">
                 {heading.description}
               </p>
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
-              <span className="tabular-nums text-xs font-semibold uppercase tracking-[0.14em] text-[#555555]">
+              <span className="tabular-nums text-xs font-semibold uppercase tracking-[0.14em] text-[#4F4A42]">
                 {total} {total === 1 ? "Watch" : "Watches"}
               </span>
               <ShopSortSelect />
@@ -133,16 +133,16 @@ export default async function ShopPage({
 
         <div className="flex-1 w-full">
           {products.length === 0 ? (
-            <div className="border border-[#E6E6E6] bg-[#F7F7F7] p-12 text-center space-y-3">
-              <h2 className="font-editorial text-2xl text-[#111111]">
+            <div className="border border-[#E7E1D5] bg-[#F6F3EC] p-12 text-center space-y-3">
+              <h2 className="font-editorial text-2xl text-[#17140F]">
                 No watches match these exact filters
               </h2>
-              <p className="text-sm text-[#555555]">
+              <p className="text-sm text-[#4F4A42]">
                 Try clearing one or more filters to see more watches.
               </p>
               <Link
                 href="/shop"
-                className="inline-block mt-3 px-6 py-3 bg-[#111111] text-white text-xs font-semibold tracking-[0.16em] uppercase"
+                className="inline-block mt-3 px-6 py-3 bg-[#17140F] text-white text-xs font-semibold tracking-[0.16em] uppercase"
               >
                 Reset Filters
               </Link>
@@ -157,11 +157,11 @@ export default async function ShopPage({
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="mt-12 pt-6 border-t border-[#E6E6E6] flex items-center justify-center gap-2 tabular-nums">
+                <div className="mt-12 pt-6 border-t border-[#E7E1D5] flex items-center justify-center gap-2 tabular-nums">
                   {page > 1 && (
                     <Link
                       href={buildPageHref(page - 1)}
-                      className="px-4 py-2 border border-[#E6E6E6] text-xs font-semibold uppercase tracking-wider text-[#111111] hover:border-[#111111]"
+                      className="px-4 py-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider text-[#17140F] hover:border-[#17140F]"
                     >
                       Previous
                     </Link>
@@ -174,8 +174,8 @@ export default async function ShopPage({
                         href={buildPageHref(p)}
                         className={`w-9 h-9 flex items-center justify-center text-xs font-semibold border ${
                           p === page
-                            ? "bg-[#111111] text-[#FFFFFF] border-[#111111]"
-                            : "border-[#E6E6E6] text-[#111111] hover:border-[#111111]"
+                            ? "bg-[#17140F] text-[#FFFFFF] border-[#17140F]"
+                            : "border-[#E7E1D5] text-[#17140F] hover:border-[#17140F]"
                         }`}
                       >
                         {p}
@@ -185,7 +185,7 @@ export default async function ShopPage({
                   {page < totalPages && (
                     <Link
                       href={buildPageHref(page + 1)}
-                      className="px-4 py-2 border border-[#E6E6E6] text-xs font-semibold uppercase tracking-wider text-[#111111] hover:border-[#111111]"
+                      className="px-4 py-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider text-[#17140F] hover:border-[#17140F]"
                     >
                       Next
                     </Link>

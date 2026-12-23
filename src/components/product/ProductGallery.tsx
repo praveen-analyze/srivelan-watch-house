@@ -59,7 +59,7 @@ export function ProductGallery({
     <div className="space-y-4">
       <ViewTransition name={viewName} share="morph" default="none">
       <div
-        className="relative aspect-square bg-[#F7F7F7] border border-[#E6E6E6] overflow-hidden cursor-zoom-in"
+        className="relative aspect-square bg-[#F6F3EC] border border-[#E7E1D5] overflow-hidden cursor-zoom-in"
         onMouseEnter={() => setZoomActive(true)}
         onMouseLeave={() => setZoomActive(false)}
         onMouseMove={handleMouseMove}
@@ -82,8 +82,8 @@ export function ProductGallery({
             zoomActive ? "scale-150" : "scale-100"
           }`}
         />
-        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/90 border border-[#E6E6E6] text-[10px] uppercase tracking-wider text-[#111111] pointer-events-none">
-          <ZoomIn className="w-3.5 h-3.5 text-[#E0A526]" />
+        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/90 border border-[#E7E1D5] text-[10px] uppercase tracking-wider text-[#17140F] pointer-events-none">
+          <ZoomIn className="w-3.5 h-3.5 text-[#D9361A]" />
           {zoomActive ? "Zoomed" : "Hover to Zoom"}
         </span>
       </div>
@@ -98,10 +98,10 @@ export function ProductGallery({
               onClick={() => {
                 setSelection({ token: activeToken, idx });
               }}
-              className={`relative aspect-square bg-[#F7F7F7] border overflow-hidden transition-colors ${
+              className={`relative aspect-square bg-[#F6F3EC] border overflow-hidden transition-colors ${
                 !showOverride && idx === effectiveIdx
-                  ? "border-[#111111] ring-1 ring-[#111111]"
-                  : "border-[#E6E6E6] hover:border-[#E0A526]"
+                  ? "border-[#17140F] ring-1 ring-[#17140F]"
+                  : "border-[#E7E1D5] hover:border-[#D9361A]"
               }`}
             >
               <Image

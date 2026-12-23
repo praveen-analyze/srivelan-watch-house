@@ -128,37 +128,37 @@ export function TechnicalSpecsFields({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="bg-white border border-[#E6E6E6]">
+    <div className="bg-white border border-[#E7E1D5]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[#FAFAFA] transition-colors"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[#FAF8F3] transition-colors"
       >
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-[#E0A526] shrink-0" />
+          <SlidersHorizontal className="w-4 h-4 text-[#D9361A] shrink-0" />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#111111]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#17140F]">
               Technical Specifications
             </p>
-            <p className="text-[11px] text-[#666666]">
+            <p className="text-[11px] text-[#5E584F]">
               Shown in the Technical Specifications table on the watch product page
             </p>
           </div>
         </div>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-[#666666] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[#5E584F] shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#666666] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[#5E584F] shrink-0" />
         )}
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-2 border-t border-[#EEEEEE] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="px-4 pb-4 pt-2 border-t border-[#EEE9DF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {FIELDS.map((field) => {
             const listId = field.suggestions ? `spec-list-${field.key}` : undefined;
             return (
               <div key={field.key} className="space-y-1">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#555555]">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4F4A42]">
                   {field.label}
                 </label>
                 <input
@@ -167,7 +167,7 @@ export function TechnicalSpecsFields({
                   value={values[field.key]}
                   placeholder={field.placeholder}
                   onChange={(e) => onChange({ [field.key]: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-[#FAFAFA] border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF8F3] border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                 />
                 {listId && field.suggestions && (
                   <datalist id={listId}>

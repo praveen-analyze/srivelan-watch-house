@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Cormorant, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LazyOverlays } from "@/components/layout/LazyOverlays";
 
-const bodoni = Cormorant({
+// Display face. The CSS variable keeps its old name so existing classes keep working.
+const bodoni = Bricolage_Grotesque({
   variable: "--font-bodoni",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const figtree = DM_Sans({
+const figtree = Figtree({
   variable: "--font-figtree",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -57,10 +58,13 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       className={`${bodoni.variable} ${figtree.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#111111]">
+      <body className="min-h-full flex flex-col bg-white text-[#17140F]">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:bg-[#FFCD1F] focus:text-[#17140F] focus:px-4 focus:py-2 focus:rounded-full focus:font-semibold">
+          Skip to content
+        </a>
         <StoreProvider>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <SiteFooter />
           <LazyOverlays />
         </StoreProvider>

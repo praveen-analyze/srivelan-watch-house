@@ -330,11 +330,11 @@ export function ImageCropperModal({
       aria-modal="true"
       aria-label="Crop Image"
     >
-      <div className="bg-white border border-[#E6E6E6] w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl">
+      <div className="bg-white border border-[#E7E1D5] w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E6E6E6] bg-[#111111] text-white">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E7E1D5] bg-[#17140F] text-white">
           <div className="flex items-center gap-2">
-            <CropIcon className="w-4 h-4 text-[#E0A526]" />
+            <CropIcon className="w-4 h-4 text-[#D9361A]" />
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em]">
               Crop &amp; Adjust Photo
             </h3>
@@ -350,9 +350,9 @@ export function ImageCropperModal({
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-[#E6E6E6] bg-[#F7F7F7]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-[#E7E1D5] bg-[#F6F3EC]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#666666] mr-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E584F] mr-1">
               Ratio:
             </span>
             {ASPECT_PRESETS.map((p) => {
@@ -364,8 +364,8 @@ export function ImageCropperModal({
                   onClick={() => handleAspectChange(p.value)}
                   className={`px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
                     active
-                      ? "bg-[#111111] text-[#E0A526] border-[#111111]"
-                      : "bg-white text-[#333333] border-[#DDDDDD] hover:border-[#111111]"
+                      ? "bg-[#17140F] text-[#D9361A] border-[#17140F]"
+                      : "bg-white text-[#333333] border-[#DDDDDD] hover:border-[#17140F]"
                   }`}
                 >
                   {p.label}
@@ -379,7 +379,7 @@ export function ImageCropperModal({
               type="button"
               onClick={() => handleRotate(-90)}
               title="Rotate left 90°"
-              className="p-1.5 bg-white border border-[#DDDDDD] hover:border-[#111111] text-[#222222]"
+              className="p-1.5 bg-white border border-[#DDDDDD] hover:border-[#17140F] text-[#222222]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -387,14 +387,14 @@ export function ImageCropperModal({
               type="button"
               onClick={() => handleRotate(90)}
               title="Rotate right 90°"
-              className="p-1.5 bg-white border border-[#DDDDDD] hover:border-[#111111] text-[#222222]"
+              className="p-1.5 bg-white border border-[#DDDDDD] hover:border-[#17140F] text-[#222222]"
             >
               <RotateCw className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider bg-white border border-[#DDDDDD] hover:border-[#111111] text-[#444444]"
+              className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider bg-white border border-[#DDDDDD] hover:border-[#17140F] text-[#444444]"
             >
               Reset
             </button>
@@ -402,7 +402,7 @@ export function ImageCropperModal({
         </div>
 
         {/* Interactive Crop Stage */}
-        <div className="flex-1 min-h-[260px] max-h-[58vh] bg-[#1A1A1A] flex items-center justify-center p-4 overflow-hidden select-none">
+        <div className="flex-1 min-h-[260px] max-h-[58vh] bg-[#221E19] flex items-center justify-center p-4 overflow-hidden select-none">
           {loadError ? (
             <div className="max-w-md text-center p-6 bg-white/10 text-white text-xs space-y-2 border border-white/20">
               <p>{loadError}</p>
@@ -429,7 +429,7 @@ export function ImageCropperModal({
               {/* Crop Selection Overlay */}
               <div
                 onPointerDown={(e) => beginDrag(e, "move")}
-                className="absolute cursor-move border-2 border-[#E0A526] touch-none"
+                className="absolute cursor-move border-2 border-[#D9361A] touch-none"
                 style={{
                   left: `${crop.x * 100}%`,
                   top: `${crop.y * 100}%`,
@@ -460,7 +460,7 @@ export function ImageCropperModal({
                     type="button"
                     aria-label={`Resize ${corner}`}
                     onPointerDown={(e) => beginDrag(e, corner)}
-                    className={`absolute ${cls} w-4 h-4 bg-[#E0A526] border-2 border-[#111111] shadow-sm touch-none`}
+                    className={`absolute ${cls} w-4 h-4 bg-[#D9361A] border-2 border-[#17140F] shadow-sm touch-none`}
                   />
                 ))}
               </div>
@@ -469,11 +469,11 @@ export function ImageCropperModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-[#E6E6E6] bg-white">
-          <div className="text-[11px] text-[#666666]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-[#E7E1D5] bg-white">
+          <div className="text-[11px] text-[#5E584F]">
             {loaded && imgSize.w > 0 ? (
               <span>
-                Output: <strong className="text-[#111111]">{finalW} × {finalH} px</strong> • Drag box or corners to crop
+                Output: <strong className="text-[#17140F]">{finalW} × {finalH} px</strong> • Drag box or corners to crop
               </span>
             ) : (
               <span>Adjust your image before uploading</span>
@@ -485,7 +485,7 @@ export function ImageCropperModal({
               type="button"
               onClick={onCancel}
               disabled={exporting}
-              className="px-4 py-2 border border-[#CCCCCC] text-xs uppercase tracking-wider text-[#333333] hover:border-[#111111]"
+              className="px-4 py-2 border border-[#CCCCCC] text-xs uppercase tracking-wider text-[#333333] hover:border-[#17140F]"
             >
               Cancel
             </button>
@@ -494,7 +494,7 @@ export function ImageCropperModal({
                 type="button"
                 onClick={onSkipCrop}
                 disabled={exporting}
-                className="px-4 py-2 border border-[#111111] text-xs uppercase tracking-wider text-[#111111] hover:bg-[#F3F3F3]"
+                className="px-4 py-2 border border-[#17140F] text-xs uppercase tracking-wider text-[#17140F] hover:bg-[#F1EDE3]"
               >
                 Upload Original
               </button>
@@ -503,9 +503,9 @@ export function ImageCropperModal({
               type="button"
               disabled={!loaded || Boolean(loadError) || exporting}
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#111111] text-white text-xs font-medium uppercase tracking-wider hover:bg-[#2B2B2B] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#17140F] text-white text-xs font-medium uppercase tracking-wider hover:bg-[#2E2924] disabled:opacity-50"
             >
-              <Check className="w-3.5 h-3.5 text-[#E0A526]" />
+              <Check className="w-3.5 h-3.5 text-[#D9361A]" />
               {exporting ? "Cropping..." : "Crop & Upload"}
             </button>
           </div>

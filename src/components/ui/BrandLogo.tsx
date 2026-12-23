@@ -38,7 +38,7 @@ export function BrandLogo({ tone = "dark", size = "md", className = "" }: BrandL
     <span className={`inline-flex items-center ${s.gap} leading-none min-w-0 ${className}`}>
       <span
         className={`relative ${s.emblem} rounded-full overflow-hidden shrink-0 ${
-          isLight ? "border border-[#E0A526]/80 bg-[#111111]" : "border border-[#E6E6E6] bg-[#111111]"
+          isLight ? "border border-[#D9361A]/80 bg-[#17140F]" : "border border-[#E7E1D5] bg-[#17140F]"
         }`}
       >
         <Image
@@ -52,14 +52,14 @@ export function BrandLogo({ tone = "dark", size = "md", className = "" }: BrandL
       <span className="flex flex-col items-center text-center">
         <span
           className={`font-editorial ${s.title} font-bold uppercase whitespace-nowrap ${
-            isLight ? "text-white" : "text-[#111111]"
+            isLight ? "text-white" : "text-[#17140F]"
           }`}
         >
           Sree Velan
         </span>
         <span
           className={`${s.subtitle} uppercase whitespace-nowrap mt-0.5 font-medium ${
-            isLight ? "text-[#E0A526]" : "text-[#6B6B6B]"
+            isLight ? "text-[#D9361A]" : "text-[#635D54]"
           }`}
         >
           Watch House

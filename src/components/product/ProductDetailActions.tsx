@@ -69,7 +69,7 @@ export function ProductDetailActions({
           }`}
         />
         {inStock ? (
-          <span className="text-[#111111] font-medium">
+          <span className="text-[#17140F] font-medium">
             In Stock ({effectiveStock <= 3 ? `Only ${effectiveStock} left` : "Ready for Dispatch"})
           </span>
         ) : (
@@ -80,12 +80,12 @@ export function ProductDetailActions({
       {/* Quantity & Primary CTAs */}
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center border border-[#E6E6E6] h-12">
+          <div className="inline-flex items-center border border-[#E7E1D5] h-12">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
-              className="w-11 h-full flex items-center justify-center hover:bg-[#F7F7F7]"
+              className="w-11 h-full flex items-center justify-center hover:bg-[#F6F3EC]"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -94,7 +94,7 @@ export function ProductDetailActions({
               type="button"
               onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
               aria-label="Increase quantity"
-              className="w-11 h-full flex items-center justify-center hover:bg-[#F7F7F7]"
+              className="w-11 h-full flex items-center justify-center hover:bg-[#F6F3EC]"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -104,7 +104,7 @@ export function ProductDetailActions({
             type="button"
             disabled={!inStock}
             onClick={() => addToCart(product, quantity, selectedColor)}
-            className="flex-1 h-12 bg-[#111111] hover:bg-[#2B2B2B] disabled:bg-[#AAAAAA] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 h-12 bg-[#FFCD1F] hover:bg-[#F5B800] disabled:bg-[#E7E1D5] disabled:text-[#7D776D] text-[#17140F] text-sm font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors"
           >
             <ShoppingBag className="w-4 h-4 text-[#FFFFFF]" />
             Add to Bag
@@ -116,8 +116,8 @@ export function ProductDetailActions({
             aria-label="Toggle wishlist"
             className={`w-12 h-12 border flex items-center justify-center transition-colors ${
               wishlisted
-                ? "border-[#111111] bg-[#111111] text-[#FFFFFF]"
-                : "border-[#E6E6E6] hover:border-[#111111]"
+                ? "border-[#17140F] bg-[#17140F] text-[#FFFFFF]"
+                : "border-[#E7E1D5] hover:border-[#17140F]"
             }`}
           >
             <Heart className="w-4 h-4" fill={wishlisted ? "currentColor" : "none"} />
@@ -128,7 +128,7 @@ export function ProductDetailActions({
           type="button"
           disabled={!inStock}
           onClick={handleBuyNow}
-          className="w-full h-12 bg-[#E0A526] hover:bg-[#FFFFFF] disabled:opacity-50 text-[#111111] text-xs font-bold tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors"
+          className="w-full h-12 bg-[#D9361A] hover:bg-[#FFFFFF] disabled:opacity-50 text-[#17140F] text-xs font-bold tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors"
         >
           <Zap className="w-4 h-4" />
           Buy Now with GPay
@@ -136,9 +136,9 @@ export function ProductDetailActions({
       </div>
 
       {/* Delivery Availability Checker */}
-      <div className="p-4 bg-[#F7F7F7] border border-[#E6E6E6] space-y-2.5">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#111111]">
-          <Truck className="w-4 h-4 text-[#E0A526]" />
+      <div className="p-4 bg-[#F6F3EC] border border-[#E7E1D5] space-y-2.5">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#17140F]">
+          <Truck className="w-4 h-4 text-[#D9361A]" />
           Check Insured Delivery Availability
         </div>
         <form onSubmit={checkDelivery} className="flex gap-2">
@@ -148,11 +148,11 @@ export function ProductDetailActions({
             value={pincode}
             onChange={(e) => setPincode(e.target.value)}
             placeholder="Enter 6-digit PIN code (e.g. 560001)"
-            className="flex-1 px-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
+            className="flex-1 px-3 py-2 text-xs bg-white border border-[#E7E1D5] outline-none focus:border-[#17140F]"
           />
           <button
             type="submit"
-            className="px-4 py-2 bg-[#111111] text-white text-[11px] uppercase tracking-wider"
+            className="px-4 py-2 bg-[#17140F] text-white text-[11px] uppercase tracking-wider"
           >
             Check
           </button>
@@ -166,10 +166,10 @@ export function ProductDetailActions({
       </div>
 
       {/* Authenticity & Warranty */}
-      <div className="flex items-start gap-3 text-xs text-[#555555] pt-2 border-t border-[#E6E6E6]">
-        <ShieldCheck className="w-5 h-5 text-[#E0A526] shrink-0" />
+      <div className="flex items-start gap-3 text-xs text-[#4F4A42] pt-2 border-t border-[#E7E1D5]">
+        <ShieldCheck className="w-5 h-5 text-[#D9361A] shrink-0" />
         <div>
-          <p className="font-semibold text-[#111111]">{product.warranty}</p>
+          <p className="font-semibold text-[#17140F]">{product.warranty}</p>
           <p className="mt-0.5">
             Supplied in original brand presentation box with stamped warranty card & GST tax invoice.
           </p>

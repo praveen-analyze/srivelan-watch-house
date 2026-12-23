@@ -575,7 +575,7 @@ export function AdminConsole() {
       (p.colorVariants ?? []).map((v) => ({
         id: v.id,
         colorName: v.colorName,
-        colorHex: v.colorHex || "#111111",
+        colorHex: v.colorHex || "#17140F",
         imageUrl: v.imageUrl,
         stock: v.stock !== null && v.stock !== undefined ? String(v.stock) : "",
       }))
@@ -584,7 +584,7 @@ export function AdminConsole() {
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-sm text-[#666666]">
+      <div className="p-12 text-center text-sm text-[#5E584F]">
         Loading Sree Velan Admin Console...
       </div>
     );
@@ -592,24 +592,24 @@ export function AdminConsole() {
 
   if (error || !data) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-8 border border-[#E6E6E6] bg-[#F7F7F7] text-center space-y-3">
+      <div className="max-w-xl mx-auto my-12 p-8 border border-[#E7E1D5] bg-[#F6F3EC] text-center space-y-3">
         <h2 className="font-editorial text-2xl">Admin Console Unavailable</h2>
-        <p className="text-sm text-[#666666]">{error}</p>
+        <p className="text-sm text-[#5E584F]">{error}</p>
       </div>
     );
   }
 
   return (
     <div className="atelier-container py-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E6E6E6] mb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E7E1D5] mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <BrandLogo tone="dark" size="sm" />
-          <div className="hidden sm:block w-px h-8 bg-[#E6E6E6]" />
+          <div className="hidden sm:block w-px h-8 bg-[#E7E1D5]" />
           <div>
-            <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#111111] leading-tight">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#17140F] leading-tight">
               Store &amp; Content Management
             </h1>
-            <p className="text-xs text-[#555555] mt-0.5">
+            <p className="text-xs text-[#4F4A42] mt-0.5">
               Catalog, Inventory, Orders &amp; Storefront CMS
             </p>
           </div>
@@ -639,11 +639,11 @@ export function AdminConsole() {
                 onClick={() => setTab(t.id)}
                 className={`flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium tracking-wider uppercase whitespace-nowrap border transition-colors ${
                   active
-                    ? "bg-[#111111] text-white border-[#111111]"
-                    : "bg-[#F7F7F7] text-[#333333] border-[#E6E6E6] hover:border-[#E0A526]"
+                    ? "bg-[#17140F] text-white border-[#17140F]"
+                    : "bg-[#F6F3EC] text-[#333333] border-[#E7E1D5] hover:border-[#D9361A]"
                 }`}
               >
-                <Icon className="w-4 h-4 text-[#E0A526]" />
+                <Icon className="w-4 h-4 text-[#D9361A]" />
                 {t.label}
               </button>
             );
@@ -665,11 +665,11 @@ export function AdminConsole() {
                   { label: "Pending Reviews", val: data.analytics.pendingReviews },
                   { label: "Newsletter List", val: data.analytics.subscribersCount },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="p-5 border border-[#E6E6E6] bg-[#F7F7F7]">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#777777]">
+                  <div key={kpi.label} className="p-5 border border-[#E7E1D5] bg-[#F6F3EC]">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#6E685F]">
                       {kpi.label}
                     </p>
-                    <p className="font-editorial text-3xl font-semibold text-[#111111] mt-2">
+                    <p className="font-editorial text-3xl font-semibold text-[#17140F] mt-2">
                       {kpi.val}
                     </p>
                   </div>
@@ -716,7 +716,7 @@ export function AdminConsole() {
                     setColorVariants([]);
                   }
                 }}
-                className="p-6 border border-[#E6E6E6] bg-[#F7F7F7] space-y-4"
+                className="p-6 border border-[#E7E1D5] bg-[#F6F3EC] space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-editorial text-2xl font-medium">
@@ -726,7 +726,7 @@ export function AdminConsole() {
                     type="button"
                     disabled={aiGenerating}
                     onClick={handleGenerateAiCopy}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] text-[#E0A526] text-xs uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#17140F] text-[#D9361A] text-xs uppercase tracking-wider"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     {aiGenerating ? "Generating..." : "AI Draft Description & SEO"}
@@ -739,12 +739,12 @@ export function AdminConsole() {
                     placeholder="Watch Name *"
                     value={prodForm.name}
                     onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <select
                     value={prodForm.brandId}
                     onChange={(e) => setProdForm({ ...prodForm, brandId: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   >
                     {data.brands.map((b) => (
                       <option key={b.id} value={b.id}>{b.name}</option>
@@ -753,7 +753,7 @@ export function AdminConsole() {
                   <select
                     value={prodForm.categoryId}
                     onChange={(e) => setProdForm({ ...prodForm, categoryId: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   >
                     {data.categories.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
@@ -762,7 +762,7 @@ export function AdminConsole() {
                   <select
                     value={prodForm.gender}
                     onChange={(e) => setProdForm({ ...prodForm, gender: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   >
                     <option value="MEN">Men</option>
                     <option value="WOMEN">Women</option>
@@ -774,21 +774,21 @@ export function AdminConsole() {
                     placeholder="MRP (INR) *"
                     value={prodForm.price}
                     onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     type="number"
                     placeholder="Offer Price (Optional)"
                     value={prodForm.discountPrice}
                     onChange={(e) => setProdForm({ ...prodForm, discountPrice: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     type="number"
                     placeholder="Initial Stock"
                     value={prodForm.stock}
                     onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                 </div>
 
@@ -819,7 +819,7 @@ export function AdminConsole() {
                         onClick={() =>
                           setExtraImages((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="mb-1 p-2 border border-[#E6E6E6] bg-white text-red-700 hover:border-red-300"
+                        className="mb-1 p-2 border border-[#E7E1D5] bg-white text-red-700 hover:border-red-300"
                         title="Remove extra photo"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -830,7 +830,7 @@ export function AdminConsole() {
                   <button
                     type="button"
                     onClick={() => setExtraImages((prev) => [...prev, ""])}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#111111]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#17140F]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Another Angle Photo
@@ -856,7 +856,7 @@ export function AdminConsole() {
                   placeholder="Short Summary"
                   value={prodForm.shortSummary}
                   onChange={(e) => setProdForm({ ...prodForm, shortSummary: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <textarea
                   required
@@ -864,28 +864,28 @@ export function AdminConsole() {
                   placeholder="Full Description (Review AI draft before publishing) *"
                   value={prodForm.description}
                   onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     placeholder="SEO Title"
                     value={prodForm.seoTitle}
                     onChange={(e) => setProdForm({ ...prodForm, seoTitle: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     placeholder="SEO Meta Description"
                     value={prodForm.seoDescription}
                     onChange={(e) => setProdForm({ ...prodForm, seoDescription: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-widest"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#17140F] text-white text-xs uppercase tracking-widest"
                 >
-                  <Plus className="w-4 h-4 text-[#E0A526]" />
+                  <Plus className="w-4 h-4 text-[#D9361A]" />
                   Approve &amp; Publish Watch
                 </button>
               </form>
@@ -915,7 +915,7 @@ export function AdminConsole() {
                     });
                     if (ok) setEditingId(null);
                   }}
-                  className="p-6 border-2 border-[#E0A526] bg-[#FFFDF8] space-y-4"
+                  className="p-6 border-2 border-[#D9361A] bg-[#FFFDF8] space-y-4"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-editorial text-2xl font-medium">
@@ -924,7 +924,7 @@ export function AdminConsole() {
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E6E6E6] bg-white text-xs"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E7E1D5] bg-white text-xs"
                     >
                       <X className="w-3.5 h-3.5" />
                       Close
@@ -937,12 +937,12 @@ export function AdminConsole() {
                       placeholder="Watch Name *"
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     />
                     <select
                       value={editForm.brandId}
                       onChange={(e) => setEditForm({ ...editForm, brandId: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     >
                       {data.brands.map((b) => (
                         <option key={b.id} value={b.id}>{b.name}</option>
@@ -951,7 +951,7 @@ export function AdminConsole() {
                     <select
                       value={editForm.categoryId}
                       onChange={(e) => setEditForm({ ...editForm, categoryId: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     >
                       {data.categories.map((c) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
@@ -960,7 +960,7 @@ export function AdminConsole() {
                     <select
                       value={editForm.gender}
                       onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     >
                       <option value="MEN">Men</option>
                       <option value="WOMEN">Women</option>
@@ -972,21 +972,21 @@ export function AdminConsole() {
                       placeholder="MRP (INR) *"
                       value={editForm.price}
                       onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     />
                     <input
                       type="number"
                       placeholder="Offer Price (Optional)"
                       value={editForm.discountPrice}
                       onChange={(e) => setEditForm({ ...editForm, discountPrice: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     />
                     <input
                       type="number"
                       placeholder="Stock"
                       value={editForm.stock}
                       onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
-                      className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                      className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                     />
                   </div>
 
@@ -1015,7 +1015,7 @@ export function AdminConsole() {
                         onClick={() =>
                           setEditExtraImages((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="mb-1 p-2 border border-[#E6E6E6] bg-white text-red-700 hover:border-red-300"
+                        className="mb-1 p-2 border border-[#E7E1D5] bg-white text-red-700 hover:border-red-300"
                         title="Remove extra photo"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1026,7 +1026,7 @@ export function AdminConsole() {
                   <button
                     type="button"
                     onClick={() => setEditExtraImages((prev) => [...prev, ""])}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#111111]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CCCCCC] bg-white text-[11px] font-medium uppercase tracking-wider hover:border-[#17140F]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Another Angle Photo
@@ -1049,7 +1049,7 @@ export function AdminConsole() {
                     placeholder="Short Summary"
                     value={editForm.shortSummary}
                     onChange={(e) => setEditForm({ ...editForm, shortSummary: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <textarea
                     required
@@ -1057,21 +1057,21 @@ export function AdminConsole() {
                     placeholder="Full Description *"
                     value={editForm.description}
                     onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
 
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-widest"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#17140F] text-white text-xs uppercase tracking-widest"
                     >
-                      <Check className="w-4 h-4 text-[#E0A526]" />
+                      <Check className="w-4 h-4 text-[#D9361A]" />
                       Save Watch Changes
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="px-5 py-2.5 border border-[#E6E6E6] bg-white text-xs uppercase tracking-widest"
+                      className="px-5 py-2.5 border border-[#E7E1D5] bg-white text-xs uppercase tracking-widest"
                     >
                       Cancel
                     </button>
@@ -1079,9 +1079,9 @@ export function AdminConsole() {
                 </form>
               )}
 
-              <div className="border border-[#E6E6E6] overflow-x-auto">
+              <div className="border border-[#E7E1D5] overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F3EC] border-b border-[#E7E1D5] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Watch</th>
                       <th className="p-3">Colours</th>
@@ -1096,14 +1096,14 @@ export function AdminConsole() {
                       const thumb = p.images?.[0]?.url || "/images/watch-steel-blue.jpg";
                       const variants = p.colorVariants ?? [];
                       return (
-                        <tr key={p.id} className="border-b border-[#EEEEEE]">
+                        <tr key={p.id} className="border-b border-[#EEE9DF]">
                           <td className="p-3 font-medium">
                             <div className="flex items-center gap-2.5">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={thumb}
                                 alt={p.name}
-                                className="w-10 h-10 object-cover border border-[#E6E6E6] bg-[#F3F3F3] shrink-0"
+                                className="w-10 h-10 object-cover border border-[#E7E1D5] bg-[#F1EDE3] shrink-0"
                               />
                               <span>{p.name}</span>
                             </div>
@@ -1119,7 +1119,7 @@ export function AdminConsole() {
                                     style={{ backgroundColor: v.colorHex }}
                                   />
                                 ))}
-                                <span className="text-[10px] text-[#666666] ml-1">
+                                <span className="text-[10px] text-[#5E584F] ml-1">
                                   ({variants.length})
                                 </span>
                               </div>
@@ -1140,7 +1140,7 @@ export function AdminConsole() {
                                 })
                               }
                               className={`px-2 py-0.5 border text-[10px] ${
-                                p.isTrending ? "bg-[#111111] text-[#E0A526]" : "bg-white"
+                                p.isTrending ? "bg-[#17140F] text-[#D9361A]" : "bg-white"
                               }`}
                             >
                               Trending
@@ -1167,7 +1167,7 @@ export function AdminConsole() {
                                 type="button"
                                 onClick={() => startEditingProduct(p)}
                                 title="Edit watch & add colours"
-                                className="inline-flex items-center gap-1 px-2 py-1 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#E0A526]"
+                                className="inline-flex items-center gap-1 px-2 py-1 border border-[#17140F] text-[#17140F] hover:bg-[#17140F] hover:text-[#D9361A]"
                               >
                                 <Pencil className="w-4 h-4" />
                                 <span className="text-[10px] uppercase tracking-wider">Edit</span>
@@ -1200,32 +1200,32 @@ export function AdminConsole() {
                     setNewCat({ name: "", description: "" });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] flex flex-wrap gap-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] flex flex-wrap gap-3"
               >
                 <input
                   required
                   placeholder="Category Name"
                   value={newCat.name}
                   onChange={(e) => setNewCat({ ...newCat, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <input
                   placeholder="Description"
                   value={newCat.description}
                   onChange={(e) => setNewCat({ ...newCat, description: e.target.value })}
-                  className="flex-1 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="flex-1 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
-                <button type="submit" className="px-5 py-2 bg-[#111111] text-white text-xs uppercase">
+                <button type="submit" className="px-5 py-2 bg-[#17140F] text-white text-xs uppercase">
                   Add Category
                 </button>
               </form>
 
               <div className="space-y-2">
                 {data.categories.map((c) => (
-                  <div key={c.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-sm">
+                  <div key={c.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between text-sm">
                     <div>
                       <p className="font-medium">{c.name}</p>
-                      <p className="text-xs text-[#666666]">{c.description}</p>
+                      <p className="text-xs text-[#5E584F]">{c.description}</p>
                     </div>
                     <button
                       type="button"
@@ -1249,38 +1249,38 @@ export function AdminConsole() {
                     setNewBrand({ name: "", country: "India", description: "" });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-4 gap-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] grid grid-cols-1 sm:grid-cols-4 gap-3"
               >
                 <input
                   required
                   placeholder="Brand Name"
                   value={newBrand.name}
                   onChange={(e) => setNewBrand({ ...newBrand, name: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <input
                   placeholder="Country"
                   value={newBrand.country}
                   onChange={(e) => setNewBrand({ ...newBrand, country: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <input
                   placeholder="Description"
                   value={newBrand.description}
                   onChange={(e) => setNewBrand({ ...newBrand, description: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
-                <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
+                <button type="submit" className="px-4 py-2 bg-[#17140F] text-white text-xs uppercase">
                   Add Brand
                 </button>
               </form>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {data.brands.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between">
+                  <div key={b.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between">
                     <div>
                       <p className="font-medium text-sm">{b.name}</p>
-                      <p className="text-xs text-[#666666]">{b.country}</p>
+                      <p className="text-xs text-[#5E584F]">{b.country}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -1292,7 +1292,7 @@ export function AdminConsole() {
                             data: { isActive: !b.isActive },
                           })
                         }
-                        className="text-[11px] px-2.5 py-1 border border-[#E6E6E6]"
+                        className="text-[11px] px-2.5 py-1 border border-[#E7E1D5]"
                       >
                         {b.isActive ? "Active" : "Paused"}
                       </button>
@@ -1311,9 +1311,9 @@ export function AdminConsole() {
           )}
 
           {tab === "inventory" && (
-            <div className="border border-[#E6E6E6]">
+            <div className="border border-[#E7E1D5]">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F7F7F7] border-b border-[#E6E6E6] uppercase text-[10px]">
+                <thead className="bg-[#F6F3EC] border-b border-[#E7E1D5] uppercase text-[10px]">
                   <tr>
                     <th className="p-3">Watch</th>
                     <th className="p-3">Stock Qty</th>
@@ -1325,7 +1325,7 @@ export function AdminConsole() {
                     const qty = p.inventory?.quantity ?? 0;
                     const low = qty <= (p.inventory?.lowStockThreshold ?? 3);
                     return (
-                      <tr key={p.id} className="border-b border-[#EEEEEE]">
+                      <tr key={p.id} className="border-b border-[#EEE9DF]">
                         <td className="p-3 font-medium">{p.name}</td>
                         <td className={`p-3 font-semibold ${low ? "text-red-700" : "text-emerald-700"}`}>
                           {qty} {low ? "(Low)" : ""}
@@ -1340,7 +1340,7 @@ export function AdminConsole() {
                                 data: { quantity: Math.max(0, qty - 1) },
                               })
                             }
-                            className="px-2.5 py-1 border border-[#E6E6E6]"
+                            className="px-2.5 py-1 border border-[#E7E1D5]"
                           >
                             -1
                           </button>
@@ -1353,7 +1353,7 @@ export function AdminConsole() {
                                 data: { quantity: qty + 5 },
                               })
                             }
-                            className="px-2.5 py-1 border border-[#E6E6E6]"
+                            className="px-2.5 py-1 border border-[#E7E1D5]"
                           >
                             +5
                           </button>
@@ -1369,7 +1369,7 @@ export function AdminConsole() {
           {tab === "orders" && (
             <div className="space-y-3">
               {data.orders.length === 0 ? (
-                <p className="text-sm text-[#666666]">No orders placed yet.</p>
+                <p className="text-sm text-[#5E584F]">No orders placed yet.</p>
               ) : (
                 data.orders.map((o) => {
                   const addr = o.shippingAddress;
@@ -1391,13 +1391,13 @@ export function AdminConsole() {
                   return (
                     <div
                       key={o.id}
-                      className="p-4 border border-[#E6E6E6] bg-white space-y-3 text-xs"
+                      className="p-4 border border-[#E7E1D5] bg-white space-y-3 text-xs"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-semibold text-sm text-[#111111]">{o.orderNumber}</p>
-                            <span className="text-[10px] px-2 py-0.5 bg-[#F7F7F7] border border-[#E6E6E6] text-[#555555]">
+                            <p className="font-semibold text-sm text-[#17140F]">{o.orderNumber}</p>
+                            <span className="text-[10px] px-2 py-0.5 bg-[#F6F3EC] border border-[#E7E1D5] text-[#4F4A42]">
                               {new Date(o.createdAt).toLocaleString("en-IN", {
                                 dateStyle: "medium",
                                 timeStyle: "short",
@@ -1407,15 +1407,15 @@ export function AdminConsole() {
                           <p className="text-[#444444]">
                             <strong>{buyerName}</strong> • {buyerEmail} •{" "}
                             <span className="inline-flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-[#888888]" />
+                              <Phone className="w-3 h-3 text-[#7D776D]" />
                               {buyerPhone}
                             </span>
                           </p>
-                          <p className="text-[#666666]">
+                          <p className="text-[#5E584F]">
                             {o.paymentMethod} ({o.paymentStatus}) •{" "}
-                            <strong className="text-[#111111]">{formatINR(o.totalAmount)}</strong>
+                            <strong className="text-[#17140F]">{formatINR(o.totalAmount)}</strong>
                             {(o.subtotal !== undefined || o.shippingAmount !== undefined || o.discountAmount) ? (
-                              <span className="text-[11px] text-[#777777]">
+                              <span className="text-[11px] text-[#6E685F]">
                                 {" "}
                                 (Subtotal {formatINR(o.subtotal ?? o.totalAmount)}
                                 {o.discountAmount ? ` − Discount ${formatINR(o.discountAmount)}` : ""}
@@ -1437,7 +1437,7 @@ export function AdminConsole() {
                                 data: { paymentStatus: e.target.value },
                               })
                             }
-                            className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+                            className="px-3 py-1.5 border border-[#E7E1D5] bg-white"
                           >
                             {["PENDING", "UNDER_REVIEW", "PAID", "FAILED", "REFUNDED"].map((s) => (
                               <option key={s} value={s}>{s}</option>
@@ -1452,7 +1452,7 @@ export function AdminConsole() {
                                 data: { status: e.target.value },
                               })
                             }
-                            className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+                            className="px-3 py-1.5 border border-[#E7E1D5] bg-white"
                           >
                             {["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
                               <option key={s} value={s}>{s}</option>
@@ -1462,8 +1462,8 @@ export function AdminConsole() {
                       </div>
 
                       {o.items && o.items.length > 0 && (
-                        <div className="px-3 py-2 bg-[#FAFAFA] border border-[#EEEEEE] text-[11px] text-[#333333]">
-                          <span className="font-semibold uppercase tracking-wider text-[10px] text-[#666666] mr-2">
+                        <div className="px-3 py-2 bg-[#FAF8F3] border border-[#EEE9DF] text-[11px] text-[#333333]">
+                          <span className="font-semibold uppercase tracking-wider text-[10px] text-[#5E584F] mr-2">
                             Items:
                           </span>
                           {o.items
@@ -1476,10 +1476,10 @@ export function AdminConsole() {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] text-[#555555]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] text-[#4F4A42]">
                         {addressLine && (
                           <p className="flex items-start gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#E0A526] shrink-0 mt-0.5" />
+                            <MapPin className="w-3.5 h-3.5 text-[#D9361A] shrink-0 mt-0.5" />
                             <span>
                               <strong className="text-[#222222]">Shipping:</strong> {addressLine}
                             </span>
@@ -1523,23 +1523,23 @@ export function AdminConsole() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="relative flex-1 min-w-[220px] max-w-md">
-                    <Search className="w-4 h-4 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#7D776D] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
                       placeholder="Search by name, email, phone, city, or PIN..."
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E6E6E6] outline-none focus:border-[#111111]"
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E7E1D5] outline-none focus:border-[#17140F]"
                     />
                   </div>
-                  <p className="text-[11px] text-[#666666]">
-                    Showing <strong className="text-[#111111]">{filteredCustomers.length}</strong> of{" "}
+                  <p className="text-[11px] text-[#5E584F]">
+                    Showing <strong className="text-[#17140F]">{filteredCustomers.length}</strong> of{" "}
                     {data.customers.length} users
                   </p>
                 </div>
 
                 {filteredCustomers.length === 0 ? (
-                  <p className="text-sm text-[#666666] p-6 border border-[#E6E6E6] bg-[#F7F7F7]">
+                  <p className="text-sm text-[#5E584F] p-6 border border-[#E7E1D5] bg-[#F6F3EC]">
                     No users match your search.
                   </p>
                 ) : (
@@ -1565,7 +1565,7 @@ export function AdminConsole() {
                         <div
                           key={c.id}
                           className={`border bg-white transition-colors ${
-                            isExpanded ? "border-[#E0A526]" : "border-[#E6E6E6]"
+                            isExpanded ? "border-[#D9361A]" : "border-[#E7E1D5]"
                           }`}
                         >
                           {/* Summary Row */}
@@ -1574,10 +1574,10 @@ export function AdminConsole() {
                             onClick={() =>
                               setExpandedCustomerId(isExpanded ? null : c.id)
                             }
-                            className="w-full p-4 flex flex-wrap items-center justify-between gap-4 text-left hover:bg-[#FAFAFA] transition-colors"
+                            className="w-full p-4 flex flex-wrap items-center justify-between gap-4 text-left hover:bg-[#FAF8F3] transition-colors"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-10 h-10 bg-[#111111] text-[#E0A526] flex items-center justify-center text-xs font-semibold shrink-0 overflow-hidden">
+                              <div className="w-10 h-10 bg-[#17140F] text-[#D9361A] flex items-center justify-center text-xs font-semibold shrink-0 overflow-hidden">
                                 {c.avatarUrl ? (
                                   /* eslint-disable-next-line @next/next/no-img-element */
                                   <img
@@ -1591,20 +1591,20 @@ export function AdminConsole() {
                               </div>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <p className="font-semibold text-sm text-[#111111] truncate">
+                                  <p className="font-semibold text-sm text-[#17140F] truncate">
                                     {c.fullName || "Unnamed User"}
                                   </p>
                                   <span
                                     className={`px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
                                       c.role === "ADMIN"
-                                        ? "bg-[#111111] text-[#E0A526] border-[#111111]"
-                                        : "bg-[#F7F7F7] text-[#444444] border-[#E6E6E6]"
+                                        ? "bg-[#17140F] text-[#D9361A] border-[#17140F]"
+                                        : "bg-[#F6F3EC] text-[#444444] border-[#E7E1D5]"
                                     }`}
                                   >
                                     {c.role}
                                   </span>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#666666] mt-0.5">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#5E584F] mt-0.5">
                                   <span className="inline-flex items-center gap-1 truncate">
                                     <Mail className="w-3 h-3" />
                                     {c.email}
@@ -1625,22 +1625,22 @@ export function AdminConsole() {
 
                             <div className="flex items-center gap-5 text-xs shrink-0">
                               <div className="text-right">
-                                <p className="font-semibold text-[#111111]">
+                                <p className="font-semibold text-[#17140F]">
                                   {c._count.orders} order{c._count.orders === 1 ? "" : "s"}
                                 </p>
-                                <p className="text-[11px] text-[#666666]">
+                                <p className="text-[11px] text-[#5E584F]">
                                   Spent {formatINR(c.totalSpent ?? 0)}
                                 </p>
                               </div>
                               <div className="text-right hidden sm:block">
-                                <p className="font-medium text-[#111111]">
+                                <p className="font-medium text-[#17140F]">
                                   {addresses.length} addr{addresses.length === 1 ? "" : "s"}
                                 </p>
-                                <p className="text-[11px] text-[#666666]">
+                                <p className="text-[11px] text-[#5E584F]">
                                   {c._count.wishlist ?? 0} saved • {c._count.reviews ?? 0} rev
                                 </p>
                               </div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E6E6] text-[10px] font-semibold uppercase tracking-wider text-[#333333]">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E7E1D5] text-[10px] font-semibold uppercase tracking-wider text-[#333333]">
                                 {isExpanded ? (
                                   <>
                                     Hide <ChevronUp className="w-3.5 h-3.5" />
@@ -1656,7 +1656,7 @@ export function AdminConsole() {
 
                           {/* Expanded Full User Info Panel */}
                           {isExpanded && (
-                            <div className="p-4 sm:p-5 border-t border-[#EEEEEE] bg-[#FAFAFA] space-y-5 text-xs">
+                            <div className="p-4 sm:p-5 border-t border-[#EEE9DF] bg-[#FAF8F3] space-y-5 text-xs">
                               {/* Quick Metrics */}
                               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                                 {[
@@ -1667,11 +1667,11 @@ export function AdminConsole() {
                                   { label: "Cart Items", val: c._count.cartItems ?? 0 },
                                   { label: "Reviews", val: c._count.reviews ?? 0 },
                                 ].map((m) => (
-                                  <div key={m.label} className="p-3 bg-white border border-[#E6E6E6]">
-                                    <p className="text-[10px] uppercase tracking-wider text-[#777777]">
+                                  <div key={m.label} className="p-3 bg-white border border-[#E7E1D5]">
+                                    <p className="text-[10px] uppercase tracking-wider text-[#6E685F]">
                                       {m.label}
                                     </p>
-                                    <p className="font-semibold text-sm text-[#111111] mt-0.5">
+                                    <p className="font-semibold text-sm text-[#17140F] mt-0.5">
                                       {m.val}
                                     </p>
                                   </div>
@@ -1679,35 +1679,35 @@ export function AdminConsole() {
                               </div>
 
                               {/* Profile Info Grid */}
-                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
-                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555]">
+                              <div className="bg-white border border-[#E7E1D5] p-4 space-y-2">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4F4A42]">
                                   Account Information
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Full Name</span>
-                                    <span className="font-medium text-[#111111]">{c.fullName || "—"}</span>
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Full Name</span>
+                                    <span className="font-medium text-[#17140F]">{c.fullName || "—"}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Email</span>
-                                    <span className="font-medium text-[#111111] break-all">{c.email}</span>
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Email</span>
+                                    <span className="font-medium text-[#17140F] break-all">{c.email}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Phone</span>
-                                    <span className="font-medium text-[#111111]">
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Phone</span>
+                                    <span className="font-medium text-[#17140F]">
                                       {c.phone || "—"}
                                       {!c.accountPhone && c.phone && (
-                                        <span className="text-[10px] text-[#888888] ml-1">(from address/order)</span>
+                                        <span className="text-[10px] text-[#7D776D] ml-1">(from address/order)</span>
                                       )}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Role</span>
-                                    <span className="font-medium text-[#111111]">{c.role}</span>
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Role</span>
+                                    <span className="font-medium text-[#17140F]">{c.role}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Joined On</span>
-                                    <span className="font-medium text-[#111111]">
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Joined On</span>
+                                    <span className="font-medium text-[#17140F]">
                                       {new Date(c.createdAt).toLocaleString("en-IN", {
                                         dateStyle: "medium",
                                         timeStyle: "short",
@@ -1715,8 +1715,8 @@ export function AdminConsole() {
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="text-[#777777] block text-[10px] uppercase">Last Order</span>
-                                    <span className="font-medium text-[#111111]">
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">Last Order</span>
+                                    <span className="font-medium text-[#17140F]">
                                       {c.lastOrderAt
                                         ? new Date(c.lastOrderAt).toLocaleDateString("en-IN", {
                                             dateStyle: "medium",
@@ -1725,31 +1725,31 @@ export function AdminConsole() {
                                     </span>
                                   </div>
                                   <div className="sm:col-span-2 lg:col-span-3">
-                                    <span className="text-[#777777] block text-[10px] uppercase">User ID</span>
+                                    <span className="text-[#6E685F] block text-[10px] uppercase">User ID</span>
                                     <span className="font-mono text-[11px] text-[#444444] break-all">{c.id}</span>
                                   </div>
                                 </div>
                               </div>
 
                               {/* Saved Addresses */}
-                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2.5">
-                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
-                                  <Home className="w-3.5 h-3.5 text-[#E0A526]" />
+                              <div className="bg-white border border-[#E7E1D5] p-4 space-y-2.5">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4F4A42] flex items-center gap-1.5">
+                                  <Home className="w-3.5 h-3.5 text-[#D9361A]" />
                                   Saved Addresses ({addresses.length})
                                 </h4>
                                 {addresses.length === 0 ? (
-                                  <p className="text-[#777777]">No saved addresses on file.</p>
+                                  <p className="text-[#6E685F]">No saved addresses on file.</p>
                                 ) : (
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     {addresses.map((addr) => (
                                       <div
                                         key={addr.id}
-                                        className="p-3 bg-[#FAFAFA] border border-[#E6E6E6] space-y-0.5"
+                                        className="p-3 bg-[#FAF8F3] border border-[#E7E1D5] space-y-0.5"
                                       >
                                         <div className="flex items-center justify-between gap-2">
-                                          <span className="font-semibold text-[#111111]">{addr.fullName}</span>
+                                          <span className="font-semibold text-[#17140F]">{addr.fullName}</span>
                                           {addr.isDefault && (
-                                            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 bg-[#111111] text-[#E0A526]">
+                                            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 bg-[#17140F] text-[#D9361A]">
                                               Default
                                             </span>
                                           )}
@@ -1761,7 +1761,7 @@ export function AdminConsole() {
                                         <p className="text-[#444444]">
                                           {addr.city}, {addr.state} — {addr.postalCode}, {addr.country}
                                         </p>
-                                        <p className="text-[#666666] inline-flex items-center gap-1 pt-0.5">
+                                        <p className="text-[#5E584F] inline-flex items-center gap-1 pt-0.5">
                                           <Phone className="w-3 h-3" />
                                           {addr.phone}
                                         </p>
@@ -1772,24 +1772,24 @@ export function AdminConsole() {
                               </div>
 
                               {/* User Order History */}
-                              <div className="bg-white border border-[#E6E6E6] p-4 space-y-2.5">
-                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
-                                  <ShoppingCart className="w-3.5 h-3.5 text-[#E0A526]" />
+                              <div className="bg-white border border-[#E7E1D5] p-4 space-y-2.5">
+                                <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4F4A42] flex items-center gap-1.5">
+                                  <ShoppingCart className="w-3.5 h-3.5 text-[#D9361A]" />
                                   Order History ({userOrders.length})
                                 </h4>
                                 {userOrders.length === 0 ? (
-                                  <p className="text-[#777777]">No orders placed by this user yet.</p>
+                                  <p className="text-[#6E685F]">No orders placed by this user yet.</p>
                                 ) : (
                                   <div className="space-y-2">
                                     {userOrders.map((ord) => (
                                       <div
                                         key={ord.id}
-                                        className="p-3 bg-[#FAFAFA] border border-[#E6E6E6] flex flex-wrap items-start justify-between gap-3"
+                                        className="p-3 bg-[#FAF8F3] border border-[#E7E1D5] flex flex-wrap items-start justify-between gap-3"
                                       >
                                         <div className="space-y-0.5">
-                                          <p className="font-semibold text-[#111111]">
+                                          <p className="font-semibold text-[#17140F]">
                                             {ord.orderNumber}{" "}
-                                            <span className="font-normal text-[#777777]">
+                                            <span className="font-normal text-[#6E685F]">
                                               • {new Date(ord.createdAt).toLocaleDateString("en-IN")}
                                             </span>
                                           </p>
@@ -1805,17 +1805,17 @@ export function AdminConsole() {
                                             </p>
                                           )}
                                           {ord.shippingAddress && (
-                                            <p className="text-[11px] text-[#666666]">
+                                            <p className="text-[11px] text-[#5E584F]">
                                               Ship to: {ord.shippingAddress.city}, {ord.shippingAddress.state}{" "}
                                               {ord.shippingAddress.postalCode} • {ord.shippingAddress.phone}
                                             </p>
                                           )}
                                         </div>
                                         <div className="text-right space-y-0.5 shrink-0">
-                                          <p className="font-semibold text-[#111111]">
+                                          <p className="font-semibold text-[#17140F]">
                                             {formatINR(ord.totalAmount)}
                                           </p>
-                                          <p className="text-[10px] uppercase tracking-wider text-[#555555]">
+                                          <p className="text-[10px] uppercase tracking-wider text-[#4F4A42]">
                                             {ord.status} • {ord.paymentStatus}
                                           </p>
                                         </div>
@@ -1829,36 +1829,36 @@ export function AdminConsole() {
                               {(userReviews.length > 0 || userEnquiries.length > 0) && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                   {userReviews.length > 0 && (
-                                    <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
-                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
-                                        <Star className="w-3.5 h-3.5 text-[#E0A526]" />
+                                    <div className="bg-white border border-[#E7E1D5] p-4 space-y-2">
+                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4F4A42] flex items-center gap-1.5">
+                                        <Star className="w-3.5 h-3.5 text-[#D9361A]" />
                                         Reviews ({userReviews.length})
                                       </h4>
                                       <div className="space-y-2">
                                         {userReviews.map((rev) => (
-                                          <div key={rev.id} className="p-2.5 bg-[#FAFAFA] border border-[#EEEEEE]">
-                                            <p className="font-semibold text-[#111111]">
+                                          <div key={rev.id} className="p-2.5 bg-[#FAF8F3] border border-[#EEE9DF]">
+                                            <p className="font-semibold text-[#17140F]">
                                               {rev.rating}★ — {rev.product.name}
                                             </p>
-                                            <p className="text-[#555555] mt-0.5">{rev.comment}</p>
+                                            <p className="text-[#4F4A42] mt-0.5">{rev.comment}</p>
                                           </div>
                                         ))}
                                       </div>
                                     </div>
                                   )}
                                   {userEnquiries.length > 0 && (
-                                    <div className="bg-white border border-[#E6E6E6] p-4 space-y-2">
-                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#555555] flex items-center gap-1.5">
-                                        <Wrench className="w-3.5 h-3.5 text-[#E0A526]" />
+                                    <div className="bg-white border border-[#E7E1D5] p-4 space-y-2">
+                                      <h4 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4F4A42] flex items-center gap-1.5">
+                                        <Wrench className="w-3.5 h-3.5 text-[#D9361A]" />
                                         Service Enquiries ({userEnquiries.length})
                                       </h4>
                                       <div className="space-y-2">
                                         {userEnquiries.map((eq) => (
-                                          <div key={eq.id} className="p-2.5 bg-[#FAFAFA] border border-[#EEEEEE]">
-                                            <p className="font-semibold text-[#111111]">
+                                          <div key={eq.id} className="p-2.5 bg-[#FAF8F3] border border-[#EEE9DF]">
+                                            <p className="font-semibold text-[#17140F]">
                                               {eq.brand} ({eq.serviceType}) — {eq.status}
                                             </p>
-                                            <p className="text-[#555555] mt-0.5">{eq.message}</p>
+                                            <p className="text-[#4F4A42] mt-0.5">{eq.message}</p>
                                           </div>
                                         ))}
                                       </div>
@@ -1886,19 +1886,19 @@ export function AdminConsole() {
                     setNewCoupon({ code: "", discountType: "PERCENTAGE", discountValue: "10", minOrderAmount: "200" });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] grid grid-cols-1 sm:grid-cols-5 gap-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] grid grid-cols-1 sm:grid-cols-5 gap-3"
               >
                 <input
                   required
                   placeholder="Code (e.g. DIWALI15)"
                   value={newCoupon.code}
                   onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <select
                   value={newCoupon.discountType}
                   onChange={(e) => setNewCoupon({ ...newCoupon, discountType: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 >
                   <option value="PERCENTAGE">Percentage</option>
                   <option value="FIXED">Fixed INR</option>
@@ -1909,26 +1909,26 @@ export function AdminConsole() {
                   placeholder="Value"
                   value={newCoupon.discountValue}
                   onChange={(e) => setNewCoupon({ ...newCoupon, discountValue: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <input
                   type="number"
                   placeholder="Min Order"
                   value={newCoupon.minOrderAmount}
                   onChange={(e) => setNewCoupon({ ...newCoupon, minOrderAmount: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
-                <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
+                <button type="submit" className="px-4 py-2 bg-[#17140F] text-white text-xs uppercase">
                   Create Coupon
                 </button>
               </form>
 
               <div className="space-y-2">
                 {data.coupons.map((c) => (
-                  <div key={c.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
+                  <div key={c.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-semibold text-sm">{c.code}</p>
-                      <p className="text-[#666666]">
+                      <p className="text-[#5E584F]">
                         {c.discountType === "PERCENTAGE" ? `${c.discountValue}%` : formatINR(c.discountValue)} off • Min {formatINR(c.minOrderAmount)} • Used {c.usedCount}×
                       </p>
                     </div>
@@ -1938,7 +1938,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "coupon", id: c.id, data: { isActive: !c.isActive } })
                         }
-                        className="px-3 py-1 border border-[#E6E6E6]"
+                        className="px-3 py-1 border border-[#E7E1D5]"
                       >
                         {c.isActive ? "Active" : "Paused"}
                       </button>
@@ -1972,13 +1972,13 @@ export function AdminConsole() {
                     });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] space-y-3"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <select
                     value={newBanner.placement}
                     onChange={(e) => setNewBanner({ ...newBanner, placement: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   >
                     <option value="ANNOUNCEMENT">Announcement Bar</option>
                     <option value="HERO">Hero Banner</option>
@@ -1990,15 +1990,15 @@ export function AdminConsole() {
                     placeholder="Headline / Announcement Text *"
                     value={newBanner.title}
                     onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     placeholder="Subtitle"
                     value={newBanner.subtitle}
                     onChange={(e) => setNewBanner({ ...newBanner, subtitle: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
-                  <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
+                  <button type="submit" className="px-4 py-2 bg-[#17140F] text-white text-xs uppercase">
                     Add Homepage Banner
                   </button>
                 </div>
@@ -2012,9 +2012,9 @@ export function AdminConsole() {
 
               <div className="space-y-2">
                 {data.banners.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between gap-3 text-xs">
+                  <div key={b.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-[#E0A526] font-semibold">
+                      <span className="text-[10px] uppercase tracking-widest text-[#D9361A] font-semibold">
                         {b.placement}
                       </span>
                       <p className="font-medium text-sm">{b.title}</p>
@@ -2025,7 +2025,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "banner", id: b.id, data: { isActive: !b.isActive } })
                         }
-                        className="px-3 py-1 border border-[#E6E6E6]"
+                        className="px-3 py-1 border border-[#E7E1D5]"
                       >
                         {b.isActive ? "Visible" : "Hidden"}
                       </button>
@@ -2058,7 +2058,7 @@ export function AdminConsole() {
                     });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] space-y-3"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
@@ -2066,13 +2066,13 @@ export function AdminConsole() {
                     placeholder="Article Title *"
                     value={newBlog.title}
                     onChange={(e) => setNewBlog({ ...newBlog, title: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     placeholder="Category"
                     value={newBlog.category}
                     onChange={(e) => setNewBlog({ ...newBlog, category: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                 </div>
                 <ImageUploader
@@ -2086,7 +2086,7 @@ export function AdminConsole() {
                   placeholder="Excerpt *"
                   value={newBlog.excerpt}
                   onChange={(e) => setNewBlog({ ...newBlog, excerpt: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
                 <textarea
                   required
@@ -2094,19 +2094,19 @@ export function AdminConsole() {
                   placeholder="Full Article Content *"
                   value={newBlog.content}
                   onChange={(e) => setNewBlog({ ...newBlog, content: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                 />
-                <button type="submit" className="px-5 py-2 bg-[#111111] text-white text-xs uppercase">
+                <button type="submit" className="px-5 py-2 bg-[#17140F] text-white text-xs uppercase">
                   Publish Story
                 </button>
               </form>
 
               <div className="space-y-2">
                 {data.blogs.map((b) => (
-                  <div key={b.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
+                  <div key={b.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-medium text-sm">{b.title}</p>
-                      <p className="text-[#666666]">{b.category} • /blog/{b.slug}</p>
+                      <p className="text-[#5E584F]">{b.category} • /blog/{b.slug}</p>
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -2114,7 +2114,7 @@ export function AdminConsole() {
                         onClick={() =>
                           mutate("PATCH", { resource: "blog", id: b.id, data: { isPublished: !b.isPublished } })
                         }
-                        className="px-3 py-1 border border-[#E6E6E6]"
+                        className="px-3 py-1 border border-[#E7E1D5]"
                       >
                         {b.isPublished ? "Published" : "Draft"}
                       </button>
@@ -2141,7 +2141,7 @@ export function AdminConsole() {
                     setNewStore({ name: "", city: "", state: "", address: "", phone: "", imageUrl: "" });
                   }
                 }}
-                className="p-5 border border-[#E6E6E6] bg-[#F7F7F7] space-y-3"
+                className="p-5 border border-[#E7E1D5] bg-[#F6F3EC] space-y-3"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
@@ -2149,35 +2149,35 @@ export function AdminConsole() {
                     placeholder="Shop Name *"
                     value={newStore.name}
                     onChange={(e) => setNewStore({ ...newStore, name: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     required
                     placeholder="City *"
                     value={newStore.city}
                     onChange={(e) => setNewStore({ ...newStore, city: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     required
                     placeholder="State *"
                     value={newStore.state}
                     onChange={(e) => setNewStore({ ...newStore, state: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     required
                     placeholder="Street Address *"
                     value={newStore.address}
                     onChange={(e) => setNewStore({ ...newStore, address: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                   <input
                     required
                     placeholder="Phone *"
                     value={newStore.phone}
                     onChange={(e) => setNewStore({ ...newStore, phone: e.target.value })}
-                    className="px-3 py-2 text-xs bg-white border border-[#E6E6E6]"
+                    className="px-3 py-2 text-xs bg-white border border-[#E7E1D5]"
                   />
                 </div>
                 <ImageUploader
@@ -2185,17 +2185,17 @@ export function AdminConsole() {
                   value={newStore.imageUrl}
                   onChange={(url) => setNewStore({ ...newStore, imageUrl: url })}
                 />
-                <button type="submit" className="px-4 py-2 bg-[#111111] text-white text-xs uppercase">
+                <button type="submit" className="px-4 py-2 bg-[#17140F] text-white text-xs uppercase">
                   Add Showroom
                 </button>
               </form>
 
               <div className="space-y-2">
                 {data.stores.map((s) => (
-                  <div key={s.id} className="p-4 border border-[#E6E6E6] flex items-center justify-between text-xs">
+                  <div key={s.id} className="p-4 border border-[#E7E1D5] flex items-center justify-between text-xs">
                     <div>
                       <p className="font-medium text-sm">{s.name}</p>
-                      <p className="text-[#666666]">{s.city}, {s.state} • {s.phone}</p>
+                      <p className="text-[#5E584F]">{s.city}, {s.state} • {s.phone}</p>
                     </div>
                     <button
                       type="button"
@@ -2213,15 +2213,15 @@ export function AdminConsole() {
           {tab === "enquiries" && (
             <div className="space-y-3">
               {data.enquiries.length === 0 ? (
-                <p className="text-sm text-[#666666]">No service enquiries yet.</p>
+                <p className="text-sm text-[#5E584F]">No service enquiries yet.</p>
               ) : (
                 data.enquiries.map((eq) => (
-                  <div key={eq.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
+                  <div key={eq.id} className="p-4 border border-[#E7E1D5] flex flex-wrap items-center justify-between gap-4 text-xs">
                     <div>
                       <p className="font-semibold text-sm">
                         {eq.name} — {eq.brand} ({eq.serviceType})
                       </p>
-                      <p className="text-[#666666]">{eq.email} • {eq.phone}</p>
+                      <p className="text-[#5E584F]">{eq.email} • {eq.phone}</p>
                       <p className="mt-1 text-[#333333]">{eq.message}</p>
                     </div>
                     <select
@@ -2229,7 +2229,7 @@ export function AdminConsole() {
                       onChange={(e) =>
                         mutate("PATCH", { resource: "enquiry", id: eq.id, data: { status: e.target.value } })
                       }
-                      className="px-3 py-1.5 border border-[#E6E6E6] bg-white"
+                      className="px-3 py-1.5 border border-[#E7E1D5] bg-white"
                     >
                       {["NEW", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -2244,12 +2244,12 @@ export function AdminConsole() {
           {tab === "reviews" && (
             <div className="space-y-3">
               {data.reviews.map((r) => (
-                <div key={r.id} className="p-4 border border-[#E6E6E6] flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div key={r.id} className="p-4 border border-[#E7E1D5] flex flex-wrap items-center justify-between gap-4 text-xs">
                   <div className="max-w-xl">
                     <p className="font-semibold text-sm">
                       {r.authorName} ({r.rating}★) — {r.product.name}
                     </p>
-                    <p className="text-[#555555] mt-1">{r.comment}</p>
+                    <p className="text-[#4F4A42] mt-1">{r.comment}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -2278,16 +2278,16 @@ export function AdminConsole() {
           )}
 
           {tab === "newsletter" && (
-            <div className="border border-[#E6E6E6]">
-              <div className="p-4 bg-[#F7F7F7] border-b border-[#E6E6E6] flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
-                <MessageSquare className="w-4 h-4 text-[#E0A526]" />
+            <div className="border border-[#E7E1D5]">
+              <div className="p-4 bg-[#F6F3EC] border-b border-[#E7E1D5] flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+                <MessageSquare className="w-4 h-4 text-[#D9361A]" />
                 {data.subscribers.length} Newsletter Subscribers
               </div>
-              <div className="divide-y divide-[#EEEEEE]">
+              <div className="divide-y divide-[#EEE9DF]">
                 {data.subscribers.map((s) => (
                   <div key={s.id} className="p-3.5 flex justify-between text-xs">
                     <span>{s.email}</span>
-                    <span className="text-[#777777]">
+                    <span className="text-[#6E685F]">
                       {new Date(s.createdAt).toLocaleDateString("en-IN")}
                     </span>
                   </div>

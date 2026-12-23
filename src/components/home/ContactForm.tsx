@@ -32,11 +32,11 @@ export function ContactForm() {
     }
   };
 
-  const input = "w-full px-3.5 py-3 text-sm border border-[#E6E6E6] outline-none focus:border-[#111111] placeholder:text-[#555555]";
+  const input = "w-full px-3.5 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F] placeholder:text-[#4F4A42]";
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white border border-[#E6E6E6] p-6 sm:p-8 space-y-4">
-      <h3 className="font-editorial text-2xl font-medium text-[#111111]">Send us a message</h3>
+    <form onSubmit={handleSubmit} className="bg-white border border-[#E7E1D5] p-6 sm:p-8 space-y-4">
+      <h3 className="font-editorial text-2xl font-medium text-[#17140F]">Send us a message</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <input className={input} required placeholder="Your name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input className={input} required type="tel" placeholder="Phone number *" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
@@ -49,7 +49,7 @@ export function ContactForm() {
           <span>{status.msg}</span>
         </div>
       )}
-      <button type="submit" disabled={submitting} className="w-full bg-[#111111] hover:bg-[#2B2B2B] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.16em] uppercase py-4 transition-colors">
+      <button type="submit" disabled={submitting} className="w-full bg-[#17140F] hover:bg-[#2E2924] disabled:opacity-50 text-white text-xs font-semibold tracking-[0.16em] uppercase py-4 transition-colors">
         {submitting ? "Sending..." : "Send Message"}
       </button>
     </form>
