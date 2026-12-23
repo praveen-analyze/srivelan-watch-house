@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { addressKey, dedupeAddresses } from "@/lib/addresses";
 
 const addressSchema = z.object({
   fullName: z.string().trim().min(2),
@@ -26,7 +27,7 @@ export async function GET() {
   try {
     const db: any = await getDb();
     const addresses = await db.collection("addresses").find({ userId: user.id }).sort({ isDefault: -1, createdAt: -1 }).toArray();
-    return NextResponse.json({ addresses: addresses.map((a: any) => ({ ...a, id: a._id })) });
+    return NextResponse.json({ addresses: dedupeAddresses(addresses).map((a: any) => ({ ...a, id: a._id })) });
   } catch (err) {
     console.error("Addresses GET error:", err);
     return NextResponse.json({ error: "Failed to load addresses" }, { status: 500 });
@@ -47,6 +48,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid address" }, { status: 400 });
     }
     const db: any = await getDb();
+    const existingList: any[] = await db.collection("addresses").find({ userId: user.id }).toArray();
+    const duplicate = existingList.find((a) => addressKey(a) === addressKey(parsed.data));
+    if (duplicate) {
+      return NextResponse.json({ address: { ...duplicate, id: duplicate._id }, duplicate: true });
+    }
     if (parsed.data.isDefault) {
       await db.collection("addresses").updateMany({ userId: user.id }, { $set: { isDefault: false } });
     }

@@ -1,3 +1,4 @@
+import { dedupeAddresses } from "@/lib/addresses";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default async function AccountPage() {
       const byOrder = new Map<string, any[]>();
       for (const it of items as any[]) { const arr = byOrder.get(it.orderId) ?? []; arr.push(it); byOrder.set(it.orderId, arr); }
       orders = orders.map((o: any) => ({ ...o, id: o._id, items: (byOrder.get(o._id) ?? []).map((i: any) => ({ ...i, id: i._id })) }));
-      addresses = addresses.map((a: any) => ({ ...a, id: a._id }));
+      addresses = dedupeAddresses(addresses).map((a: any) => ({ ...a, id: a._id }));
     } catch (e) {
       console.error("Account page DB error:", e);
     }

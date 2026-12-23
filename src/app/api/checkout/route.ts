@@ -8,6 +8,8 @@ import { generateOrderNumber } from "@/lib/order-number";
 import { expireStaleOrders } from "@/lib/inventory";
 import { rateLimit } from "@/lib/rate-limit";
 import { shippingFor } from "@/lib/shipping";
+import { addressKey } from "@/lib/addresses";
+import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId, type RazorpayOrder } from "@/lib/razorpay";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
 
@@ -16,7 +18,7 @@ const MERCHANT_UPI_ID = process.env.UPI_ID || "paytm.s1w0u58@pty";
 const MERCHANT_NAME = process.env.UPI_PAYEE_NAME || "Sree Velan Watch House";
 
 const checkoutSchema = z.object({
-  paymentMethod: z.literal("GPAY"),
+  paymentMethod: z.enum(["GPAY", "RAZORPAY"]),
   upiId: z.string().trim().optional(),
   upiRef: z
     .string()
@@ -268,6 +270,13 @@ export async function POST(req: NextRequest) {
       reservedSoFar.push({ productId, quantity: totalQty });
     }
 
+    // Online payment: create the Razorpay order now (stock is already reserved; any failure rolls it back).
+    let razorpayOrder: RazorpayOrder | null = null;
+    if (payload.paymentMethod === "RAZORPAY") {
+      if (!isRazorpayConfigured()) throw new Error("RAZORPAY_NOT_CONFIGURED");
+      razorpayOrder = await createRazorpayOrder(totalAmount, orderNumber);
+    }
+
     const hasUtr = Boolean(payload.upiRef);
     await db.collection("orders").insertOne({
       _id: orderId,
@@ -287,6 +296,7 @@ export async function POST(req: NextRequest) {
       shippingAddress: payload.shippingAddress,
       trackingNumber: null,
       trackingCourier: null,
+      razorpayOrderId: razorpayOrder?.id ?? null,
       notes: hasUtr ? `GPay UTR (customer supplied, unverified): ${payload.upiRef}` : null,
       createdAt: now,
       updatedAt: now,
@@ -315,6 +325,7 @@ export async function POST(req: NextRequest) {
       method: payload.paymentMethod,
       upiId: payload.upiId || null,
       upiRef: payload.upiRef || null,
+      razorpayOrderId: razorpayOrder?.id ?? null,
       amount: totalAmount,
       currency: "INR",
       status: "PENDING",
@@ -330,7 +341,10 @@ export async function POST(req: NextRequest) {
 
     try {
       if (payload.saveAddress && user) {
-        await db.collection("addresses").insertOne({
+        const savedAlready: any[] = await db.collection("addresses").find({ userId: user.id }).toArray();
+        const thisKey = addressKey(payload.shippingAddress);
+        const alreadySaved = savedAlready.some((a) => addressKey(a) === thisKey);
+        if (!alreadySaved) await db.collection("addresses").insertOne({
           _id: newId(),
           userId: user.id,
           fullName: payload.shippingAddress.fullName,
@@ -341,7 +355,7 @@ export async function POST(req: NextRequest) {
           state: payload.shippingAddress.state,
           postalCode: payload.shippingAddress.postalCode,
           country: payload.shippingAddress.country || "India",
-          isDefault: false,
+          isDefault: savedAlready.length === 0,
           createdAt: now,
           updatedAt: now,
         } as never);
@@ -377,6 +391,9 @@ export async function POST(req: NextRequest) {
       totalAmount,
       upiDeepLink,
       merchantUpiId: MERCHANT_UPI_ID,
+      razorpay: razorpayOrder
+        ? { keyId: razorpayKeyId(), orderId: razorpayOrder.id, amount: razorpayOrder.amount, currency: razorpayOrder.currency }
+        : null,
     });
   } catch (err) {
     console.error("Checkout error:", err);
@@ -386,6 +403,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: `${message.replace("OUT_OF_STOCK:", "")} is out of stock for the requested quantity.` },
         { status: 400 }
+      );
+    }
+    if (message === "RAZORPAY_NOT_CONFIGURED" || message.startsWith("RAZORPAY_ORDER_FAILED")) {
+      return NextResponse.json(
+        { error: "Online payment is unavailable right now. Please try again in a moment." },
+        { status: 502 }
       );
     }
     if (message.startsWith("PRODUCT_NOT_FOUND:")) {

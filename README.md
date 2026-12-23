@@ -16,7 +16,7 @@ Running the seed also removes the old luxury starter products and hides any othe
 ## Setup Instructions
 
 1. **Configure Environment Variables**:
-   Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `MONGODB_DB`, `UPI_ID` (your GPay/UPI ID), `NEXT_PUBLIC_SITE_URL` and optional `GEMINI_API_KEY`. No payment gateway keys are needed.
+   Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `MONGODB_DB`, `UPI_ID` (your GPay/UPI ID), `NEXT_PUBLIC_SITE_URL` and optional `GEMINI_API_KEY`. No payment gateway keys are needed for the default manual GPay flow. To take online payments with automatic order confirmation, also set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and (recommended) `RAZORPAY_WEBHOOK_SECRET`; see `.env.example`.
 
 2. **Seed MongoDB Collections & Indexes**:
    ```bash

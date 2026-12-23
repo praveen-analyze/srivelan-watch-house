@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Crop as CropIcon, RotateCcw, RotateCw, X } from "lucide-react";
 
 type Corner = "nw" | "ne" | "sw" | "se";
+type Edge = "n" | "s" | "e" | "w";
 
 interface NormRect {
   x: number; // 0..1 relative to rotated image width
@@ -13,7 +14,7 @@ interface NormRect {
 }
 
 interface DragState {
-  mode: "move" | Corner;
+  mode: "move" | Corner | Edge;
   startClientX: number;
   startClientY: number;
   startRect: NormRect;
@@ -38,17 +39,18 @@ function clamp(v: number, min: number, max: number) {
 
 function fitRectForAspect(imgW: number, imgH: number, aspect: number | null): NormRect {
   if (!aspect || imgW <= 0 || imgH <= 0) {
-    return { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+    // Free ratio: start with the whole image selected.
+    return { x: 0, y: 0, w: 1, h: 1 };
   }
   const imgAspect = imgW / imgH;
   if (imgAspect > aspect) {
     // Image is wider than target -> constrain width
-    const h = 0.92;
+    const h = 1;
     const w = clamp((h * imgH * aspect) / imgW, MIN_NORM_SIZE, 1);
     return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
   } else {
     // Image is taller than target -> constrain height
-    const w = 0.92;
+    const w = 1;
     const h = clamp((w * imgW) / (imgH * aspect), MIN_NORM_SIZE, 1);
     return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
   }
@@ -82,7 +84,7 @@ export function ImageCropperModal({
   const [rotatedUrl, setRotatedUrl] = useState<string | null>(null);
   const [imgSize, setImgSize] = useState({ w: 0, h: 0 });
   const [aspect, setAspect] = useState<number | null>(defaultAspect);
-  const [crop, setCrop] = useState<NormRect>({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 });
+  const [crop, setCrop] = useState<NormRect>({ x: 0, y: 0, w: 1, h: 1 });
   const [exporting, setExporting] = useState(false);
 
   const buildRotatedCanvas = useCallback(
@@ -185,7 +187,14 @@ export function ImageCropperModal({
     }
   };
 
-  const beginDrag = (e: React.PointerEvent, mode: "move" | Corner) => {
+  const handleOriginalRatio = () => {
+    if (imgSize.w > 0 && imgSize.h > 0) {
+      setAspect(imgSize.w / imgSize.h);
+      setCrop({ x: 0, y: 0, w: 1, h: 1 });
+    }
+  };
+
+  const beginDrag = (e: React.PointerEvent, mode: "move" | Corner | Edge) => {
     e.preventDefault();
     e.stopPropagation();
     const stage = stageRef.current;
@@ -193,6 +202,8 @@ export function ImageCropperModal({
     const rect = stage.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
+    // Dragging a side edge always means a free-form crop.
+    if (mode === "n" || mode === "s" || mode === "e" || mode === "w") setAspect(null);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragRef.current = {
       mode,
@@ -219,6 +230,19 @@ export function ImageCropperModal({
         w: s.w,
         h: s.h,
       });
+      return;
+    }
+
+    if (d.mode === "n" || d.mode === "s" || d.mode === "e" || d.mode === "w") {
+      let left = s.x;
+      let right = s.x + s.w;
+      let top = s.y;
+      let bottom = s.y + s.h;
+      if (d.mode === "w") left = clamp(s.x + dx, 0, right - MIN_NORM_SIZE);
+      if (d.mode === "e") right = clamp(s.x + s.w + dx, left + MIN_NORM_SIZE, 1);
+      if (d.mode === "n") top = clamp(s.y + dy, 0, bottom - MIN_NORM_SIZE);
+      if (d.mode === "s") bottom = clamp(s.y + s.h + dy, top + MIN_NORM_SIZE, 1);
+      setCrop({ x: left, y: top, w: right - left, h: bottom - top });
       return;
     }
 
@@ -355,6 +379,13 @@ export function ImageCropperModal({
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E584F] mr-1">
               Ratio:
             </span>
+            <button
+              type="button"
+              onClick={handleOriginalRatio}
+              className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border bg-white text-[#333333] border-[#DDDDDD] hover:border-[#17140F]"
+            >
+              Original
+            </button>
             {ASPECT_PRESETS.map((p) => {
               const active = aspect === p.value;
               return (
@@ -449,10 +480,10 @@ export function ImageCropperModal({
                 {/* Corner resize handles */}
                 {(
                   [
-                    { corner: "nw", cls: "-top-2 -left-2 cursor-nwse-resize" },
-                    { corner: "ne", cls: "-top-2 -right-2 cursor-nesw-resize" },
-                    { corner: "sw", cls: "-bottom-2 -left-2 cursor-nesw-resize" },
-                    { corner: "se", cls: "-bottom-2 -right-2 cursor-nwse-resize" },
+                    { corner: "nw", cls: "top-0 left-0 cursor-nwse-resize" },
+                    { corner: "ne", cls: "top-0 right-0 cursor-nesw-resize" },
+                    { corner: "sw", cls: "bottom-0 left-0 cursor-nesw-resize" },
+                    { corner: "se", cls: "bottom-0 right-0 cursor-nwse-resize" },
                   ] as const
                 ).map(({ corner, cls }) => (
                   <button
@@ -460,7 +491,25 @@ export function ImageCropperModal({
                     type="button"
                     aria-label={`Resize ${corner}`}
                     onPointerDown={(e) => beginDrag(e, corner)}
-                    className={`absolute ${cls} w-4 h-4 bg-[#D9361A] border-2 border-[#17140F] shadow-sm touch-none`}
+                    className={`absolute ${cls} w-5 h-5 !rounded-sm bg-[#FFCD1F] border-2 border-[#17140F] shadow-sm touch-none`}
+                  />
+                ))}
+
+                {/* Edge resize handles (free-form) */}
+                {(
+                  [
+                    { edge: "n", cls: "top-0 left-1/2 -translate-x-1/2 w-10 h-3 cursor-ns-resize" },
+                    { edge: "s", cls: "bottom-0 left-1/2 -translate-x-1/2 w-10 h-3 cursor-ns-resize" },
+                    { edge: "w", cls: "left-0 top-1/2 -translate-y-1/2 h-10 w-3 cursor-ew-resize" },
+                    { edge: "e", cls: "right-0 top-1/2 -translate-y-1/2 h-10 w-3 cursor-ew-resize" },
+                  ] as const
+                ).map(({ edge, cls }) => (
+                  <button
+                    key={edge}
+                    type="button"
+                    aria-label={`Resize ${edge} edge`}
+                    onPointerDown={(e) => beginDrag(e, edge)}
+                    className={`absolute ${cls} !rounded-sm bg-[#FFCD1F] border-2 border-[#17140F] shadow-sm touch-none`}
                   />
                 ))}
               </div>
@@ -473,7 +522,7 @@ export function ImageCropperModal({
           <div className="text-[11px] text-[#5E584F]">
             {loaded && imgSize.w > 0 ? (
               <span>
-                Output: <strong className="text-[#17140F]">{finalW} × {finalH} px</strong> • Drag box or corners to crop
+                Output: <strong className="text-[#17140F]">{finalW} × {finalH} px</strong> • Drag the box, corners or edges to crop
               </span>
             ) : (
               <span>Adjust your image before uploading</span>

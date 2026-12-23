@@ -1,11 +1,36 @@
 "use client";
 
 import { shippingFor } from "@/lib/shipping";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Lock, ShieldCheck, Smartphone, Tag } from "lucide-react";
+import { CheckCircle2, CreditCard, Lock, ShieldCheck, Smartphone, Tag } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { formatINR, getEffectivePrice } from "@/lib/format";
+
+type RazorpayInfo = { keyId: string; orderId: string; amount: number; currency: string };
+type RazorpayCtor = new (options: Record<string, unknown>) => {
+  open: () => void;
+  on: (event: string, cb: (response: { error?: { description?: string } }) => void) => void;
+};
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as unknown as { Razorpay?: RazorpayCtor }).Razorpay) return resolve(true);
+    const existing = document.querySelector<HTMLScriptElement>("script[data-razorpay]");
+    if (existing) {
+      existing.addEventListener("load", () => resolve(true));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.dataset.razorpay = "true";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function CheckoutPage() {
   const { cart, cartSubtotal, clearCart, showToast } = useStore();
@@ -27,7 +52,9 @@ export default function CheckoutPage() {
     postalCode: "",
     country: "India",
   });
-  const paymentMethod = "GPAY" as const;
+  // Razorpay (online payment) is used whenever the store has set its keys; otherwise manual GPay + UTR.
+  const [razorpayEnabled, setRazorpayEnabled] = useState(false);
+  const paymentMethod: "GPAY" | "RAZORPAY" = razorpayEnabled ? "RAZORPAY" : "GPAY";
   const [upiId, setUpiId] = useState("");
   const [upiRef] = useState("");
   const [couponInput, setCouponInput] = useState("");
@@ -44,10 +71,17 @@ export default function CheckoutPage() {
     paymentMethod: string;
     upiDeepLink?: string | null;
     merchantUpiId?: string | null;
+    razorpay?: RazorpayInfo | null;
   } | null>(null);
+  const [paymentVerified, setPaymentVerified] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const autoOpenedFor = useRef<string | null>(null);
   const [paymentReceived, setPaymentReceived] = useState(false);
   const [confirmUtr, setConfirmUtr] = useState("");
   const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<
+    Array<{ id: string; fullName: string; phone: string; addressLine1: string; addressLine2?: string | null; city: string; state: string; postalCode: string; country?: string }>
+  >([]);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [orderCancelled, setOrderCancelled] = useState(false);
@@ -71,6 +105,7 @@ export default function CheckoutPage() {
       const profile = me?.user ?? null;
       const a = addrData?.addresses?.[0] ?? null;
       setUser(profile);
+      setSavedAddresses(Array.isArray(addrData?.addresses) ? addrData.addresses : []);
 
       const nextAddress = {
         fullName: a?.fullName || profile?.fullName || "",
@@ -128,6 +163,19 @@ export default function CheckoutPage() {
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/checkout/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d?.razorpay) setRazorpayEnabled(true);
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
@@ -141,7 +189,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          paymentMethod: "GPAY",
+          paymentMethod,
           upiId,
           upiRef: /^\d{12}$/.test(upiRef.trim()) ? upiRef.trim() : undefined,
           couponCode: appliedCoupon?.code,
@@ -166,11 +214,13 @@ export default function CheckoutPage() {
       setCompletedOrder({
         orderNumber: data.orderNumber,
         totalAmount: data.totalAmount,
-        paymentMethod: "Google Pay (GPay / UPI)",
+        paymentMethod: data.razorpay ? "Razorpay" : "Google Pay (GPay / UPI)",
         upiDeepLink: data.upiDeepLink ?? null,
         merchantUpiId: data.merchantUpiId ?? null,
+        razorpay: data.razorpay ?? null,
       });
-      showToast(`Order ${data.orderNumber} placed successfully!`);
+      setPaymentVerified(false);
+      showToast(`Order ${data.orderNumber} created. Please complete your payment.`);
       setConfirmUtr(upiRef);
       setPaymentReceived(false);
       setPaymentError(null);
@@ -180,6 +230,66 @@ export default function CheckoutPage() {
       setSubmitting(false);
     }
   };
+
+  const openRazorpay = useCallback(
+    async (order: { orderNumber: string; razorpay: RazorpayInfo }) => {
+      setPaymentError(null);
+      const ready = await loadRazorpayScript();
+      const Razorpay = (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
+      if (!ready || !Razorpay) {
+        setPaymentError("Could not load the payment window. Check your internet connection and tap Pay now again.");
+        return;
+      }
+      setPaying(true);
+      const checkout = new Razorpay({
+        key: order.razorpay.keyId,
+        amount: order.razorpay.amount,
+        currency: order.razorpay.currency,
+        order_id: order.razorpay.orderId,
+        name: "Sree Velan Watch House",
+        description: `Order ${order.orderNumber}`,
+        prefill: { name: address.fullName, email, contact: address.phone },
+        theme: { color: "#FFCD1F" },
+        modal: { ondismiss: () => setPaying(false) },
+        handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          try {
+            const res = await fetch("/api/checkout/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ orderNumber: order.orderNumber, email, ...resp }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              setPaymentError(data.error || "We could not confirm your payment yet.");
+            } else {
+              setPaymentVerified(true);
+              showToast("Payment successful! Your order is confirmed.");
+            }
+          } catch {
+            setPaymentError(
+              "We could not reach the server to confirm your payment. If money was deducted, your order will be confirmed automatically."
+            );
+          } finally {
+            setPaying(false);
+          }
+        },
+      });
+      checkout.on("payment.failed", (r) => {
+        setPaymentError(r?.error?.description || "The payment failed. You can try again.");
+        setPaying(false);
+      });
+      checkout.open();
+    },
+    [address.fullName, address.phone, email, showToast]
+  );
+
+  // Open the payment window as soon as the order has been created.
+  useEffect(() => {
+    if (!completedOrder?.razorpay || paymentVerified) return;
+    if (autoOpenedFor.current === completedOrder.orderNumber) return;
+    autoOpenedFor.current = completedOrder.orderNumber;
+    void openRazorpay({ orderNumber: completedOrder.orderNumber, razorpay: completedOrder.razorpay });
+  }, [completedOrder, paymentVerified, openRazorpay]);
 
   const handleCancelOrder = async () => {
     if (!completedOrder) return;
@@ -246,6 +356,65 @@ export default function CheckoutPage() {
           <Link href="/shop" className="inline-block px-6 py-3 bg-[#17140F] text-white text-xs tracking-[0.18em] uppercase">
             Back to Shop
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (completedOrder?.razorpay && paymentVerified) {
+    return (
+      <div className="bg-white min-h-screen py-16">
+        <div className="max-w-xl mx-auto px-4 border border-[#E7E1D5] bg-[#F6F3EC] p-10 text-center space-y-5">
+          <CheckCircle2 className="w-14 h-14 text-emerald-700 mx-auto" />
+          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">Payment Successful</h1>
+          <p className="text-sm text-[#4F4A42]">
+            Thank you! Your order <strong>{completedOrder.orderNumber}</strong> for{" "}
+            <strong>{formatINR(completedOrder.totalAmount)}</strong> is confirmed. We will pack it and send updates to{" "}
+            <strong>{email}</strong>.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link href="/account" className="px-6 py-3 bg-[#FFCD1F] hover:bg-[#F5B800] text-[#17140F] text-sm font-bold">
+              View my orders
+            </Link>
+            <Link href="/shop" className="px-6 py-3 border-2 border-[#17140F] text-[#17140F] text-sm font-bold">
+              Continue shopping
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (completedOrder?.razorpay) {
+    const rz = completedOrder.razorpay;
+    return (
+      <div className="bg-white min-h-screen py-16">
+        <div className="max-w-xl mx-auto px-4 border border-[#E7E1D5] bg-[#F6F3EC] p-10 text-center space-y-5">
+          <CreditCard className="w-12 h-12 text-[#17140F] mx-auto" />
+          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">Complete Your Payment</h1>
+          <p className="text-sm text-[#4F4A42]">
+            Order <strong>{completedOrder.orderNumber}</strong> for <strong>{formatINR(completedOrder.totalAmount)}</strong> is
+            reserved for 30 minutes. Pay securely with UPI, GPay, PhonePe or card.
+          </p>
+          {paymentError && (
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{paymentError}</p>
+          )}
+          <button
+            type="button"
+            disabled={paying || cancelling}
+            onClick={() => void openRazorpay({ orderNumber: completedOrder.orderNumber, razorpay: rz })}
+            className="w-full py-3.5 bg-[#FFCD1F] hover:bg-[#F5B800] disabled:opacity-50 text-[#17140F] text-base font-bold"
+          >
+            {paying ? "Waiting for payment..." : `Pay ${formatINR(completedOrder.totalAmount)} now`}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCancelOrder()}
+            disabled={cancelling || paying}
+            className="w-full py-3 border border-[#17140F] text-[#17140F] bg-white text-sm font-semibold disabled:opacity-50"
+          >
+            {cancelling ? "Cancelling..." : "Cancel Order"}
+          </button>
         </div>
       </div>
     );
@@ -404,6 +573,50 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
+                {savedAddresses.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-[#17140F]">Deliver to a saved address</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {savedAddresses.map((a) => {
+                        const active =
+                          address.addressLine1 === a.addressLine1 &&
+                          address.postalCode === a.postalCode &&
+                          address.fullName === a.fullName;
+                        return (
+                          <button
+                            key={a.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              setAddress({
+                                fullName: a.fullName,
+                                phone: a.phone,
+                                addressLine1: a.addressLine1,
+                                addressLine2: a.addressLine2 || "",
+                                city: a.city,
+                                state: a.state,
+                                postalCode: a.postalCode,
+                                country: a.country || "India",
+                              });
+                              showToast("Address selected");
+                            }}
+                            className={`rounded-2xl border-2 p-3 text-left text-xs leading-relaxed transition-colors ${
+                              active ? "border-[#17140F] bg-[#FFF6D6]" : "border-[#E7E1D5] bg-white hover:border-[#17140F]"
+                            }`}
+                          >
+                            <span className="block text-sm font-semibold text-[#17140F]">{a.fullName}</span>
+                            <span className="block text-[#4F4A42]">
+                              {a.addressLine1}{a.addressLine2 ? `, ${a.addressLine2}` : ""}, {a.city}, {a.state} {a.postalCode}
+                            </span>
+                            <span className="block text-[#7D776D]">{a.phone}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-[#5E584F]">Or enter a different address below.</p>
+                  </div>
+                )}
+
                 {express && !detailsOpen && (
                   <div className="bg-[#F6F3EC] border border-[#E7E1D5] p-4 text-xs space-y-1">
                     <p className="font-semibold text-[#17140F]">
@@ -525,6 +738,19 @@ export default function CheckoutPage() {
                   {express ? "GPay Payment" : "2. Payment Method"}
                 </h2>
 
+                {razorpayEnabled && (
+                  <div className="p-4 border-2 border-[#17140F] bg-[#FFF6D6] flex items-start gap-3">
+                    <CreditCard className="w-5 h-5 text-[#17140F] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#17140F]">Pay online (UPI, GPay, PhonePe, cards)</p>
+                      <p className="text-xs text-[#5E584F] mt-0.5">
+                        A secure Razorpay window opens after you confirm. Your order is confirmed automatically as soon as the payment goes through.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!razorpayEnabled && (
                 <div className="p-4 border border-[#17140F] bg-[#F6F3EC] flex items-start gap-3">
                   <Smartphone className="w-5 h-5 text-[#D9361A] shrink-0 mt-0.5" />
                   <div>
@@ -539,6 +765,7 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                 </div>
+                )}
 
                 {paymentMethod === "GPAY" && (
                   <div className="p-4 bg-[#F6F3EC] border border-[#D9361A]/40 space-y-3 text-xs">
@@ -660,6 +887,8 @@ export default function CheckoutPage() {
                 >
                   {submitting
                     ? "Processing Order..."
+                    : razorpayEnabled
+                    ? `Pay ${formatINR(grandTotal)} securely`
                     : express
                     ? `Pay ${formatINR(grandTotal)} with GPay`
                     : `Confirm GPay Order (${formatINR(grandTotal)})`}

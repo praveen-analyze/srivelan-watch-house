@@ -71,7 +71,7 @@ export function ImageUploader({
   onChange,
   compact = false,
   placeholder = "Or paste image path (optional)",
-  defaultAspect = 1,
+  defaultAspect = null,
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
