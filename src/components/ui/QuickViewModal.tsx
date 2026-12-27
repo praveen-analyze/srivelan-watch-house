@@ -43,24 +43,24 @@ export function QuickViewModal() {
     >
       <div
         data-closing={closing}
-        className="m-pop relative w-full max-w-3xl bg-white border border-[#E7E1D5] shadow-[0_32px_64px_rgba(7,18,36,0.28)] grid grid-cols-1 md:grid-cols-2 overflow-hidden"
+        className="m-pop relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-[24px] border border-[#E4DED2] shadow-[0_32px_64px_rgba(17,16,14,0.28)] grid grid-cols-1 md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => setQuickViewProduct(null)}
           aria-label="Close quick view"
-          className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center bg-white border border-[#E7E1D5] hover:border-[#17140F]"
+          className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center bg-white/95 border border-[#E4DED2] hover:border-[#11100E] shadow-xs"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="relative aspect-square bg-[#F1EDE3]">
+        <div className="relative aspect-[3/4] bg-[#F2EFE8]">
           <Image
             src={primaryImage}
             alt={selectedColor ? `${p.name} — ${selectedColor.colorName}` : p.name}
             fill
-            className="object-cover"
+            className="object-contain"
             sizes="(max-width: 768px) 100vw, 400px"
             unoptimized={isDynamicImage(primaryImage)}
             placeholder={isDynamicImage(primaryImage) ? "empty" : "blur"}
@@ -164,30 +164,30 @@ export function QuickViewModal() {
                   addToCart(p, 1, selectedColor);
                   setQuickViewProduct(null);
                 }}
-                className="flex-1 bg-[#17140F] hover:bg-[#2E2924] disabled:bg-[#AAAAAA] text-white text-xs font-semibold tracking-[0.16em] uppercase py-3.5 flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-h-[48px] rounded-full bg-[#11100E] hover:bg-[#FFC815] hover:text-[#11100E] disabled:bg-[#AAAAAA] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
-                <ShoppingBag className="w-4 h-4 text-[#FFFFFF]" />
-                {p.stock > 0 ? "Add to Bag" : "Out of Stock"}
+                <ShoppingBag className="w-4 h-4" />
+                {p.stock > 0 ? "Add to bag" : "Out of stock"}
               </button>
               <button
                 type="button"
                 onClick={() => toggleWishlist(p.id, p.name)}
                 aria-label="Toggle wishlist"
-                className="w-12 border border-[#E7E1D5] hover:border-[#17140F] flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-full border border-[#E4DED2] hover:border-[#11100E] flex items-center justify-center transition-colors"
               >
                 <Heart
-                  className="w-4 h-4"
-                  fill={wishlisted ? "#17140F" : "none"}
-                  color="#17140F"
+                  className="w-[18px] h-[18px]"
+                  fill={wishlisted ? "#D63318" : "none"}
+                  stroke={wishlisted ? "#D63318" : "#11100E"}
                 />
               </button>
             </div>
             <Link
               href={`/watches/${p.slug}`}
               onClick={() => setQuickViewProduct(null)}
-              className="block text-center text-xs font-semibold uppercase tracking-[0.16em] text-[#17140F] hover:text-[#635D54] pt-1"
+              className="block text-center text-sm font-semibold text-[#11100E] underline underline-offset-4 decoration-[#FFC815] decoration-2 hover:decoration-[#11100E] pt-1"
             >
-              View Full Specifications →
+              View full details
             </Link>
           </div>
         </div>

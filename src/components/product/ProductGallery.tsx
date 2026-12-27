@@ -59,7 +59,7 @@ export function ProductGallery({
     <div className="space-y-4">
       <ViewTransition name={viewName} share="morph" default="none">
       <div
-        className="relative aspect-square bg-[#F6F3EC] border border-[#E7E1D5] overflow-hidden cursor-zoom-in"
+        className="relative aspect-[3/4] bg-[#F6F3EC] border border-[#E7E1D5] overflow-hidden cursor-zoom-in"
         onMouseEnter={() => setZoomActive(true)}
         onMouseLeave={() => setZoomActive(false)}
         onMouseMove={handleMouseMove}
@@ -78,7 +78,7 @@ export function ProductGallery({
           style={{
             transformOrigin: `${origin.x}% ${origin.y}%`,
           }}
-          className={`object-cover transition-transform duration-300 ${
+          className={`object-contain transition-transform duration-300 ${
             zoomActive ? "scale-150" : "scale-100"
           }`}
         />
@@ -98,7 +98,7 @@ export function ProductGallery({
               onClick={() => {
                 setSelection({ token: activeToken, idx });
               }}
-              className={`relative aspect-square bg-[#F6F3EC] border overflow-hidden transition-colors ${
+              className={`relative aspect-[3/4] bg-[#F6F3EC] border overflow-hidden transition-colors ${
                 !showOverride && idx === effectiveIdx
                   ? "border-[#17140F] ring-1 ring-[#17140F]"
                   : "border-[#E7E1D5] hover:border-[#D9361A]"
@@ -110,7 +110,7 @@ export function ProductGallery({
                 fill
                 unoptimized={isDynamicImage(img.url)}
                 sizes="120px"
-                className="object-cover"
+                className="object-contain"
               />
             </button>
           ))}

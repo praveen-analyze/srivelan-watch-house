@@ -1,0 +1,295 @@
+import nodemailer from "nodemailer";
+
+/**
+ * Gmail SMTP email helper for sending order confirmation emails once payment is verified (PAID).
+ *
+ * Configure in .env.local (or hosting environment variables):
+ *   GMAIL_USER          - Your Gmail address (e.g. "storename@gmail.com")
+ *   GMAIL_APP_PASSWORD  - 16-character Google App Password (NOT your regular Gmail password)
+ *                         Create at: Google Account > Security > 2-Step Verification > App passwords
+ *   EMAIL_FROM_NAME     - Optional sender display name (defaults to "Sree Velan Watch House")
+ */
+
+export interface OrderEmailItem {
+  productName: string;
+  colorName?: string | null;
+  quantity: number;
+  unitPrice?: number;
+  totalPrice?: number;
+}
+
+export interface OrderConfirmedEmailData {
+  to: string;
+  orderNumber: string;
+  customerName: string;
+  totalAmount: number;
+  subtotal?: number;
+  discountAmount?: number;
+  shippingAmount?: number;
+  couponCode?: string | null;
+  paymentMethod?: string | null;
+  upiRef?: string | null;
+  items: OrderEmailItem[];
+  shippingAddress?: {
+    fullName?: string;
+    phone?: string;
+    addressLine1?: string;
+    addressLine2?: string | null;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+  } | null;
+}
+
+export type EmailSendResult =
+  | { ok: true; messageId: string }
+  | { ok: false; skipped?: boolean; error: string };
+
+function getGmailCredentials() {
+  const user = process.env.GMAIL_USER?.trim() || "";
+  // Google displays App Passwords grouped in 4s with spaces; strip whitespace safely.
+  const pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "").trim();
+  const fromName = process.env.EMAIL_FROM_NAME?.trim() || "Sree Velan Watch House";
+  return { user, pass, fromName };
+}
+
+export function isEmailConfigured(): boolean {
+  const { user, pass } = getGmailCredentials();
+  return Boolean(user && pass);
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatINR(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return `₹${safe.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
+  const addr = data.shippingAddress;
+  const addressLines = addr
+    ? [
+        addr.fullName,
+        addr.addressLine1,
+        addr.addressLine2,
+        [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", "),
+        addr.country || "India",
+        addr.phone ? `Phone: ${addr.phone}` : null,
+      ]
+        .filter((line): line is string => Boolean(line && line.trim()))
+        .map((line) => escapeHtml(line))
+        .join("<br />")
+    : "";
+
+  const itemRows = data.items
+    .map((item) => {
+      const title = item.colorName
+        ? `${escapeHtml(item.productName)} (${escapeHtml(item.colorName)})`
+        : escapeHtml(item.productName);
+      const lineTotal =
+        typeof item.totalPrice === "number"
+          ? formatINR(item.totalPrice)
+          : typeof item.unitPrice === "number"
+          ? formatINR(item.unitPrice * item.quantity)
+          : "—";
+      return `
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #E7E1D5;font-size:14px;color:#17140F;">
+            ${title}
+            <div style="font-size:12px;color:#6E685F;margin-top:2px;">Qty: ${Number(item.quantity) || 1}</div>
+          </td>
+          <td style="padding:10px 0;border-bottom:1px solid #E7E1D5;font-size:14px;color:#17140F;text-align:right;font-weight:600;white-space:nowrap;">
+            ${lineTotal}
+          </td>
+        </tr>`;
+    })
+    .join("");
+
+  const paymentMethodLabel = data.paymentMethod === "GPAY" ? "Google Pay / UPI" : data.paymentMethod === "UPI" ? "UPI QR & Apps" : escapeHtml(data.paymentMethod || "UPI");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Order Confirmed - ${escapeHtml(data.orderNumber)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F6F3EC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#17140F;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F6F3EC;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#FFFFFF;border:1px solid #E7E1D5;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#17140F;padding:24px 28px;">
+              <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#FFCD1F;font-weight:700;">
+                Payment Received &bull; Order Confirmed
+              </div>
+              <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;color:#FFFFFF;font-weight:700;">
+                ${escapeHtml(storeName)}
+              </h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
+                Hi <strong>${escapeHtml(data.customerName)}</strong>,
+              </p>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4F4A42;">
+                Great news! We have received and verified your payment. Your order is now <strong>confirmed</strong> and being prepared for dispatch.
+              </p>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F6F3EC;border:1px solid #E7E1D5;border-radius:12px;margin-bottom:22px;">
+                <tr>
+                  <td style="padding:14px 16px;font-size:13px;color:#4F4A42;">
+                    <div style="margin-bottom:4px;"><strong>Order ID:</strong> ${escapeHtml(data.orderNumber)}</div>
+                    <div style="margin-bottom:4px;"><strong>Payment Method:</strong> ${paymentMethodLabel}</div>
+                    ${data.upiRef ? `<div style="margin-bottom:4px;"><strong>UPI Reference (UTR):</strong> <span style="font-family:monospace;">${escapeHtml(data.upiRef)}</span></div>` : ""}
+                    <div><strong>Status:</strong> <span style="color:#047857;font-weight:700;">PAID &amp; CONFIRMED</span></div>
+                  </td>
+                </tr>
+              </table>
+
+              <h2 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:#4F4A42;">
+                Order Summary
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:16px;">
+                ${itemRows}
+              </table>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;color:#4F4A42;margin-bottom:24px;">
+                ${
+                  typeof data.subtotal === "number" && data.subtotal > 0
+                    ? `<tr><td style="padding:3px 0;">Subtotal</td><td style="padding:3px 0;text-align:right;">${formatINR(data.subtotal)}</td></tr>`
+                    : ""
+                }
+                ${
+                  typeof data.discountAmount === "number" && data.discountAmount > 0
+                    ? `<tr><td style="padding:3px 0;color:#047857;">Discount${data.couponCode ? ` (${escapeHtml(data.couponCode)})` : ""}</td><td style="padding:3px 0;text-align:right;color:#047857;">-${formatINR(data.discountAmount)}</td></tr>`
+                    : ""
+                }
+                ${
+                  typeof data.shippingAmount === "number"
+                    ? `<tr><td style="padding:3px 0;">Insured Shipping</td><td style="padding:3px 0;text-align:right;">${data.shippingAmount === 0 ? "Complimentary" : formatINR(data.shippingAmount)}</td></tr>`
+                    : ""
+                }
+                <tr>
+                  <td style="padding:10px 0 0;border-top:1px solid #E7E1D5;font-size:16px;font-weight:700;color:#17140F;">Total Paid</td>
+                  <td style="padding:10px 0 0;border-top:1px solid #E7E1D5;font-size:16px;font-weight:700;color:#17140F;text-align:right;">${formatINR(data.totalAmount)}</td>
+                </tr>
+              </table>
+
+              ${
+                addressLines
+                  ? `<div style="margin-bottom:22px;">
+                      <h2 style="margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:#4F4A42;">
+                        Delivery Address
+                      </h2>
+                      <p style="margin:0;font-size:13px;line-height:1.6;color:#4F4A42;">
+                        ${addressLines}
+                      </p>
+                    </div>`
+                  : ""
+              }
+
+              <div style="background-color:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;color:#78350F;margin-bottom:20px;">
+                Your watch will be carefully inspected, packed, and dispatched within <strong>1&ndash;2 business days</strong>.
+              </div>
+
+              ${
+                siteUrl
+                  ? `<p style="margin:0;text-align:center;">
+                      <a href="${escapeHtml(siteUrl)}/account" style="display:inline-block;padding:11px 24px;background-color:#FFCD1F;color:#17140F;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">
+                        View My Orders
+                      </a>
+                    </p>`
+                  : ""
+              }
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color:#F6F3EC;border-top:1px solid #E7E1D5;padding:16px 28px;text-align:center;font-size:12px;color:#6E685F;">
+              Thank you for shopping with ${escapeHtml(storeName)}. Reply to this email if you have any questions about your order.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function buildText(data: OrderConfirmedEmailData, storeName: string): string {
+  const lines = [
+    `${storeName} - Order Confirmed (Payment Received)`,
+    "",
+    `Hi ${data.customerName},`,
+    "",
+    "We have received and verified your payment. Your order is now confirmed and being prepared for dispatch.",
+    "",
+    `Order ID: ${data.orderNumber}`,
+    `Status: PAID & CONFIRMED`,
+    ...(data.upiRef ? [`UPI Reference (UTR): ${data.upiRef}`] : []),
+    `Total Paid: ${formatINR(data.totalAmount)}`,
+    "",
+    "Items:",
+    ...data.items.map(
+      (i) =>
+        `- ${i.productName}${i.colorName ? ` (${i.colorName})` : ""} x ${i.quantity}` +
+        (typeof i.totalPrice === "number" ? ` - ${formatINR(i.totalPrice)}` : "")
+    ),
+    "",
+    "Your watch will be packed and dispatched within 1-2 business days.",
+    "",
+    `Thank you for shopping with ${storeName}.`,
+  ];
+  return lines.join("\n");
+}
+
+export async function sendOrderConfirmedEmail(
+  data: OrderConfirmedEmailData
+): Promise<EmailSendResult> {
+  const { user, pass, fromName } = getGmailCredentials();
+  if (!user || !pass) {
+    return {
+      ok: false,
+      skipped: true,
+      error: "Gmail SMTP not configured (set GMAIL_USER and GMAIL_APP_PASSWORD in .env.local).",
+    };
+  }
+  if (!data.to || !data.to.includes("@")) {
+    return { ok: false, skipped: true, error: "Customer email address is missing." };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user, pass },
+    });
+
+    const info = await transporter.sendMail({
+      from: `"${fromName.replace(/"/g, "")}" <${user}>`,
+      to: data.to,
+      subject: `Order Confirmed: ${data.orderNumber} – Payment Received | ${fromName}`,
+      text: buildText(data, fromName),
+      html: buildHtml(data, fromName),
+    });
+
+    return { ok: true, messageId: info.messageId };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to send email";
+    console.error("Gmail confirmation email error:", err);
+    return { ok: false, error: message };
+  }
+}

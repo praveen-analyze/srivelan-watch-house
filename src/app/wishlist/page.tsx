@@ -23,32 +23,37 @@ export default function WishlistPage() {
   }, [wishlistIds]);
 
   return (
-    <div className="bg-white min-h-screen py-12">
-      <div className="atelier-container">
-        <div className="pb-6 border-b border-[#E7E1D5] mb-8">
-          <h1 className="font-editorial text-4xl font-medium text-[#17140F]">
-            Saved Wishlist
+    <div className="bg-white min-h-screen">
+      <div className="bg-[#F5F2EB] border-b border-[#E5DFD3] py-10 sm:py-14">
+        <div className="atelier-container">
+          <h1 className="font-editorial text-3xl sm:text-5xl text-[#17140F]">
+            Saved watches
           </h1>
+          <p className="text-sm sm:text-base text-[#524C43] mt-2">
+            Watches you saved for later.
+          </p>
         </div>
+      </div>
 
+      <div className="atelier-container py-10 sm:py-12">
         {loading ? (
-          <p className="text-sm text-[#5E584F]">Loading saved watches...</p>
+          <p className="text-sm text-[#524C43]">Loading saved watches...</p>
         ) : products.length === 0 ? (
-          <div className="border border-[#E7E1D5] bg-[#F6F3EC] p-12 text-center space-y-4">
-            <Heart className="w-8 h-8 text-[#D9361A] mx-auto" />
-            <h2 className="font-editorial text-2xl">No Saved Watches Yet</h2>
-            <p className="text-xs text-[#5E584F]">
-              Tap the heart icon on any watch to save it here.
+          <div className="rounded-2xl border border-[#E5DFD3] bg-[#F5F2EB] p-12 text-center space-y-4">
+            <Heart className="w-8 h-8 text-[#C83217] mx-auto" />
+            <h2 className="font-editorial text-2xl text-[#17140F]">No saved watches yet</h2>
+            <p className="text-sm text-[#524C43]">
+              Tap the heart icon on any watch to keep it here.
             </p>
             <Link
               href="/shop"
-              className="inline-block px-6 py-3 bg-[#17140F] text-white text-xs uppercase tracking-widest"
+              className="inline-block px-7 py-3 bg-[#17140F] text-white text-sm font-semibold hover:bg-[#2E2924] transition-colors"
             >
-              Explore Catalog
+              Browse watches
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">
             {products.map((p) => (
               <WatchCard key={p.id} product={p} />
             ))}

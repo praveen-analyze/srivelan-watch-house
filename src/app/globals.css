@@ -1,23 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #17140F;
-  --surface-ivory: #F6F3EC;
-  --surface-pedestal: #F1EDE3;
-  --navy: #17140F;
-  --navy-deep: #17140F;
-  --ink-secondary: #4F4A42;
-  --gold: #D9361A;
+  /* Core Horology Counter Palette (Impeccable world tokens) */
+  --canvas: #FAF9F6;
+  --surface: #FFFFFF;
+  --pedestal: #F2EFE8;
+  --ink: #11100E;
+  --ink-muted: #514B42;
+  --hairline: #E4DED2;
+  --accent: #FFC815;
+  --accent-deep: #EBB300;
+  --signal: #D63318;
+
+  /* Compatibility aliases used by existing components */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --surface-ivory: var(--pedestal);
+  --surface-pedestal: var(--pedestal);
+  --navy: var(--ink);
+  --navy-deep: var(--ink);
+  --ink-secondary: var(--ink-muted);
+  --gold: var(--signal);
   --gold-bright: #FFFFFF;
   --gold-ink: #635D54;
-  --border: #E7E1D5;
-  --sun: #FFCD1F;
-  --sun-deep: #F5B800;
-  --vermilion: #D9361A;
-  --radius-card: 16px;
+  --border: var(--hairline);
+  --sun: var(--accent);
+  --sun-deep: var(--accent-deep);
+  --vermilion: var(--signal);
+
+  --radius-card: 18px;
   --radius-field: 12px;
-  --ease-atelier: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-quick: cubic-bezier(0.32, 0, 0.67, 0);
 }
 
 @theme inline {
@@ -41,40 +55,48 @@
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background-color: var(--sun);
-  color: var(--navy);
+  background-color: var(--accent);
+  color: var(--ink);
 }
 
-:focus-visible {
-  outline: 3px solid var(--navy);
-  outline-offset: 2px;
-  border-radius: 6px;
+@layer base {
+  :focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
-input, textarea, select { caret-color: var(--vermilion); accent-color: var(--navy); }
+input,
+textarea,
+select {
+  caret-color: var(--signal);
+  accent-color: var(--ink);
+}
 
 h1,
 h2,
 h3,
 .font-editorial {
-  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
+  font-family: var(--font-bodoni), ui-sans-serif, system-ui, sans-serif;
   text-wrap: balance;
   font-weight: 800;
-  letter-spacing: -0.025em;
-  font-variation-settings: "wdth" 92;
+  letter-spacing: -0.03em;
 }
 
 p {
@@ -90,20 +112,20 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined atelier scrollbar */
+/* Themed scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--surface-ivory);
+  background: var(--pedestal);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CFC7B8;
+  background: #C9C1B1;
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--navy);
+  background: var(--ink);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -114,160 +136,163 @@ p {
   scrollbar-width: none;
 }
 
-/* Consistent alignment container */
+/* Mobile-first responsive container */
 .atelier-container {
-  max-width: 1360px;
+  width: 100%;
+  max-width: 1380px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
 }
 
 @media (min-width: 640px) {
   .atelier-container {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: max(1.75rem, env(safe-area-inset-left));
+    padding-right: max(1.75rem, env(safe-area-inset-right));
   }
 }
 
-/* Storefront helpers */
+@media (min-width: 1024px) {
+  .atelier-container {
+    padding-left: 2.25rem;
+    padding-right: 2.25rem;
+  }
+}
+
+/* Fluid heading scale */
 .section-title {
   font-family: var(--font-bodoni), ui-sans-serif, system-ui, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  font-variation-settings: "wdth" 90;
-  font-size: 1.75rem;
-  line-height: 1.05;
-  color: #17140F;
+  letter-spacing: -0.032em;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  line-height: 1.04;
+  color: var(--ink);
 }
-@media (min-width: 640px) {
-  .section-title { font-size: 2.5rem; }
-}
+
 .section-sub {
-  font-size: 0.95rem;
-  color: #5E584F;
-  margin-top: 0.4rem;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  color: var(--ink-muted);
+  margin-top: 0.5rem;
+  max-width: 58ch;
+  line-height: 1.5;
 }
 
-@layer base {
-/* ---- Shape language: rounded cards, soft fields, pill controls ---- */
-button, [role="button"] { border-radius: 999px; }
-input, textarea, select { border-radius: var(--radius-field); }
-input[type="checkbox"] { border-radius: 4px; }
-input[type="radio"] { border-radius: 999px; }
-[class*="border-[#E7E1D5]"]:not(button):not(input):not(select):not(textarea):not(a):not(li):not(tr):not(td):not(th):not(span),
-[class*="bg-[#F6F3EC]"]:not(button):not(input):not(a):not(span):not(tr):not(td),
-[class*="bg-[#F1EDE3]"]:not(button):not(span) {
-  border-radius: var(--radius-card);
+/* Interactive motion layer */
+@keyframes m-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-a[class*="px-"][class*="py-"] { border-radius: 999px; }
-/* Dividers drawn as one-sided borders stay square */
-[class*="border-b"][class*="border-[#E7E1D5]"],
-[class*="border-t"][class*="border-[#E7E1D5]"] { border-radius: 0; }
-/* Table wrappers and lists keep their content clipped to the rounded edge */
-div[class*="border-[#E7E1D5]"][class*="overflow-"] { border-radius: var(--radius-card); }
-
+@keyframes m-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
-
-@layer components {
-/* Price tag: the store signature. A punched hole on the left edge. */
-.price-tag {
-  border-radius: 14px 10px 10px 14px !important;
-  padding-left: 2.1rem;
+@keyframes m-slide-from-right {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
-.price-tag::before {
-  content: "";
-  position: absolute;
-  left: 0.8rem;
-  top: 50%;
-  width: 0.6rem;
-  height: 0.6rem;
-  margin-top: -0.3rem;
-  border-radius: 999px;
-  background: var(--tag-hole, #fff);
-  box-shadow: inset 0 1px 2px rgba(23, 20, 15, 0.35);
+@keyframes m-slide-to-right {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(32px); opacity: 0; }
 }
+@keyframes m-slide-from-left {
+  from { transform: translateX(-32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes m-slide-to-left {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(-32px); opacity: 0; }
 }
-.marquee-track { animation: marquee 28s linear infinite; width: max-content; }
-@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
-
-/* Press feedback on buttons */
-button:not(:disabled) {
-  transition: transform 0.12s var(--ease-atelier), background-color 0.2s, color 0.2s, border-color 0.2s;
+@keyframes m-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
-button:not(:disabled):active {
-  transform: scale(0.96);
+@keyframes m-rise {
+  from { transform: translateY(14px) scale(0.985); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes m-sink {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(10px) scale(0.985); opacity: 0; }
+}
+@keyframes m-zoom-settle {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+@keyframes m-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
-/* Reduced motion: no animation or smooth scrolling; state changes still apply instantly */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+.m-backdrop { animation: m-fade 0.22s ease-out both; }
+.m-backdrop[data-closing="true"] { animation: m-fade-out 0.18s ease-in both; pointer-events: none; }
+.m-drawer-r { animation: m-slide-from-right 0.32s var(--ease-out-expo) both; }
+.m-drawer-r[data-closing="true"] { animation: m-slide-to-right 0.2s var(--ease-in-quick) both; pointer-events: none; }
+.m-drawer-l { animation: m-slide-from-left 0.32s var(--ease-out-expo) both; }
+.m-drawer-l[data-closing="true"] { animation: m-slide-to-left 0.2s var(--ease-in-quick) both; pointer-events: none; }
+.m-sheet { animation: m-sheet-up 0.32s var(--ease-out-expo) both; }
+.m-pop { animation: m-rise 0.3s var(--ease-out-expo) both; }
+.m-pop[data-closing="true"] { animation: m-sink 0.18s var(--ease-in-quick) both; pointer-events: none; }
+.m-bump { animation: m-bump 0.35s var(--ease-out-expo) both; }
+
+/* Single focal hero zoom-settle */
+.hero-slide[data-active="true"] img {
+  animation: m-zoom-settle 6.5s var(--ease-out-expo) both;
+}
+.hero-progress-fill {
+  transform-origin: left center;
+  animation: hero-progress 6.5s linear both;
+}
+.hero-progress-fill[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Tab switch grid transition */
+.m-grid-in > * {
+  animation: m-rise 0.32s var(--ease-out-expo) both;
+}
+.m-grid-in > *:nth-child(2) { animation-delay: 0.035s; }
+.m-grid-in > *:nth-child(3) { animation-delay: 0.07s; }
+.m-grid-in > *:nth-child(4) { animation-delay: 0.105s; }
+.m-grid-in > *:nth-child(5) { animation-delay: 0.14s; }
+.m-grid-in > *:nth-child(6) { animation-delay: 0.175s; }
+
+/* Hover lift happens on child media/surface — pointer target never slides away */
+@media (hover: hover) {
+  .watch-card:hover .watch-card-media {
+    transform: scale(1.035);
+  }
+  .watch-card:hover .watch-card-quick {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tile-card:hover .tile-card-media {
+    transform: scale(1.045);
   }
 }
 
-/* Overlay entrances, same motion language as lib/motion.ts (ease-out, ~350ms) */
-:root {
-  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+/* Coarse pointers (phones/tablets): ensure comfortable press feedback */
+@media (pointer: coarse) {
+  button:not(:disabled):active,
+  a:active {
+    opacity: 0.88;
+  }
 }
-@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes m-slide-from-right { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes m-slide-from-left { from { transform: translateX(-32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes m-rise { from { transform: translateY(16px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
-.m-backdrop { animation: m-fade 0.25s ease-out both; }
-.m-drawer-r { animation: m-slide-from-right 0.35s var(--m-ease-out) both; }
-.m-drawer-l { animation: m-slide-from-left 0.35s var(--m-ease-out) both; }
-.m-pop { animation: m-rise 0.35s var(--m-ease-out) both; }
 
-/* Hero intro, CSS only so it plays on first paint with no JavaScript:
-   headline words rise out of a mask, then the copy and buttons follow, while the photo settles from a slow zoom.
-   It replays each time a slide becomes active. Timings mirror lib/motion.ts. */
-@keyframes m-word-rise { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes m-fade-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes m-zoom-settle { from { transform: scale(1.1); } to { transform: scale(1); } }
-.hero-slide[data-active="true"] .hero-word {
-  animation: m-word-rise 0.8s var(--m-ease-out) both;
-  animation-delay: calc(0.1s + var(--i, 0) * 0.07s);
+/* Tactile press feedback */
+button:not(:disabled) {
+  transition: transform 0.12s var(--ease-out-expo), background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.18s;
 }
-.hero-slide[data-active="true"] .hero-item {
-  animation: m-fade-up 0.6s var(--m-ease-out) both;
-  animation-delay: calc(0.45s + var(--i, 0) * 0.1s);
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
-.hero-slide[data-active="true"] img { animation: m-zoom-settle 7s ease-out both; }
 
-/* Cart badge pop when the count changes (feedback for "added") */
-@keyframes m-bump { from { transform: scale(1.7); } to { transform: scale(1); } }
-.m-bump { animation: m-bump 0.35s var(--m-ease-out) both; }
-
-/* Tab change: the new set of watches slides in. Applied only after the visitor switches tabs. */
-.m-grid-in > * { animation: m-rise 0.35s var(--m-ease-out) both; }
-.m-grid-in > *:nth-child(2) { animation-delay: 0.04s; }
-.m-grid-in > *:nth-child(3) { animation-delay: 0.08s; }
-.m-grid-in > *:nth-child(4) { animation-delay: 0.12s; }
-.m-grid-in > *:nth-child(5) { animation-delay: 0.16s; }
-.m-grid-in > *:nth-child(6) { animation-delay: 0.2s; }
-.m-grid-in > *:nth-child(7) { animation-delay: 0.24s; }
-.m-grid-in > *:nth-child(8) { animation-delay: 0.28s; }
-
-/* Overlay exits: faster than the entrances (~220ms) and ease-in, so closing never makes anyone wait. */
-@keyframes m-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes m-slide-to-right { from { transform: none; opacity: 1; } to { transform: translateX(32px); opacity: 0; } }
-@keyframes m-slide-to-left { from { transform: none; opacity: 1; } to { transform: translateX(-32px); opacity: 0; } }
-@keyframes m-sink { from { transform: none; opacity: 1; } to { transform: translateY(12px) scale(0.98); opacity: 0; } }
-.m-backdrop[data-closing="true"] { animation: m-fade-out 0.2s ease-in both; pointer-events: none; }
-.m-drawer-r[data-closing="true"] { animation: m-slide-to-right 0.22s cubic-bezier(0.32, 0, 0.67, 0) both; pointer-events: none; }
-.m-drawer-l[data-closing="true"] { animation: m-slide-to-left 0.22s cubic-bezier(0.32, 0, 0.67, 0) both; pointer-events: none; }
-.m-pop[data-closing="true"] { animation: m-sink 0.2s cubic-bezier(0.32, 0, 0.67, 0) both; pointer-events: none; }
-
-/* Reading-progress line under the header. Pure CSS (scroll-driven animation); browsers without
-   support simply don't show it. Hidden for reduced motion. */
+/* Scroll reading progress line under sticky header */
 .scroll-progress { display: none; }
 @supports (animation-timeline: scroll()) {
   .scroll-progress {
@@ -277,29 +302,46 @@ button:not(:disabled):active {
     right: 0;
     bottom: -1px;
     height: 2px;
-    background: #17140F;
+    background: var(--accent);
     transform-origin: left center;
     transform: scaleX(0);
     animation: m-progress linear both;
     animation-timeline: scroll(root block);
   }
 }
-@keyframes m-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) { .scroll-progress { display: none !important; } }
+@keyframes m-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 
-/* Shared-element morph: a watch photo glides from its card to the product page. */
-::view-transition-group(.morph) { animation-duration: 400ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+/* Native accordion chevron animation */
+details summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* View transitions */
+::view-transition-group(.morph) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* Intentional reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; }
-}
-
-/* Button and link labels read as plain sentence text, not tracked small caps (easier to read, friendlier). */
-button.uppercase, a.uppercase, [role="button"].uppercase {
-  text-transform: none;
-  letter-spacing: 0;
-}
-button[class*="text-[11px]"], a[class*="text-[11px]"],
-button[class*="text-[10px]"], a[class*="text-[10px]"],
-button[class*="text-xs"], a[class*="text-xs"] {
-  font-size: 0.875rem;
+  html { scroll-behavior: auto; }
+  .scroll-progress,
+  .hero-progress-fill,
+  .hero-slide[data-active="true"] img {
+    display: none !important;
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+  }
 }

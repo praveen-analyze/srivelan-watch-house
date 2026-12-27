@@ -94,20 +94,20 @@ export function CartDrawer() {
                   <Link
                     href={`/watches/${item.slug}`}
                     onClick={() => setCartDrawerOpen(false)}
-                    className="relative w-20 h-20 bg-[#F6F3EC] border border-[#E7E1D5] shrink-0"
+                    className="relative w-20 aspect-[3/4] bg-[#F6F3EC] border border-[#E7E1D5] shrink-0 overflow-hidden"
                   >
                     <Image
                       src={item.image}
                       alt={item.name}
                       fill
                       unoptimized={isDynamicImage(item.image)}
-                      className="object-cover"
+                      className="object-contain"
                       sizes="80px"
                     />
                   </Link>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D9361A]">
+                    <p className="text-[11px] font-medium text-[#524C43]">
                       {item.brandName}
                     </p>
                     <Link
@@ -175,7 +175,7 @@ export function CartDrawer() {
 
         {/* Footer */}
         {cart.length > 0 && (
-          <div className="p-6 border-t border-[#E7E1D5] bg-[#F6F3EC] space-y-4">
+          <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-[#E4DED2] bg-[#F2EFE8] space-y-4">
             <div className="flex items-center justify-between tabular-nums">
               <span className="text-xs uppercase tracking-[0.14em] text-[#4F4A42]">
                 Subtotal (Incl. GST)
@@ -194,14 +194,14 @@ export function CartDrawer() {
               <Link
                 href="/cart"
                 onClick={() => setCartDrawerOpen(false)}
-                className="py-3 text-center border border-[#17140F] text-[#17140F] text-xs font-semibold tracking-[0.14em] uppercase hover:bg-white transition-colors"
+                className="flex items-center justify-center min-h-[48px] rounded-full text-center border border-[#11100E] text-[#11100E] text-sm font-bold hover:bg-white transition-colors"
               >
-                View Bag
+                View bag
               </Link>
               <Link
                 href="/checkout"
                 onClick={() => setCartDrawerOpen(false)}
-                className="py-3 text-center bg-[#17140F] text-white text-xs font-semibold tracking-[0.14em] uppercase hover:bg-[#2E2924] transition-colors"
+                className="flex items-center justify-center min-h-[48px] rounded-full text-center bg-[#FFC815] text-[#11100E] text-sm font-bold hover:bg-[#EBB300] transition-colors"
               >
                 Checkout
               </Link>

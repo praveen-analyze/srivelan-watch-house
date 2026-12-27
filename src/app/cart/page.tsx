@@ -49,14 +49,14 @@ export default function CartPage() {
                   >
                     <Link
                       href={`/watches/${item.slug}`}
-                      className="relative block w-28 h-28 overflow-hidden rounded-2xl bg-[#F6F3EC] shrink-0"
+                      className="relative block w-28 aspect-[3/4] overflow-hidden rounded-2xl bg-[#F6F3EC] shrink-0"
                     >
                       <Image
                         src={item.image}
                         alt={item.name}
                         fill
                         unoptimized={isDynamicImage(item.image)}
-                        className="object-cover"
+                        className="object-contain"
                         sizes="112px"
                       />
                     </Link>

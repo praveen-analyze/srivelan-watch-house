@@ -33,21 +33,21 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMsg({ ok: false, text: data.error || "Authentication failed." });
+        setMsg({ ok: false, text: data.error || "Sign in failed. Check your details and try again." });
       } else {
         const requested = new URLSearchParams(window.location.search).get("next");
         const destination =
           requested && requested.startsWith("/") && !requested.startsWith("//")
             ? requested
             : "/account";
-        showToast(mode === "signin" ? "Signed in successfully" : "Account created successfully");
+        showToast(mode === "signin" ? "Signed in" : "Account created");
         router.push(destination);
         router.refresh();
       }
     } catch (err) {
       setMsg({
         ok: false,
-        text: err instanceof Error ? err.message : "Authentication error",
+        text: err instanceof Error ? err.message : "Could not reach the server. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -55,29 +55,34 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#F6F3EC] min-h-[80vh] py-16 px-4 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-[#E7E1D5] p-8 space-y-6 shadow-[0_20px_48px_rgba(11,27,52,0.06)]">
+    <div className="bg-[#F5F2EB] min-h-[80vh] py-16 px-4 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5DFD3] p-8 sm:p-9 space-y-6">
         <div className="text-center space-y-4">
           <div className="flex justify-center">
             <BrandLogo tone="dark" size="md" />
           </div>
-          <h1 className="font-editorial text-3xl font-medium text-[#17140F]">
-            {mode === "signin" ? "Sign In to Your Account" : "Create Collector Account"}
+          <h1 className="font-editorial text-3xl text-[#17140F]">
+            {mode === "signin" ? "Sign in" : "Create an account"}
           </h1>
+          <p className="text-sm text-[#524C43]">
+            {mode === "signin"
+              ? "View orders, saved addresses, and your wishlist."
+              : "Faster checkout and easy order tracking."}
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider">
+        <div className="grid grid-cols-2 p-1 rounded-full bg-[#F5F2EB] border border-[#E5DFD3] text-sm font-semibold">
           <button
             type="button"
             onClick={() => {
               setMode("signin");
               setMsg(null);
             }}
-            className={`py-3 transition-colors ${
-              mode === "signin" ? "bg-[#17140F] text-[#FFFFFF]" : "bg-white text-[#4F4A42]"
+            className={`py-2.5 rounded-full transition-colors ${
+              mode === "signin" ? "bg-[#17140F] text-white" : "text-[#524C43] hover:text-[#17140F]"
             }`}
           >
-            Sign In
+            Sign in
           </button>
           <button
             type="button"
@@ -85,11 +90,11 @@ export default function LoginPage() {
               setMode("signup");
               setMsg(null);
             }}
-            className={`py-3 transition-colors ${
-              mode === "signup" ? "bg-[#17140F] text-[#FFFFFF]" : "bg-white text-[#4F4A42]"
+            className={`py-2.5 rounded-full transition-colors ${
+              mode === "signup" ? "bg-[#17140F] text-white" : "text-[#524C43] hover:text-[#17140F]"
             }`}
           >
-            Register
+            Create account
           </button>
         </div>
 
@@ -98,19 +103,19 @@ export default function LoginPage() {
             <input
               type="text"
               required
-              placeholder="Full Name"
+              placeholder="Full name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
+              className="w-full px-4 py-3 text-sm rounded-xl border border-[#E5DFD3] outline-none focus:border-[#17140F]"
             />
           )}
           <input
             type="email"
             required
-            placeholder="Email Address"
+            placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
+            className="w-full px-4 py-3 text-sm rounded-xl border border-[#E5DFD3] outline-none focus:border-[#17140F]"
           />
           <input
             type="password"
@@ -119,12 +124,12 @@ export default function LoginPage() {
             placeholder="Password (min. 8 characters)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 text-sm border border-[#E7E1D5] outline-none focus:border-[#17140F]"
+            className="w-full px-4 py-3 text-sm rounded-xl border border-[#E5DFD3] outline-none focus:border-[#17140F]"
           />
 
           {msg && (
             <p
-              className={`p-3 text-xs ${
+              className={`p-3 rounded-xl text-sm ${
                 msg.ok
                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                   : "bg-red-50 text-red-700 border border-red-200"
@@ -137,13 +142,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-[#17140F] text-white text-xs font-medium tracking-[0.18em] uppercase disabled:opacity-50"
+            className="w-full py-3.5 rounded-full bg-[#17140F] hover:bg-[#2E2924] text-white text-sm font-semibold disabled:opacity-50 transition-colors"
           >
             {loading
               ? "Please wait..."
               : mode === "signin"
-              ? "Sign In"
-              : "Create Account"}
+              ? "Sign in"
+              : "Create account"}
           </button>
         </form>
       </div>

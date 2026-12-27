@@ -8,7 +8,7 @@ import {
   Heart,
   Menu,
   Search,
-  ShoppingCart,
+  ShoppingBag,
   Sparkles,
   User,
   X,
@@ -16,6 +16,15 @@ import {
 import { BUDGET_TIERS } from "@/lib/budget";
 import { useStore } from "@/components/providers/StoreProvider";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+
+const NAV_LINKS = [
+  { label: "Shop", href: "/shop" },
+  { label: "Men's", href: "/shop?gender=MEN" },
+  { label: "Women's", href: "/shop?gender=WOMEN" },
+  { label: "Kids", href: "/shop?category=kids" },
+  { label: "Under ₹200", href: "/shop?budget=under-200" },
+  { label: "Contact", href: "/contact" },
+];
 
 export function SiteHeader() {
   const {
@@ -27,39 +36,30 @@ export function SiteHeader() {
   } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-
   const { value: drawerShown, closing: drawerClosing } = usePresence(menuOpen);
 
-  const navLinks = [
-    { label: "Home", href: "/" },
-    { label: "Shop", href: "/shop" },
-    { label: "Men's", href: "/shop?gender=MEN" },
-    { label: "Women's", href: "/shop?gender=WOMEN" },
-    { label: "Kids", href: "/shop?category=kids" },
-    { label: "Under ₹200", href: "/shop?budget=under-200" },
-    { label: "Contact", href: "/contact" },
-  ];
-
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-[#E7E1D5]">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E4DED2]">
       <div className="scroll-progress" aria-hidden="true" />
-      <div className="atelier-container h-16 sm:h-[72px] flex items-center justify-between gap-4">
-        {/* Left: Brand Logo */}
-        <Link href="/" className="shrink-0" aria-label="Sree Velan Watch House Home">
+      <div className="atelier-container h-16 lg:h-[72px] flex items-center justify-between gap-3">
+        {/* Brand */}
+        <Link href="/" className="shrink-0 min-h-[44px] flex items-center" aria-label="Sree Velan Watch House home">
           <BrandLogo tone="dark" size="md" />
         </Link>
 
-        {/* Centre: main links on wide screens */}
+        {/* Desktop navigation */}
         <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
-          {navLinks.filter((l) => l.href !== "/").map((link) => {
+          {NAV_LINKS.map((link) => {
             const active = !link.href.includes("?") && pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`px-3.5 py-2 text-sm font-semibold transition-colors ${
-                  active ? "bg-[#FFCD1F] text-[#17140F]" : "text-[#17140F] hover:bg-[#F6F3EC]"
+                className={`relative px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
+                  active
+                    ? "bg-[#11100E] text-white"
+                    : "text-[#3B362E] hover:bg-[#F2EFE8] hover:text-[#11100E]"
                 }`}
               >
                 {link.label}
@@ -68,16 +68,26 @@ export function SiteHeader() {
           })}
         </nav>
 
-        {/* Right: Icon action bar (Heart, Search, Account, Menu, Cart) */}
-        <div className="flex items-center gap-0.5 sm:gap-2">
+        {/* Actions (mobile keeps compact 44px targets; extra links live in drawer & bottom nav) */}
+        <div className="flex items-center gap-1 sm:gap-1.5">
+          <button
+            type="button"
+            onClick={() => setAssistantOpen(true)}
+            aria-label="Open watch helper"
+            className="hidden md:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-[#E4DED2] bg-[#FAF9F6] hover:border-[#11100E] text-[#11100E] text-sm font-semibold transition-colors"
+          >
+            <Sparkles className="w-4 h-4 text-[#11100E]" />
+            <span>Helper</span>
+          </button>
+
           <Link
             href="/wishlist"
-            aria-label="Wishlist"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#17140F] hover:opacity-65 transition-opacity"
+            aria-label="Saved watches"
+            className="hidden lg:flex relative w-11 h-11 items-center justify-center rounded-full text-[#11100E] hover:bg-[#F2EFE8] transition-colors"
           >
-            <Heart className="w-[21px] h-[21px]" strokeWidth={1.7} />
+            <Heart className="w-5 h-5" strokeWidth={1.75} />
             {wishlistIds.length > 0 && (
-              <span className="tabular-nums absolute top-1 right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#17140F] text-white text-[10px] font-semibold flex items-center justify-center">
+              <span className="tabular-nums absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#11100E] text-white text-[10px] font-bold flex items-center justify-center">
                 {wishlistIds.length}
               </span>
             )}
@@ -87,97 +97,104 @@ export function SiteHeader() {
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search watches"
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#17140F] hover:opacity-65 transition-opacity"
+            className="flex w-10 h-10 lg:w-11 lg:h-11 items-center justify-center rounded-full border border-[#E4DED2] bg-[#FAF9F6] text-[#11100E] hover:border-[#11100E] hover:bg-[#F2EFE8] transition-colors"
           >
-            <Search className="w-[21px] h-[21px]" strokeWidth={1.7} />
+            <Search className="w-[18px] h-[18px]" strokeWidth={1.9} />
           </button>
 
           <Link
             href="/account"
             aria-label="My account"
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#17140F] hover:opacity-65 transition-opacity"
+            className="flex w-11 h-11 items-center justify-center rounded-full text-[#11100E] hover:bg-[#F2EFE8] transition-colors"
           >
-            <User className="w-[21px] h-[21px]" strokeWidth={1.7} />
+            <User className="w-5 h-5" strokeWidth={1.75} />
           </Link>
 
           <button
             type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#17140F] hover:opacity-65 transition-opacity"
-          >
-            <Menu className="w-[23px] h-[23px]" strokeWidth={1.7} />
-          </button>
-
-          <button
-            type="button"
             onClick={() => setCartDrawerOpen(true)}
-            aria-label="Shopping cart"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 -mr-1.5 flex items-center justify-center text-[#17140F] hover:opacity-65 transition-opacity"
+            aria-label="Shopping bag"
+            className="hidden lg:flex relative w-11 h-11 items-center justify-center rounded-full bg-[#11100E] text-white hover:bg-[#2A2620] transition-colors"
           >
-            <ShoppingCart className="w-[22px] h-[22px]" strokeWidth={1.7} />
+            <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.8} />
             {cartCount > 0 && (
               <span
                 key={cartCount}
-                className="m-bump tabular-nums absolute top-1 right-0 min-w-4 h-4 px-1 rounded-full bg-[#D9361A] text-white text-[10px] font-bold flex items-center justify-center"
+                className="m-bump tabular-nums absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-[#D63318] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
               >
                 {cartCount}
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="lg:hidden flex w-11 h-11 items-center justify-center rounded-full text-[#11100E] hover:bg-[#F2EFE8] transition-colors"
+          >
+            <Menu className="w-[22px] h-[22px]" strokeWidth={1.8} />
+          </button>
         </div>
       </div>
 
-      {/* Slide-out Navigation Drawer (Desktop & Mobile) */}
+      {/* Mobile slide-out navigation drawer */}
       {drawerShown && (
         <div className="fixed inset-0 z-[90] flex justify-end">
           <div
             data-closing={drawerClosing}
-            className="m-backdrop fixed inset-0 bg-[#17140F]/55 backdrop-blur-xs"
+            className="m-backdrop fixed inset-0 bg-[#11100E]/55 backdrop-blur-xs"
             onClick={() => setMenuOpen(false)}
           />
           <div
             data-closing={drawerClosing}
-            className="m-drawer-r relative w-80 max-w-[85vw] bg-white h-full overflow-y-auto p-6 flex flex-col justify-between z-10 border-l border-[#E7E1D5]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            className="m-drawer-r relative w-80 max-w-[86vw] bg-white h-full overflow-y-auto p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between z-10 border-l border-[#E4DED2]"
           >
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E7E1D5]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E4DED2]">
                 <BrandLogo tone="dark" size="sm" />
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
-                  className="w-9 h-9 flex items-center justify-center hover:opacity-65"
+                  className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#F2EFE8]"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="mt-4 space-y-1 text-base font-semibold text-[#17140F]">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block px-3 py-3 rounded-xl hover:bg-[#F6F3EC]"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+              <div className="mt-4 space-y-1">
+                {[{ label: "Home", href: "/" }, ...NAV_LINKS].map((link) => {
+                  const active = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center min-h-[48px] px-4 rounded-xl text-base font-semibold transition-colors ${
+                        active ? "bg-[#11100E] text-white" : "text-[#11100E] hover:bg-[#F2EFE8]"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
               </div>
 
-              <div className="mt-6">
-                <p className="text-sm font-semibold text-[#635D54] mb-3">
-                  Shop by price
+              <div className="mt-6 pt-5 border-t border-[#E4DED2]">
+                <p className="text-sm font-semibold text-[#514B42] mb-3 px-1">
+                  Shop by budget
                 </p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-2">
                   {BUDGET_TIERS.map((t) => (
                     <Link
                       key={t.value}
                       href={`/shop?budget=${t.value}`}
                       onClick={() => setMenuOpen(false)}
-                      style={{ ["--tag-hole" as string]: "#FFFFFF" }}
-                      className="price-tag relative py-2.5 pr-3 bg-[#FFCD1F] text-[#17140F] text-sm font-bold hover:bg-[#F5B800]"
+                      className="flex items-center justify-center min-h-[44px] rounded-full border border-[#E4DED2] bg-[#F2EFE8] text-sm font-semibold text-[#11100E] tabular-nums hover:border-[#11100E]"
                     >
                       {t.label}
                     </Link>
@@ -186,31 +203,24 @@ export function SiteHeader() {
               </div>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#E7E1D5] space-y-2.5">
+            <div className="pt-6 mt-6 border-t border-[#E4DED2] space-y-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   setAssistantOpen(true);
                 }}
-                className="w-full py-3 bg-[#17140F] text-white text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-[#2E2924] transition-colors"
+                className="w-full min-h-[48px] rounded-full bg-[#11100E] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#2A2620]"
               >
-                <Sparkles className="w-4 h-4 text-[#D9361A]" />
-                Ask AI Watch Helper
+                <Sparkles className="w-4 h-4 text-[#FFC815]" />
+                Watch helper
               </button>
-              <Link
-                href="/wishlist"
-                onClick={() => setMenuOpen(false)}
-                className="block w-full py-3 text-center border border-[#E7E1D5] text-[#17140F] text-xs font-semibold tracking-[0.16em] uppercase hover:border-[#17140F]"
-              >
-                Wishlist
-              </Link>
               <Link
                 href="/account"
                 onClick={() => setMenuOpen(false)}
-                className="block w-full py-3 text-center border border-[#17140F] text-[#17140F] text-xs font-semibold tracking-[0.16em] uppercase hover:bg-[#F6F3EC]"
+                className="flex items-center justify-center w-full min-h-[48px] rounded-full border border-[#11100E] text-[#11100E] text-sm font-semibold hover:bg-[#F2EFE8]"
               >
-                Account &amp; Orders
+                Account &amp; orders
               </Link>
             </div>
           </div>

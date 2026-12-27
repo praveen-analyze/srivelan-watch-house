@@ -37,25 +37,28 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen py-12">
-      <div className="atelier-container space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E7E1D5]">
+    <div className="bg-white min-h-screen">
+      <div className="bg-[#F5F2EB] border-b border-[#E5DFD3] py-10 sm:py-14">
+        <div className="atelier-container flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-4xl text-[#17140F]">Welcome, {profile.fullName || profile.email}</h1>
-            <p className="text-sm text-[#4F4A42] mt-2">Manage your orders, saved addresses, and servicing requests.</p>
+            <h1 className="font-editorial text-3xl sm:text-5xl text-[#17140F]">Welcome, {profile.fullName || profile.email}</h1>
+            <p className="text-sm sm:text-base text-[#524C43] mt-2">Track your orders, manage saved addresses, and reach support.</p>
           </div>
           <div className="flex items-center gap-3">
             {profile.role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="px-5 py-2.5 bg-[#17140F] text-[#FFFFFF] text-xs font-semibold tracking-[0.14em] uppercase"
+                className="px-5 py-2.5 rounded-full bg-[#17140F] text-white text-sm font-semibold hover:bg-[#2E2924] transition-colors"
               >
-                Admin Console
+                Admin console
               </Link>
             )}
             <SignOutButton />
           </div>
         </div>
+      </div>
+
+      <div className="atelier-container py-10 sm:py-12">
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <section className="lg:col-span-2 space-y-4">

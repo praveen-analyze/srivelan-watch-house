@@ -285,7 +285,7 @@ export const STORE_BANNERS = [
   },
   {
     placement: "ANNOUNCEMENT",
-    title: "Pay easily with GPay / UPI at checkout",
+    title: "Pay easily with UPI QR, GPay, PhonePe & Paytm",
     ctaLabel: "Shop Now",
     ctaHref: "/shop",
     imageUrl: null,

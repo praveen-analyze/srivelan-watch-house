@@ -155,6 +155,7 @@ export async function GET() {
         couponCode: o.couponCode ?? null,
         shippingAddress: o.shippingAddress ?? null,
         notes: o.notes ?? null,
+        confirmationEmailSentAt: o.confirmationEmailSentAt ?? null,
         trackingCourier: o.trackingCourier ?? null,
         payment: pay
           ? {

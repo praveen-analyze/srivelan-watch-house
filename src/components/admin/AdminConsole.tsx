@@ -138,6 +138,7 @@ interface AdminOverviewData {
     trackingNumber: string | null;
     trackingCourier?: string | null;
     notes?: string | null;
+    confirmationEmailSentAt?: string | null;
     createdAt: string;
     guestEmail: string | null;
     shippingAddress?: {
@@ -477,12 +478,13 @@ export function AdminConsole() {
           banner: "Banner",
           blog: "Blog post",
           store: "Store",
+          order: "Order",
           enquiry: "Enquiry",
           review: "Review",
         } as Record<string, string>
       )[resource ?? ""] ?? "Item";
     const verb = method === "POST" ? "added" : method === "DELETE" ? "deleted" : "updated";
-    setNotice(`${label} ${verb} successfully.`);
+    setNotice(typeof json.notice === "string" && json.notice ? json.notice : `${label} ${verb} successfully.`);
     await loadData();
     return true;
   };
@@ -1403,6 +1405,14 @@ export function AdminConsole() {
                                 timeStyle: "short",
                               })}
                             </span>
+                            {o.confirmationEmailSentAt && (
+                              <span
+                                title={`Order confirmation email sent on ${new Date(o.confirmationEmailSentAt).toLocaleString("en-IN")}`}
+                                className="text-[10px] px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium"
+                              >
+                                Email sent
+                              </span>
+                            )}
                           </div>
                           <p className="text-[#444444]">
                             <strong>{buyerName}</strong> • {buyerEmail} •{" "}

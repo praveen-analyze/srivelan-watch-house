@@ -4,6 +4,7 @@ import { requireAdminUser } from "@/lib/auth";
 import { getDb, isDatabaseConfigured, newId } from "@/lib/db";
 import { getDiscountPercent, slugify } from "@/lib/format";
 import { transitionOrderStock } from "@/lib/inventory";
+import { sendOrderConfirmedEmail, type EmailSendResult } from "@/lib/email";
 import { PRICE_MAX, PRICE_MIN } from "@/lib/budget";
 
 const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
@@ -437,6 +438,9 @@ async function patchImpl(req: NextRequest) {
         });
 
         // Keep stock and payment records in step with the order.
+        let emailStatus: { sent: boolean; skipped?: boolean; recipient?: string; error?: string } | null = null;
+        let notice: string | null = null;
+
         if (nextStatus === "CANCELLED" || nextPayment === "FAILED" || nextPayment === "REFUNDED") {
           await transitionOrderStock(db, order, "RELEASED");
         } else if (nextPayment === "PAID") {
@@ -444,11 +448,64 @@ async function patchImpl(req: NextRequest) {
           if (order.status === "PENDING" && data.status === undefined) {
             await db.collection("orders").updateOne(idFilter(id), { $set: { status: "CONFIRMED", updatedAt: now } });
           }
+
+          // Send "Order Confirmed" Gmail notification once when payment is verified/received.
+          if (!order.confirmationEmailSentAt) {
+            const [paymentDoc, orderItems, profileDoc] = await Promise.all([
+              db.collection("payments").findOne({ orderId: id } as never) as Promise<any>,
+              db.collection("order_items").find({ orderId: id } as never).toArray() as Promise<any[]>,
+              order.userId
+                ? (db.collection("profiles").findOne({ _id: order.userId } as never) as Promise<any>)
+                : Promise.resolve(null),
+            ]);
+            const recipientEmail = (order.guestEmail || profileDoc?.email || "").trim();
+            const customerName =
+              order.shippingAddress?.fullName || profileDoc?.fullName || "Valued Customer";
+
+            const sendResult: EmailSendResult = await sendOrderConfirmedEmail({
+              to: recipientEmail,
+              orderNumber: order.orderNumber,
+              customerName,
+              totalAmount: order.totalAmount ?? order.total ?? 0,
+              subtotal: order.subtotal,
+              discountAmount: order.discountAmount,
+              shippingAmount: order.shippingAmount,
+              couponCode: order.couponCode ?? null,
+              paymentMethod: paymentDoc?.method ?? order.paymentMethod ?? "UPI",
+              upiRef: paymentDoc?.upiRef ?? null,
+              items: orderItems.map((it) => ({
+                productName: it.productName,
+                colorName: it.colorName ?? null,
+                quantity: it.quantity ?? 1,
+                unitPrice: it.unitPrice,
+                totalPrice: it.totalPrice,
+              })),
+              shippingAddress: order.shippingAddress ?? null,
+            });
+
+            if (sendResult.ok) {
+              await db
+                .collection("orders")
+                .updateOne(idFilter(id), { $set: { confirmationEmailSentAt: now, updatedAt: now } });
+              emailStatus = { sent: true, recipient: recipientEmail };
+              notice = `Payment marked PAID & order confirmation email sent to ${recipientEmail}.`;
+            } else {
+              emailStatus = {
+                sent: false,
+                skipped: sendResult.skipped,
+                recipient: recipientEmail || undefined,
+                error: sendResult.error,
+              };
+              notice = sendResult.skipped
+                ? `Payment marked PAID, but email was not sent: ${sendResult.error}`
+                : `Payment marked PAID, but confirmation email failed: ${sendResult.error}`;
+            }
+          }
         }
         if (data.paymentStatus !== undefined) {
           await db.collection("payments").updateOne({ orderId: id } as never, { $set: { status: data.paymentStatus, updatedAt: now } });
         }
-        break;
+        return NextResponse.json({ ok: true, emailStatus, notice });
       }
       case "enquiry":
         await db.collection("service_enquiries").updateOne(idFilter(id), {

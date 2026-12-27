@@ -92,34 +92,34 @@ export default async function ShopPage({
   };
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-[#FAF9F6] min-h-screen">
       {/* Collection Header */}
-      <div className="bg-[#F6F3EC] border-b border-[#E7E1D5] py-10 sm:py-14">
+      <div className="bg-[#F2EFE8] border-b border-[#E4DED2] py-8 sm:py-12">
         <div className="atelier-container">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#4F4A42] mb-4"
+            className="flex items-center gap-1.5 text-[13px] font-medium text-[#514B42] mb-2.5"
           >
-            <Link href="/" className="hover:text-[#17140F]">
+            <Link href="/" className="hover:text-[#11100E]">
               Home
             </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#17140F] font-semibold">Shop</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[#8A8275]" />
+            <span className="text-[#11100E]">Shop</span>
           </nav>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#17140F]">
+              <h1 className="font-editorial text-[clamp(2rem,5vw,3.25rem)] leading-[1.02] text-[#11100E]">
                 {heading.title}
               </h1>
-              <p className="text-sm sm:text-base text-[#4F4A42] mt-2 max-w-2xl">
+              <p className="text-[15px] sm:text-base text-[#514B42] mt-2 max-w-2xl">
                 {heading.description}
               </p>
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
-              <span className="tabular-nums text-xs font-semibold uppercase tracking-[0.14em] text-[#4F4A42]">
-                {total} {total === 1 ? "Watch" : "Watches"}
+              <span className="tabular-nums text-sm font-semibold text-[#514B42]">
+                {total} {total === 1 ? "watch" : "watches"}
               </span>
               <ShopSortSelect />
             </div>
@@ -133,23 +133,23 @@ export default async function ShopPage({
 
         <div className="flex-1 w-full">
           {products.length === 0 ? (
-            <div className="border border-[#E7E1D5] bg-[#F6F3EC] p-12 text-center space-y-3">
+            <div className="rounded-2xl border border-[#E5DFD3] bg-[#F5F2EB] p-12 text-center space-y-3">
               <h2 className="font-editorial text-2xl text-[#17140F]">
-                No watches match these exact filters
+                No watches match those filters
               </h2>
-              <p className="text-sm text-[#4F4A42]">
-                Try clearing one or more filters to see more watches.
+              <p className="text-sm text-[#524C43]">
+                Try removing one or more filters to browse more styles.
               </p>
               <Link
                 href="/shop"
-                className="inline-block mt-3 px-6 py-3 bg-[#17140F] text-white text-xs font-semibold tracking-[0.16em] uppercase"
+                className="inline-flex items-center justify-center min-h-[46px] mt-3 px-7 rounded-full bg-[#11100E] text-white text-sm font-bold hover:bg-[#2A2620] transition-colors"
               >
-                Reset Filters
+                Reset filters
               </Link>
             </div>
           ) : (
             <>
-              <div data-stagger className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">
                 {products.map((product) => (
                   <WatchCard key={product.id} product={product} />
                 ))}
@@ -157,11 +157,11 @@ export default async function ShopPage({
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="mt-12 pt-6 border-t border-[#E7E1D5] flex items-center justify-center gap-2 tabular-nums">
+                <div className="mt-12 pt-6 border-t border-[#E5DFD3] flex items-center justify-center gap-2 tabular-nums">
                   {page > 1 && (
                     <Link
                       href={buildPageHref(page - 1)}
-                      className="px-4 py-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider text-[#17140F] hover:border-[#17140F]"
+                      className="px-4 py-2 rounded-full border border-[#E5DFD3] text-sm font-medium text-[#17140F] hover:border-[#17140F]"
                     >
                       Previous
                     </Link>
@@ -172,10 +172,10 @@ export default async function ShopPage({
                       <Link
                         key={p}
                         href={buildPageHref(p)}
-                        className={`w-9 h-9 flex items-center justify-center text-xs font-semibold border ${
+                        className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border ${
                           p === page
-                            ? "bg-[#17140F] text-[#FFFFFF] border-[#17140F]"
-                            : "border-[#E7E1D5] text-[#17140F] hover:border-[#17140F]"
+                            ? "bg-[#17140F] text-white border-[#17140F]"
+                            : "border-[#E5DFD3] text-[#17140F] hover:border-[#17140F]"
                         }`}
                       >
                         {p}
@@ -185,7 +185,7 @@ export default async function ShopPage({
                   {page < totalPages && (
                     <Link
                       href={buildPageHref(page + 1)}
-                      className="px-4 py-2 border border-[#E7E1D5] text-xs font-semibold uppercase tracking-wider text-[#17140F] hover:border-[#17140F]"
+                      className="px-4 py-2 rounded-full border border-[#E5DFD3] text-sm font-medium text-[#17140F] hover:border-[#17140F]"
                     >
                       Next
                     </Link>

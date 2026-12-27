@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
-import { isRazorpayConfigured } from "@/lib/razorpay";
+import { getMerchantName, getMerchantUpiId } from "@/lib/upi";
 
-/** Tells checkout which payment method to offer. Never exposes any secret. */
+/** Tells checkout which payment method and merchant UPI display details to use. */
 export async function GET() {
-  return NextResponse.json({ razorpay: isRazorpayConfigured() });
+  return NextResponse.json({
+    method: "UPI",
+    razorpay: false,
+    merchantUpiId: getMerchantUpiId(),
+    merchantName: getMerchantName(),
+  });
 }

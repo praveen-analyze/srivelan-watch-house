@@ -9,16 +9,12 @@ import { expireStaleOrders } from "@/lib/inventory";
 import { rateLimit } from "@/lib/rate-limit";
 import { shippingFor } from "@/lib/shipping";
 import { addressKey } from "@/lib/addresses";
-import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId, type RazorpayOrder } from "@/lib/razorpay";
+import { buildUpiLinks, getMerchantName, getMerchantUpiId } from "@/lib/upi";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
 
-// Merchant UPI ID the customer pays to. Set UPI_ID in the environment.
-const MERCHANT_UPI_ID = process.env.UPI_ID || "paytm.s1w0u58@pty";
-const MERCHANT_NAME = process.env.UPI_PAYEE_NAME || "Sree Velan Watch House";
-
 const checkoutSchema = z.object({
-  paymentMethod: z.enum(["GPAY", "RAZORPAY"]),
+  paymentMethod: z.enum(["UPI", "GPAY"]).default("UPI"),
   upiId: z.string().trim().optional(),
   upiRef: z
     .string()
@@ -270,13 +266,6 @@ export async function POST(req: NextRequest) {
       reservedSoFar.push({ productId, quantity: totalQty });
     }
 
-    // Online payment: create the Razorpay order now (stock is already reserved; any failure rolls it back).
-    let razorpayOrder: RazorpayOrder | null = null;
-    if (payload.paymentMethod === "RAZORPAY") {
-      if (!isRazorpayConfigured()) throw new Error("RAZORPAY_NOT_CONFIGURED");
-      razorpayOrder = await createRazorpayOrder(totalAmount, orderNumber);
-    }
-
     const hasUtr = Boolean(payload.upiRef);
     await db.collection("orders").insertOne({
       _id: orderId,
@@ -296,8 +285,7 @@ export async function POST(req: NextRequest) {
       shippingAddress: payload.shippingAddress,
       trackingNumber: null,
       trackingCourier: null,
-      razorpayOrderId: razorpayOrder?.id ?? null,
-      notes: hasUtr ? `GPay UTR (customer supplied, unverified): ${payload.upiRef}` : null,
+      notes: hasUtr ? `UPI UTR (customer supplied, unverified): ${payload.upiRef}` : null,
       createdAt: now,
       updatedAt: now,
     } as never);
@@ -325,7 +313,6 @@ export async function POST(req: NextRequest) {
       method: payload.paymentMethod,
       upiId: payload.upiId || null,
       upiRef: payload.upiRef || null,
-      razorpayOrderId: razorpayOrder?.id ?? null,
       amount: totalAmount,
       currency: "INR",
       status: "PENDING",
@@ -381,7 +368,14 @@ export async function POST(req: NextRequest) {
       console.error("Post-order cleanup failed (order was created):", postErr);
     }
 
-    const upiDeepLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&tn=${encodeURIComponent(`Order ${orderNumber}`)}&am=${totalAmount}&cu=INR`;
+    const merchantUpiId = getMerchantUpiId();
+    const merchantName = getMerchantName();
+    const upiLinks = buildUpiLinks({
+      upiId: merchantUpiId,
+      merchantName,
+      orderNumber,
+      amount: totalAmount,
+    });
 
     return NextResponse.json({
       ok: true,
@@ -389,11 +383,10 @@ export async function POST(req: NextRequest) {
       orderId: createdOrderId,
       orderNumber,
       totalAmount,
-      upiDeepLink,
-      merchantUpiId: MERCHANT_UPI_ID,
-      razorpay: razorpayOrder
-        ? { keyId: razorpayKeyId(), orderId: razorpayOrder.id, amount: razorpayOrder.amount, currency: razorpayOrder.currency }
-        : null,
+      upiDeepLink: upiLinks.upi,
+      upiLinks,
+      merchantUpiId,
+      merchantName,
     });
   } catch (err) {
     console.error("Checkout error:", err);
@@ -403,12 +396,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: `${message.replace("OUT_OF_STOCK:", "")} is out of stock for the requested quantity.` },
         { status: 400 }
-      );
-    }
-    if (message === "RAZORPAY_NOT_CONFIGURED" || message.startsWith("RAZORPAY_ORDER_FAILED")) {
-      return NextResponse.json(
-        { error: "Online payment is unavailable right now. Please try again in a moment." },
-        { status: 502 }
       );
     }
     if (message.startsWith("PRODUCT_NOT_FOUND:")) {

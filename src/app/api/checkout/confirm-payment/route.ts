@@ -10,7 +10,7 @@ const confirmSchema = z.object({
   upiRef: z
     .string()
     .trim()
-    .regex(/^\d{12}$/, "Enter the 12-digit UTR / UPI reference shown in your GPay payment details."),
+    .regex(/^\d{12}$/, "Enter the 12-digit UTR / UPI reference shown in your UPI app payment details."),
 });
 
 /**
@@ -42,8 +42,8 @@ export async function POST(req: NextRequest) {
     if (!order) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
-    if (order.paymentMethod !== "GPAY") {
-      return NextResponse.json({ error: "Only GPay orders can be confirmed here." }, { status: 400 });
+    if (order.paymentMethod !== "UPI" && order.paymentMethod !== "GPAY") {
+      return NextResponse.json({ error: "Only UPI orders can be confirmed here." }, { status: 400 });
     }
 
     const user = await getCurrentUserProfile();
@@ -77,11 +77,12 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
+    const paymentMethod = order.paymentMethod === "GPAY" ? "GPAY" : "UPI";
     await db.collection("payments").updateOne(
       { orderId: order._id },
       {
         $set: { status: "UNDER_REVIEW", upiRef, updatedAt: now },
-        $setOnInsert: { method: "GPAY", currency: "INR", amount: order.totalAmount },
+        $setOnInsert: { method: paymentMethod, currency: "INR", amount: order.totalAmount },
       },
       { upsert: true }
     );
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
       {
         $set: {
           paymentStatus: "UNDER_REVIEW",
-          notes: `GPay UTR (customer supplied, awaiting verification): ${upiRef}`,
+          notes: `UPI UTR (customer supplied, awaiting verification): ${upiRef}`,
           updatedAt: now,
         },
       }
@@ -99,7 +100,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       orderNumber,
-      paymentMethod: "GPAY",
+      paymentMethod,
       paymentStatus: "UNDER_REVIEW",
       orderStatus: order.status,
     });

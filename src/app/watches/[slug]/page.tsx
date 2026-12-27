@@ -97,24 +97,24 @@ export default async function ProductDetailPage({
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#4F4A42]"
+          className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[#524C43]"
         >
           <Link href="/" className="hover:text-[#17140F]">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5 text-[#8A8275]" />
           <Link href="/shop" className="hover:text-[#17140F]">
             Shop
           </Link>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5 text-[#8A8275]" />
           <Link
             href={`/shop?brand=${product.brand.slug}`}
             className="hover:text-[#17140F]"
           >
             {product.brand.name}
           </Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#17140F] font-semibold truncate">
+          <ChevronRight className="w-3.5 h-3.5 text-[#8A8275]" />
+          <span className="text-[#17140F] truncate">
             {product.name}
           </span>
         </nav>
@@ -124,18 +124,20 @@ export default async function ProductDetailPage({
 
         {/* Technical Specifications Grid */}
         {specRows.length > 0 && (
-          <section className="pt-14 border-t border-[#E7E1D5]">
-            <h2 className="font-editorial text-3xl font-medium text-[#17140F] mb-6">
-              Technical Specifications
+          <section className="pt-14 border-t border-[#E5DFD3]">
+            <h2 className="font-editorial text-3xl text-[#17140F] mb-6">
+              Specifications
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#E7E1D5]">
-              {specRows.map((row) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-[#E5DFD3]">
+              {specRows.map((row, idx) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 px-5 py-3.5 border-r border-b border-[#E7E1D5] bg-[#F6F3EC]/60"
+                  className={`flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#E5DFD3] ${
+                    idx % 2 === 0 ? "md:border-r" : ""
+                  } bg-[#F5F2EB]/55`}
                 >
-                  <span className="text-xs uppercase tracking-wider text-[#4F4A42]">
+                  <span className="text-sm text-[#524C43]">
                     {row.label}
                   </span>
                   <span className="text-sm font-semibold text-[#17140F] text-right">
@@ -155,20 +157,20 @@ export default async function ProductDetailPage({
 
         {/* Related Watches */}
         {related.length > 0 && (
-          <section className="pt-14 border-t border-[#E7E1D5]">
+          <section className="pt-14 border-t border-[#E5DFD3]">
             <div className="flex items-end justify-between mb-8">
-              <h2 className="font-editorial text-3xl font-medium text-[#17140F]">
-                Related Watches
+              <h2 className="font-editorial text-3xl text-[#17140F]">
+                More watches you may like
               </h2>
               <Link
                 href="/shop"
-                className="text-xs font-semibold tracking-[0.16em] uppercase text-[#17140F] hover:text-[#635D54]"
+                className="text-sm font-semibold text-[#17140F] underline underline-offset-4 decoration-[#FFCD1F] decoration-2 hover:decoration-[#17140F]"
               >
-                Explore All →
+                See all watches
               </Link>
             </div>
-            <div data-stagger className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {related.map((item) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+              {related.slice(0, 3).map((item) => (
                 <WatchCard key={item.id} product={item} />
               ))}
             </div>
