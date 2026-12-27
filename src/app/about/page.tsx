@@ -33,7 +33,23 @@ export default function AboutPage() {
             Trendy sports watches, men&apos;s styles, analog, digital and kids watches from Panruti. Prices start at ₹50 (+ shipping) — grab yours today!
           </p>
           <p className="text-base text-[#524C43] leading-relaxed">
-            Pick a watch, pay with UPI QR or your preferred app, and we pack and deliver it straight to your door. Follow us on Instagram at <strong>@sree_velan_watchhouse_prt</strong>.
+            Pick a watch, pay with UPI QR or your preferred app, and we pack and deliver it straight to your door. Follow us on Instagram at{" "}
+            <a
+              href="https://www.instagram.com/sree_velan_watchhouse_prt/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#11100E] underline underline-offset-4 decoration-[#FFC815] decoration-2 hover:decoration-[#11100E]"
+            >
+              @sree_velan_watchhouse_prt
+            </a>{" "}
+            or email{" "}
+            <a
+              href="mailto:skgowtham324@gmail.com"
+              className="font-semibold text-[#11100E] underline underline-offset-4 decoration-[#FFC815] decoration-2 hover:decoration-[#11100E]"
+            >
+              skgowtham324@gmail.com
+            </a>
+            .
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link

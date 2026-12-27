@@ -25,11 +25,15 @@ function getCollectionHeading(params: Record<string, string | undefined>) {
       description: "Budget friendly watches, all between ₹50 and ₹500.",
     };
   }
-  if (params.gender === "MEN") {
+  const gender = params.gender?.toUpperCase();
+  if (gender === "MEN") {
     return { title: "Men's Watches", description: "Analog, digital and sports watches for men." };
   }
-  if (params.gender === "WOMEN") {
+  if (gender === "WOMEN") {
     return { title: "Women's Watches", description: "Slim straps and bracelet styles for women." };
+  }
+  if (gender === "UNISEX") {
+    return { title: "Unisex Watches", description: "Everyday watches designed to suit everyone." };
   }
   if (params.budget) {
     return {
@@ -77,6 +81,7 @@ export default async function ShopPage({
   const heading = getCollectionHeading({
     q: filterInput.q,
     brand: filterInput.brand,
+    category: filterInput.category,
     gender: filterInput.gender,
     luxury: str("luxury"),
     budget: filterInput.budget,

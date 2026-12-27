@@ -47,7 +47,7 @@ export function ShopControls({ facets, total }: ShopSidebarProps) {
   };
 
   const currentSort = searchParams.get("sort") ?? "featured";
-  const currentGender = searchParams.get("gender") ?? "";
+  const currentGender = (searchParams.get("gender") ?? "").toUpperCase();
   const currentCategory = searchParams.get("category") ?? "";
   const currentBudget = searchParams.get("budget") ?? "";
   const currentStrap = searchParams.get("strapMaterial") ?? "";
