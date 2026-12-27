@@ -142,9 +142,9 @@ export default function CartPage() {
                     <span className="font-medium">{formatINR(cartSubtotal)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#5E584F]">Insured Shipping</span>
+                    <span className="text-[#5E584F]">Shipping</span>
                     <span className="font-medium">
-                      {shipping === 0 ? "Complimentary" : formatINR(shipping)}
+                      {shipping === 0 ? "—" : formatINR(shipping)}
                     </span>
                   </div>
                   <div className="flex justify-between pt-2 border-t border-[#E7E1D5] text-base font-semibold">

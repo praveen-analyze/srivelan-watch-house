@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Lock, Star, Truck } from "lucide-react";
 import { getHomepageData } from "@/lib/catalog";
 import { BUDGET_TIERS } from "@/lib/budget";
-import { FREE_SHIPPING_ABOVE } from "@/lib/shipping";
+import { SHIPPING_FEE } from "@/lib/shipping";
 import { formatINR, getEffectivePrice } from "@/lib/format";
 import type { WatchProduct } from "@/lib/types";
 import { ScrollHero } from "@/components/home/ScrollHero";
@@ -14,9 +14,9 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 export const dynamic = "force-dynamic";
 
 const TRUST_POINTS = [
-  { icon: BadgeCheck, title: "Honest prices", desc: "Every watch ₹50 to ₹500" },
+  { icon: BadgeCheck, title: "Honest prices", desc: "Affordable watches + shipping" },
   { icon: Lock, title: "UPI QR & Apps", desc: "GPay, PhonePe, Paytm & more" },
-  { icon: Truck, title: "Free delivery", desc: `On orders of ${formatINR(FREE_SHIPPING_ABOVE)}+` },
+  { icon: Truck, title: "India-wide shipping", desc: `Flat ${formatINR(SHIPPING_FEE)} from Panruti` },
 ];
 
 function imageOf(p?: WatchProduct) {

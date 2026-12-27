@@ -715,8 +715,8 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-[#5E584F]">Insured Shipping</span>
-                    <span>{shipping === 0 ? "Complimentary" : formatINR(shipping)}</span>
+                    <span className="text-[#5E584F]">Shipping</span>
+                    <span>{shipping === 0 ? "—" : formatINR(shipping)}</span>
                   </div>
                   <div className="flex justify-between pt-3 border-t border-[#E7E1D5] text-lg font-semibold">
                     <span>Total Payable</span>

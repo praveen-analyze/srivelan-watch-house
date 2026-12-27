@@ -42,12 +42,13 @@ export const metadata: Metadata = {
     template: "%s | Sree Velan Watch House",
   },
   description:
-    "Sree Velan Watch House — analog, digital, sports and kids watches priced from ₹50 to ₹500. Pay with UPI QR & supported apps with delivery across India.",
+    "Trendy sports watches & affordable watches for men, women and kids in Panruti. Prices from ₹50 to ₹500 + shipping. Order online with UPI QR & apps — @sree_velan_watchhouse_prt.",
   openGraph: {
     type: "website",
     siteName: "Sree Velan Watch House",
-    title: "Sree Velan Watch House | Watches from ₹50",
-    description: "Everyday watches for men, women and kids. Nothing above ₹500.",
+    title: "Sree Velan Watch House | Trendy Sports & Affordable Watches",
+    description:
+      "Trendy sports, analog, digital & kids watches from Panruti — Price + Shipping. Grab yours today!",
   },
 };
 

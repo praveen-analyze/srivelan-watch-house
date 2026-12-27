@@ -30,10 +30,10 @@ export default function AboutPage() {
             A watch for every budget
           </h2>
           <p className="text-base text-[#524C43] leading-relaxed">
-            We stock analog, digital, sports and kids watches for men, women and children. Every watch starts at ₹50 and nothing in the shop costs more than ₹500.
+            Trendy sports watches, men&apos;s styles, analog, digital and kids watches from Panruti. Prices start at ₹50 (+ shipping) — grab yours today!
           </p>
           <p className="text-base text-[#524C43] leading-relaxed">
-            Pick a watch, pay with UPI QR or your preferred app, and we pack and deliver it straight to your door.
+            Pick a watch, pay with UPI QR or your preferred app, and we pack and deliver it straight to your door. Follow us on Instagram at <strong>@sree_velan_watchhouse_prt</strong>.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link

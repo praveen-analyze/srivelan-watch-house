@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { SHIPPING_FEE } from "@/lib/shipping";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Answers on prices, delivery, payment and returns.",
+  description: "Answers on prices, shipping, UPI payments and returns.",
 };
 
 const FAQS = [
   {
-    q: "What is the price range of your watches?",
-    a: "Every watch in our shop costs between ₹50 and ₹500.",
+    q: "Is shipping free?",
+    a: `No — watch prices do not include shipping. A flat ₹${SHIPPING_FEE} shipping charge applies to orders across India, shown clearly at checkout before you pay.`,
   },
   {
-    q: "How is my order delivered?",
-    a: "We pack your watch carefully and send it to your address anywhere in India. Delivery is free on orders of ₹300 or more; smaller orders pay a ₹40 delivery charge.",
+    q: "How much are the shipping charges and how is my order delivered?",
+    a: `Shipping is a flat ₹${SHIPPING_FEE} per order anywhere in India (Price + Shipping). Once your UPI payment is verified, we pack your watch in Panruti and dispatch it within 1–2 business days.`,
+  },
+  {
+    q: "What is the price range of your watches?",
+    a: "We offer trendy sports watches, analog, digital, and kids watches priced honestly from ₹50 to ₹500 (+ shipping).",
   },
   {
     q: "What payment methods are accepted?",
@@ -22,7 +27,7 @@ const FAQS = [
   },
   {
     q: "When will I receive my order confirmation email?",
-    a: "As soon as we match your UPI Reference ID and mark your payment as received, we send an Order Confirmed message straight to your email with your invoice summary.",
+    a: "As soon as we match your UPI Reference ID and mark your payment as received, we send an Order Confirmed message straight to your email with your order summary.",
   },
   {
     q: "What if I do not receive my watch or it has a problem?",
@@ -39,7 +44,7 @@ export default function FaqPage() {
             Frequently asked questions
           </h1>
           <p className="text-base text-[#514B42] mt-2">
-            Straight answers on pricing, delivery, UPI payments and returns.
+            Straight answers on pricing, shipping charges, UPI payments and returns.
           </p>
         </div>
       </div>

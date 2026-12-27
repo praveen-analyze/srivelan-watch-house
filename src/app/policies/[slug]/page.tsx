@@ -7,10 +7,10 @@ const POLICY_MAP: Record<
 > = {
   shipping: {
     title: "Shipping Policy",
-    subtitle: "Free delivery on orders of ₹300 or more",
+    subtitle: "Flat ₹40 shipping across India (Price + Shipping)",
     body: [
-      "We deliver across India. Orders of ₹300 or more ship free; smaller orders pay a flat ₹40 delivery charge.",
-      "Your order is packed and dispatched after your GPay / UPI payment has been verified. Delivery time depends on your location.",
+      "Watch prices do not include shipping. A flat ₹40 shipping charge applies to every order delivered anywhere in India, shown clearly at checkout before you pay.",
+      "Your order is packed in Panruti and dispatched within 1–2 business days after your UPI payment has been verified. Delivery time depends on your location.",
     ],
   },
   returns: {
@@ -25,7 +25,7 @@ const POLICY_MAP: Record<
     title: "Refund Policy",
     subtitle: "Refunds go back to your UPI account",
     body: [
-      "Once we approve a return, the refund is sent to the GPay / UPI account you paid from.",
+      "Once we approve a return, the refund is sent to the UPI account you paid from.",
     ],
   },
   warranty: {
@@ -40,7 +40,7 @@ const POLICY_MAP: Record<
     subtitle: "How we use your details",
     body: [
       "Sree Velan Watch House collects only the details needed to process your orders and deliveries.",
-      "Payments are completed inside the Google Pay (UPI) app. We never store your UPI PIN or card details on our servers.",
+      "Payments are completed inside your UPI app. We never store your UPI PIN or card details on our servers.",
     ],
   },
   terms: {

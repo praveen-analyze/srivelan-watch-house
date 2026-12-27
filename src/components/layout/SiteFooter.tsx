@@ -28,7 +28,10 @@ export function SiteFooter() {
               <BrandLogo tone="light" size="lg" />
             </Link>
             <p className="text-sm text-white/75 leading-relaxed">
-              Analog, digital, sports and kids watches priced honestly between ₹50 and ₹500.
+              Trendy sports &amp; affordable watches from Panruti. Prices from ₹50 to ₹500 + shipping. Grab yours today!
+            </p>
+            <p className="text-[13px] text-white/60">
+              Instagram: <span className="text-white/85 font-medium">@sree_velan_watchhouse_prt</span>
             </p>
             <a
               href="mailto:ssri83954@gmail.com"

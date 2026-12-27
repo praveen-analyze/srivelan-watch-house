@@ -1,7 +1,7 @@
 "use client";
 
 import { usePresence } from "@/lib/use-presence";
-import { FREE_SHIPPING_ABOVE } from "@/lib/shipping";
+import { SHIPPING_FEE } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
@@ -21,8 +21,7 @@ export function CartDrawer() {
   const { value: shown, closing } = usePresence(cartDrawerOpen);
   if (!shown) return null;
 
-  const freeShippingThreshold = FREE_SHIPPING_ABOVE;
-  const remaining = Math.max(0, freeShippingThreshold - cartSubtotal);
+  const shippingNote = `Flat ${formatINR(SHIPPING_FEE)} shipping across India — watch prices are + shipping.`;
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
@@ -51,17 +50,9 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Free Shipping Meter */}
-        <div className="px-6 py-3 bg-[#F6F3EC] border-b border-[#E7E1D5] text-xs text-[#4F4A42]">
-          {remaining === 0 ? (
-            <span className="text-[#17140F] font-semibold">
-              ✓ Complimentary insured express shipping unlocked.
-            </span>
-          ) : (
-            <span className="tabular-nums">
-              Add <strong className="text-[#17140F]">{formatINR(remaining)}</strong> more for complimentary insured delivery.
-            </span>
-          )}
+        {/* Shipping Info Bar */}
+        <div className="px-6 py-3 bg-[#F2EFE8] border-b border-[#E4DED2] text-xs text-[#514B42]">
+          <span className="font-medium text-[#11100E]">{shippingNote}</span>
         </div>
 
         {/* Items */}

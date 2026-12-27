@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
-import { randomBytes } from "crypto";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
+import { signJwt, verifyJwt } from "@/lib/jwt";
 
 export const SESSION_COOKIE_NAME = "aurelia_session";
-const SESSION_TTL_DAYS = 14;
+const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
 
 export interface AuthenticatedProfile {
   id: string;
@@ -13,26 +13,41 @@ export interface AuthenticatedProfile {
   role: "CUSTOMER" | "ADMIN";
 }
 
+/**
+ * Issues a signed HS256 JWT stored in an HttpOnly cookie (stateless — no DB sessions collection needed).
+ */
 export async function createSessionForUser(userId: string): Promise<string> {
   const db = await getDb();
-  const token = randomBytes(32).toString("hex");
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+  const profile = await db
+    .collection<{
+      _id: string;
+      email: string;
+      role?: "CUSTOMER" | "ADMIN";
+    }>("profiles")
+    .findOne({ _id: userId });
 
-  await db.collection("sessions").insertOne({
-    _id: token,
-    userId,
-    createdAt: now,
-    expiresAt,
-  } as never);
+  if (!profile) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  const token = signJwt(
+    {
+      sub: profile._id,
+      email: profile.email,
+      role: profile.role === "ADMIN" ? "ADMIN" : "CUSTOMER",
+    },
+    SESSION_TTL_SECONDS
+  );
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" || (process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false),
+    secure:
+      process.env.NODE_ENV === "production" ||
+      (process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false),
     path: "/",
-    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
+    maxAge: SESSION_TTL_SECONDS,
   });
 
   return token;
@@ -40,20 +55,13 @@ export async function createSessionForUser(userId: string): Promise<string> {
 
 export async function destroyCurrentSession(): Promise<void> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (token && isDatabaseConfigured()) {
-    try {
-      const db = await getDb();
-      await db.collection("sessions").deleteOne({ _id: token } as never);
-    } catch {
-      // ignore cleanup errors
-    }
-  }
-
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
+/**
+ * Verifies the HS256 JWT cookie and re-checks the user's current role/existence in MongoDB
+ * so deleted accounts or demoted admins lose access immediately.
+ */
 export async function getCurrentUserProfile(): Promise<AuthenticatedProfile | null> {
   if (!isDatabaseConfigured()) return null;
 
@@ -62,25 +70,19 @@ export async function getCurrentUserProfile(): Promise<AuthenticatedProfile | nu
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     if (!token) return null;
 
+    const payload = verifyJwt(token);
+    if (!payload) return null;
+
     const db = await getDb();
-    const session = await db.collection<{ _id: string; userId: string; expiresAt: Date }>("sessions").findOne({
-      _id: token,
-    });
-
-    if (!session || new Date(session.expiresAt) < new Date()) {
-      if (session) {
-        await db.collection("sessions").deleteOne({ _id: token } as never);
-      }
-      return null;
-    }
-
-    const profile = await db.collection<{
-      _id: string;
-      email: string;
-      fullName?: string | null;
-      phone?: string | null;
-      role?: "CUSTOMER" | "ADMIN";
-    }>("profiles").findOne({ _id: session.userId });
+    const profile = await db
+      .collection<{
+        _id: string;
+        email: string;
+        fullName?: string | null;
+        phone?: string | null;
+        role?: "CUSTOMER" | "ADMIN";
+      }>("profiles")
+      .findOne({ _id: payload.sub });
 
     if (!profile) return null;
 
@@ -92,7 +94,7 @@ export async function getCurrentUserProfile(): Promise<AuthenticatedProfile | nu
       role: profile.role === "ADMIN" ? "ADMIN" : "CUSTOMER",
     };
   } catch (err) {
-    console.error("Auth session lookup error:", err);
+    console.error("JWT auth lookup error:", err);
     return null;
   }
 }
