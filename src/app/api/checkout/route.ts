@@ -279,6 +279,7 @@ export async function POST(req: NextRequest) {
       orderNumber,
       userId: user.id,
       guestEmail: null,
+      contactEmail: payload.email.toLowerCase(),
       status: "PENDING",
       paymentStatus: "PENDING",
       stockState: "RESERVED",

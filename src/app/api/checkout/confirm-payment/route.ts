@@ -107,7 +107,8 @@ export async function POST(req: NextRequest) {
             ? (db.collection("profiles").findOne({ _id: order.userId }) as Promise<any>)
             : Promise.resolve(null),
         ]);
-        const recipientEmail = (profileDoc?.email || order.guestEmail || email || "").trim();
+        // The address typed at checkout wins over the account's login email.
+        const recipientEmail = (order.contactEmail || order.guestEmail || profileDoc?.email || email || "").trim();
         const customerName =
           order.shippingAddress?.fullName || profileDoc?.fullName || "Valued Customer";
 
@@ -137,7 +138,7 @@ export async function POST(req: NextRequest) {
           await db
             .collection("orders")
             .updateOne({ _id: order._id }, { $set: { orderPlacedEmailSentAt: now } });
-        } else if (!sendResult.skipped) {
+        } else {
           console.error("Order placed email failed:", sendResult.error);
         }
       } catch (emailErr) {

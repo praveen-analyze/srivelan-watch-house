@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, Copy, Lock, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, Lock, ShieldCheck, X } from "lucide-react";
 import { generateQrMatrix, qrMatrixToSvgPath } from "@/lib/qr";
 import { buildUpiLinks, formatUpiAmount, sanitizeUpiId, type UpiLinks } from "@/lib/upi";
 
@@ -21,72 +21,6 @@ export interface UpiPaymentModalProps {
 }
 
 type ModalStep = "pay" | "utr";
-
-function GPayIcon() {
-  return (
-    <svg viewBox="0 0 40 40" className="w-8 h-8" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#FFFFFF" />
-      <path
-        d="M27.3 15.8l-5.6-3.2c-1.4-.8-3.2-.3-4 1.1l-4.6 8c-.8 1.4-.3 3.2 1.1 4l2.1 1.2 4.6-8 6.4 3.7c1.4.8 3.2.3 4-1.1l.4-.7c.8-1.4.3-3.2-1.1-4l-3.3-1z"
-        fill="#4285F4"
-      />
-      <path
-        d="M20.9 19l-4.6 8 4.4 2.5c1.4.8 3.2.3 4-1.1l4.6-8c.2-.4.3-.8.4-1.2L20.9 19z"
-        fill="#34A853"
-      />
-      <path
-        d="M17.2 26.5l-4.5-2.6c-1.4-.8-1.9-2.6-1.1-4l3.5-6.1c.8-1.4 2.6-1.9 4-1.1l2.8 1.6-4.7 12.2z"
-        fill="#FBBC04"
-      />
-      <path
-        d="M21.9 14.3l-2.8-1.6c-1.4-.8-3.2-.3-4 1.1l-2.1 3.6 5.9 3.4 3-6.5z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
-}
-
-function PhonePeIcon() {
-  return (
-    <svg viewBox="0 0 40 40" className="w-8 h-8" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#5F259F" />
-      <path
-        d="M25.6 15.2h-4.9l-4.8-5.1c-.4-.4-1.1-.5-1.6-.2l-1.5.9c-.4.2-.5.7-.2 1.1l3.6 3.3h-4.1c-.5 0-.9.4-.9.9v1.5c0 .5.4.9.9.9h1.6v5.2c0 3.7 2.2 5.7 5.7 5.7 1.1 0 2.3-.2 3-.6v3.7c0 .5.4.9.9.9h1.9c.5 0 .9-.4.9-.9V18.5h1.5c.5 0 .9-.4.9-.9v-1.5c0-.5-.4-.9-.9-.9zm-3.2 10.6c-.6.3-1.4.5-2.1.5-1.8 0-2.8-1-2.8-3v-4.8h4.9v7.3z"
-        fill="#FFFFFF"
-      />
-    </svg>
-  );
-}
-
-function PaytmIcon() {
-  return (
-    <svg viewBox="0 0 40 40" className="w-8 h-8" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#FFFFFF" />
-      <text
-        x="20"
-        y="24"
-        textAnchor="middle"
-        fontFamily="ui-sans-serif, system-ui, sans-serif"
-        fontWeight="900"
-        fontSize="10.5"
-        letterSpacing="-0.4"
-      >
-        <tspan fill="#002E6E">Pay</tspan>
-        <tspan fill="#00BAF2">tm</tspan>
-      </text>
-    </svg>
-  );
-}
-
-function OtherUpiIcon() {
-  return (
-    <svg viewBox="0 0 40 40" className="w-8 h-8" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#FFFFFF" />
-      <polygon points="15,10 24,20 12,30" fill="#F47920" />
-      <polygon points="21,10 30,20 18,30" fill="#0C8040" />
-    </svg>
-  );
-}
 
 export function UpiPaymentModal({
   open,
@@ -147,13 +81,6 @@ export function UpiPaymentModal({
   if (!open) return null;
 
   const formattedAmount = `₹ ${formatUpiAmount(amount)}`;
-  const appButtons = [
-    { id: "gpay", label: "Google Pay", href: resolvedLinks.gpay, Icon: GPayIcon },
-    { id: "phonepe", label: "PhonePe", href: resolvedLinks.phonepe, Icon: PhonePeIcon },
-    { id: "paytm", label: "Paytm", href: resolvedLinks.paytm, Icon: PaytmIcon },
-    { id: "others", label: "Others", href: resolvedLinks.upi, Icon: OtherUpiIcon },
-  ];
-
   const handleCopyUpiId = async () => {
     try {
       await navigator.clipboard?.writeText(cleanUpiId);
@@ -165,13 +92,24 @@ export function UpiPaymentModal({
     }
   };
 
-  const handleAppClick = (label: string, href: string) => {
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-    if (!isMobile) {
-      onNotify?.(`Scan the QR code with ${label} on your phone to pay.`);
-      return;
-    }
-    window.location.assign(href);
+  // Saves the QR as a picture so it can be picked from the gallery inside any UPI app.
+  const handleSaveQr = () => {
+    if (!qrSvg) return;
+    const scale = 12;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = qrSvg.viewBoxSize * scale;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#111827";
+    ctx.fill(new Path2D(qrSvg.path));
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL("image/png");
+    link.download = `UPI-QR-${orderNumber}.png`;
+    link.click();
+    onNotify?.("QR saved. Open your UPI app and scan it from your gallery.");
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -275,37 +213,23 @@ export function UpiPaymentModal({
                 </div>
               </div>
 
-              {/* Direct UPI App Buttons */}
+              {/* Paying from this phone */}
               <div className="space-y-2.5 pt-1">
-                <p className="text-[12px] font-medium text-slate-600">
-                  Pay with installed app, or use others
+                <button
+                  type="button"
+                  onClick={handleSaveQr}
+                  disabled={!qrSvg}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[#1466E8] text-[#1466E8] text-[13px] font-semibold hover:bg-blue-50 disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  Save QR to phone
+                </button>
+                <p className="text-[11.5px] leading-relaxed text-slate-500 text-left">
+                  <strong>Paying on this phone?</strong> Save the QR, open Google Pay, PhonePe or
+                  Paytm, tap <strong>Scan QR</strong>, then choose the saved image from your gallery.
+                  Pay <strong>{formattedAmount}</strong> and enter the 12-digit UTR on the next screen.
                 </p>
-                <div className="grid grid-cols-4 gap-2">
-                  {appButtons.map(({ id, label, href, Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => handleAppClick(label, href)}
-                      className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-1 rounded-xl border border-slate-200 bg-white hover:border-[#1466E8] hover:bg-blue-50/40 transition-colors"
-                    >
-                      <span className="rounded-lg border border-slate-100 shadow-xs overflow-hidden flex items-center justify-center">
-                        <Icon />
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-700 leading-none whitespace-nowrap">
-                        {label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </div>
-
-              {/* Instructions */}
-              <p className="text-[11.5px] leading-relaxed text-slate-500 px-1">
-                Scan the QR code, tap a UPI app, or <strong>copy the UPI ID above</strong> and pay{" "}
-                <strong>{formattedAmount}</strong> directly inside your app (recommended if an app
-                shows &ldquo;VPA not available&rdquo;). Then enter your 12-digit UPI Reference ID
-                (UTR) on the next screen.
-              </p>
             </div>
 
             {/* Footer Bar */}

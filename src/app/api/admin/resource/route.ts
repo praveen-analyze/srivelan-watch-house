@@ -458,7 +458,7 @@ async function patchImpl(req: NextRequest) {
                 ? (db.collection("profiles").findOne({ _id: order.userId } as never) as Promise<any>)
                 : Promise.resolve(null),
             ]);
-            const recipientEmail = (order.guestEmail || profileDoc?.email || "").trim();
+            const recipientEmail = (order.contactEmail || order.guestEmail || profileDoc?.email || "").trim();
             const customerName =
               order.shippingAddress?.fullName || profileDoc?.fullName || "Valued Customer";
 
