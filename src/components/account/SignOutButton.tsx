@@ -10,7 +10,7 @@ export function SignOutButton() {
 
   const handleSignOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    showToast("Signed out successfully");
+    showToast("Signed out");
     router.push("/");
     router.refresh();
   };

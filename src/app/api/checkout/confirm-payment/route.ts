@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { sendOrderPlacedEmail } from "@/lib/email";
 
 const confirmSchema = z.object({
   orderNumber: z.string().trim().min(1),
@@ -97,12 +98,60 @@ export async function POST(req: NextRequest) {
       }
     );
 
+    let emailSent = Boolean(order.orderPlacedEmailSentAt);
+    if (!order.orderPlacedEmailSentAt) {
+      try {
+        const [orderItems, profileDoc] = await Promise.all([
+          db.collection("order_items").find({ orderId: order._id }).toArray() as Promise<any[]>,
+          order.userId
+            ? (db.collection("profiles").findOne({ _id: order.userId }) as Promise<any>)
+            : Promise.resolve(null),
+        ]);
+        const recipientEmail = (profileDoc?.email || order.guestEmail || email || "").trim();
+        const customerName =
+          order.shippingAddress?.fullName || profileDoc?.fullName || "Valued Customer";
+
+        const sendResult = await sendOrderPlacedEmail({
+          to: recipientEmail,
+          orderNumber,
+          customerName,
+          totalAmount: order.totalAmount ?? order.total ?? 0,
+          subtotal: order.subtotal,
+          discountAmount: order.discountAmount,
+          shippingAmount: order.shippingAmount,
+          couponCode: order.couponCode ?? null,
+          paymentMethod,
+          upiRef,
+          items: orderItems.map((it) => ({
+            productName: it.productName,
+            colorName: it.colorName ?? null,
+            quantity: it.quantity ?? 1,
+            unitPrice: it.unitPrice,
+            totalPrice: it.totalPrice,
+          })),
+          shippingAddress: order.shippingAddress ?? null,
+        });
+
+        if (sendResult.ok) {
+          emailSent = true;
+          await db
+            .collection("orders")
+            .updateOne({ _id: order._id }, { $set: { orderPlacedEmailSentAt: now } });
+        } else if (!sendResult.skipped) {
+          console.error("Order placed email failed:", sendResult.error);
+        }
+      } catch (emailErr) {
+        console.error("Order placed email lookup/send error:", emailErr);
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       orderNumber,
       paymentMethod,
       paymentStatus: "UNDER_REVIEW",
       orderStatus: order.status,
+      emailSent,
     });
   } catch (err) {
     console.error("Payment confirmation error:", err);

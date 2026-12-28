@@ -1,19 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useStore } from "@/components/providers/StoreProvider";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { showToast } = useStore();
+  const { showToast, refreshCart } = useStore();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isCheckoutRedirect, setIsCheckoutRedirect] = useState(false);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("next");
+    if (!requested || !requested.startsWith("/checkout")) return;
+    const id = window.setTimeout(() => setIsCheckoutRedirect(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +48,7 @@ export default function LoginPage() {
           requested && requested.startsWith("/") && !requested.startsWith("//")
             ? requested
             : "/account";
+        await refreshCart();
         showToast(mode === "signin" ? "Signed in" : "Account created");
         router.push(destination);
         router.refresh();
@@ -65,7 +74,9 @@ export default function LoginPage() {
             {mode === "signin" ? "Sign in" : "Create an account"}
           </h1>
           <p className="text-sm text-[#524C43]">
-            {mode === "signin"
+            {isCheckoutRedirect
+              ? "Please sign in or create an account to continue to checkout. Your bag is saved."
+              : mode === "signin"
               ? "View orders, saved addresses, and your wishlist."
               : "Faster checkout and easy order tracking."}
           </p>

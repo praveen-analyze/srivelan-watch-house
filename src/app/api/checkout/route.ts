@@ -92,6 +92,14 @@ export async function POST(req: NextRequest) {
   try {
     if (!db) throw new Error("DB_UNAVAILABLE");
 
+    const user = await getCurrentUserProfile();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to place an order.", code: "AUTH_REQUIRED" },
+        { status: 401 }
+      );
+    }
+
     const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
@@ -101,7 +109,6 @@ export async function POST(req: NextRequest) {
     }
 
     const payload = parsed.data;
-    const user = await getCurrentUserProfile();
 
     // Give back stock held by abandoned, unpaid orders before checking availability.
     await expireStaleOrders(db).catch((e) => console.error("Expire stale orders failed:", e));
@@ -270,8 +277,8 @@ export async function POST(req: NextRequest) {
     await db.collection("orders").insertOne({
       _id: orderId,
       orderNumber,
-      userId: user?.id ?? null,
-      guestEmail: user?.email ? null : payload.email.toLowerCase(),
+      userId: user.id,
+      guestEmail: null,
       status: "PENDING",
       paymentStatus: "PENDING",
       stockState: "RESERVED",

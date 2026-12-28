@@ -73,7 +73,59 @@ function formatINR(amount: number): string {
   return `₹${safe.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
+interface EmailVariant {
+  titlePrefix: string;
+  badgeText: string;
+  leadHtml: string;
+  leadText: string;
+  statusLabel: string;
+  statusColor: string;
+  totalLabel: string;
+  noteHtml: string;
+  noteText: string;
+  subject: (orderNumber: string, storeName: string) => string;
+}
+
+const ORDER_PLACED_VARIANT: EmailVariant = {
+  titlePrefix: "Order Placed Successfully",
+  badgeText: "Order Placed Successfully",
+  leadHtml:
+    "Your order has been <strong>placed successfully</strong>! Thank you for submitting your payment details. We are verifying your UPI reference with our bank statement and will confirm your order shortly.",
+  leadText:
+    "Your order has been placed successfully! Thank you for submitting your payment details. We are verifying your UPI reference with our bank statement and will confirm your order shortly.",
+  statusLabel: "ORDER PLACED &bull; PAYMENT VERIFICATION PENDING",
+  statusColor: "#B45309",
+  totalLabel: "Order Total",
+  noteHtml:
+    "Once your payment is verified, we will send a final confirmation email. Your watch will be packed and dispatched within <strong>1&ndash;2 business days</strong> after verification.",
+  noteText:
+    "Once your payment is verified, we will send a final confirmation email. Your watch will be packed and dispatched within 1-2 business days after verification.",
+  subject: (orderNumber, storeName) =>
+    `Order Placed Successfully: ${orderNumber} | ${storeName}`,
+};
+
+const ORDER_CONFIRMED_VARIANT: EmailVariant = {
+  titlePrefix: "Order Confirmed",
+  badgeText: "Payment Received &bull; Order Confirmed",
+  leadHtml:
+    "Great news! We have received and verified your payment. Your order is now <strong>confirmed</strong> and being prepared for dispatch.",
+  leadText:
+    "We have received and verified your payment. Your order is now confirmed and being prepared for dispatch.",
+  statusLabel: "PAID &amp; CONFIRMED",
+  statusColor: "#047857",
+  totalLabel: "Total Paid",
+  noteHtml:
+    "Your watch will be carefully inspected, packed, and dispatched within <strong>1&ndash;2 business days</strong>.",
+  noteText: "Your watch will be packed and dispatched within 1-2 business days.",
+  subject: (orderNumber, storeName) =>
+    `Order Confirmed: ${orderNumber} – Payment Received | ${storeName}`,
+};
+
+function buildHtml(
+  data: OrderConfirmedEmailData,
+  storeName: string,
+  variant: EmailVariant
+): string {
   const addr = data.shippingAddress;
   const addressLines = addr
     ? [
@@ -121,7 +173,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Order Confirmed - ${escapeHtml(data.orderNumber)}</title>
+  <title>${escapeHtml(variant.titlePrefix)} - ${escapeHtml(data.orderNumber)}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F6F3EC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#17140F;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F6F3EC;padding:32px 16px;">
@@ -131,7 +183,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
           <tr>
             <td style="background-color:#17140F;padding:24px 28px;">
               <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#FFCD1F;font-weight:700;">
-                Payment Received &bull; Order Confirmed
+                ${variant.badgeText}
               </div>
               <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;color:#FFFFFF;font-weight:700;">
                 ${escapeHtml(storeName)}
@@ -145,7 +197,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
                 Hi <strong>${escapeHtml(data.customerName)}</strong>,
               </p>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4F4A42;">
-                Great news! We have received and verified your payment. Your order is now <strong>confirmed</strong> and being prepared for dispatch.
+                ${variant.leadHtml}
               </p>
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F6F3EC;border:1px solid #E7E1D5;border-radius:12px;margin-bottom:22px;">
@@ -154,7 +206,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
                     <div style="margin-bottom:4px;"><strong>Order ID:</strong> ${escapeHtml(data.orderNumber)}</div>
                     <div style="margin-bottom:4px;"><strong>Payment Method:</strong> ${paymentMethodLabel}</div>
                     ${data.upiRef ? `<div style="margin-bottom:4px;"><strong>UPI Reference (UTR):</strong> <span style="font-family:monospace;">${escapeHtml(data.upiRef)}</span></div>` : ""}
-                    <div><strong>Status:</strong> <span style="color:#047857;font-weight:700;">PAID &amp; CONFIRMED</span></div>
+                    <div><strong>Status:</strong> <span style="color:${variant.statusColor};font-weight:700;">${variant.statusLabel}</span></div>
                   </td>
                 </tr>
               </table>
@@ -183,7 +235,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
                     : ""
                 }
                 <tr>
-                  <td style="padding:10px 0 0;border-top:1px solid #E7E1D5;font-size:16px;font-weight:700;color:#17140F;">Total Paid</td>
+                  <td style="padding:10px 0 0;border-top:1px solid #E7E1D5;font-size:16px;font-weight:700;color:#17140F;">${variant.totalLabel}</td>
                   <td style="padding:10px 0 0;border-top:1px solid #E7E1D5;font-size:16px;font-weight:700;color:#17140F;text-align:right;">${formatINR(data.totalAmount)}</td>
                 </tr>
               </table>
@@ -202,7 +254,7 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
               }
 
               <div style="background-color:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;color:#78350F;margin-bottom:20px;">
-                Your watch will be carefully inspected, packed, and dispatched within <strong>1&ndash;2 business days</strong>.
+                ${variant.noteHtml}
               </div>
 
               ${
@@ -230,18 +282,22 @@ function buildHtml(data: OrderConfirmedEmailData, storeName: string): string {
 </html>`;
 }
 
-function buildText(data: OrderConfirmedEmailData, storeName: string): string {
+function buildText(
+  data: OrderConfirmedEmailData,
+  storeName: string,
+  variant: EmailVariant
+): string {
   const lines = [
-    `${storeName} - Order Confirmed (Payment Received)`,
+    `${storeName} - ${variant.titlePrefix}`,
     "",
     `Hi ${data.customerName},`,
     "",
-    "We have received and verified your payment. Your order is now confirmed and being prepared for dispatch.",
+    variant.leadText,
     "",
     `Order ID: ${data.orderNumber}`,
-    `Status: PAID & CONFIRMED`,
+    `Status: ${variant.statusLabel.replace(/&bull;/g, "-").replace(/&amp;/g, "&")}`,
     ...(data.upiRef ? [`UPI Reference (UTR): ${data.upiRef}`] : []),
-    `Total Paid: ${formatINR(data.totalAmount)}`,
+    `${variant.totalLabel}: ${formatINR(data.totalAmount)}`,
     "",
     "Items:",
     ...data.items.map(
@@ -250,15 +306,16 @@ function buildText(data: OrderConfirmedEmailData, storeName: string): string {
         (typeof i.totalPrice === "number" ? ` - ${formatINR(i.totalPrice)}` : "")
     ),
     "",
-    "Your watch will be packed and dispatched within 1-2 business days.",
+    variant.noteText,
     "",
     `Thank you for shopping with ${storeName}.`,
   ];
   return lines.join("\n");
 }
 
-export async function sendOrderConfirmedEmail(
-  data: OrderConfirmedEmailData
+async function sendOrderEmail(
+  data: OrderConfirmedEmailData,
+  variant: EmailVariant
 ): Promise<EmailSendResult> {
   const { user, pass, fromName } = getGmailCredentials();
   if (!user || !pass) {
@@ -281,15 +338,27 @@ export async function sendOrderConfirmedEmail(
     const info = await transporter.sendMail({
       from: `"${fromName.replace(/"/g, "")}" <${user}>`,
       to: data.to,
-      subject: `Order Confirmed: ${data.orderNumber} – Payment Received | ${fromName}`,
-      text: buildText(data, fromName),
-      html: buildHtml(data, fromName),
+      subject: variant.subject(data.orderNumber, fromName),
+      text: buildText(data, fromName, variant),
+      html: buildHtml(data, fromName, variant),
     });
 
     return { ok: true, messageId: info.messageId };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to send email";
-    console.error("Gmail confirmation email error:", err);
+    console.error("Gmail order email error:", err);
     return { ok: false, error: message };
   }
+}
+
+export function sendOrderPlacedEmail(
+  data: OrderConfirmedEmailData
+): Promise<EmailSendResult> {
+  return sendOrderEmail(data, ORDER_PLACED_VARIANT);
+}
+
+export function sendOrderConfirmedEmail(
+  data: OrderConfirmedEmailData
+): Promise<EmailSendResult> {
+  return sendOrderEmail(data, ORDER_CONFIRMED_VARIANT);
 }

@@ -224,6 +224,14 @@ p {
   45% { transform: scale(1.45); }
   100% { transform: scale(1); }
 }
+@keyframes m-toast-in {
+  from { transform: translateY(-14px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes m-toast-out {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-10px) scale(0.97); opacity: 0; }
+}
 @keyframes hero-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -238,6 +246,8 @@ p {
 .m-sheet { animation: m-sheet-up 0.32s var(--ease-out-expo) both; }
 .m-pop { animation: m-rise 0.3s var(--ease-out-expo) both; }
 .m-pop[data-closing="true"] { animation: m-sink 0.18s var(--ease-in-quick) both; pointer-events: none; }
+.m-toast { animation: m-toast-in 0.28s var(--ease-out-expo) both; }
+.m-toast[data-closing="true"] { animation: m-toast-out 0.2s var(--ease-in-quick) both; pointer-events: none; }
 .m-bump { animation: m-bump 0.35s var(--ease-out-expo) both; }
 
 /* Single focal hero zoom-settle */

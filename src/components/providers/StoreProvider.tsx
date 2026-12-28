@@ -6,10 +6,13 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { Check } from "lucide-react";
 import type { WatchColorVariant, WatchProduct } from "@/lib/types";
 import { getEffectivePrice } from "@/lib/format";
+import { usePresence } from "@/lib/use-presence";
 
 export interface CartDrawerItem {
   id: string;
@@ -64,12 +67,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<WatchProduct | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const { value: toastShown, closing: toastClosing } = usePresence(toast, 220);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
 
   const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
-    }, 3200);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToast(null);
+    }, 2400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   const refreshCart = useCallback(async () => {
@@ -363,13 +388,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider value={contextValue}>
       {children}
-      {toast && (
+      {toastShown && (
         <div
-          role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] bg-[#17140F] text-white px-5 py-3 text-xs font-medium tracking-wider uppercase border border-[#D9361A]/60 shadow-2xl"
+          aria-atomic="true"
+          className="fixed top-[max(0.875rem,env(safe-area-inset-top))] inset-x-0 z-[140] flex justify-center px-4 pointer-events-none"
         >
-          {toast}
+          <button
+            type="button"
+            role="status"
+            data-closing={toastClosing}
+            onClick={dismissToast}
+            aria-label={`Dismiss notification: ${toastShown}`}
+            className="m-toast pointer-events-auto inline-flex items-center gap-2.5 max-w-[min(420px,100%)] rounded-full bg-[#11100E]/92 backdrop-blur-md text-white px-4 py-2.5 text-[13px] font-medium leading-snug border border-white/12 shadow-[0_12px_32px_rgba(17,16,14,0.2)] hover:bg-[#1E1B16] transition-colors text-left"
+          >
+            <span
+              aria-hidden="true"
+              className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0"
+            >
+              <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+            </span>
+            <span className="truncate">{toastShown}</span>
+          </button>
         </div>
       )}
     </StoreContext.Provider>

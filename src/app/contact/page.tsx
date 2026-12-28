@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Questions about a watch or your order? Send us a message.",
 };
 
-const STORE_EMAIL = "skgowtham324@gmail.com";
+const STORE_EMAIL = "ssri83954@gmail.com";
 const INSTAGRAM_HANDLE = "@sree_velan_watchhouse_prt";
 const INSTAGRAM_URL = "https://www.instagram.com/sree_velan_watchhouse_prt/";
 

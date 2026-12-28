@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { formatINR } from "@/lib/format";
+import { usePresence } from "@/lib/use-presence";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
@@ -312,6 +313,7 @@ export function AdminConsole() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { value: noticeShown, closing: noticeClosing } = usePresence(notice, 220);
 
   // New Product Form + AI Description Generator
   const [prodForm, setProdForm] = useState({
@@ -484,14 +486,14 @@ export function AdminConsole() {
         } as Record<string, string>
       )[resource ?? ""] ?? "Item";
     const verb = method === "POST" ? "added" : method === "DELETE" ? "deleted" : "updated";
-    setNotice(typeof json.notice === "string" && json.notice ? json.notice : `${label} ${verb} successfully.`);
+    setNotice(typeof json.notice === "string" && json.notice ? json.notice : `${label} ${verb}.`);
     await loadData();
     return true;
   };
 
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(null), 4000);
+    const t = setTimeout(() => setNotice(null), 2800);
     return () => clearTimeout(t);
   }, [notice]);
 
@@ -616,14 +618,27 @@ export function AdminConsole() {
             </p>
           </div>
         </div>
-        {notice && (
-          <div
-            role="status"
-            className={`fixed top-4 right-4 z-[100] max-w-sm px-5 py-3 shadow-lg text-sm font-medium text-white ${
-              /^error/i.test(notice) ? "bg-red-700" : "bg-emerald-700"
-            }`}
-          >
-            {notice}
+        {noticeShown && (
+          <div className="fixed top-[max(0.875rem,env(safe-area-inset-top))] right-4 z-[140] pointer-events-none">
+            <button
+              type="button"
+              role="status"
+              data-closing={noticeClosing}
+              onClick={() => setNotice(null)}
+              className={`m-toast pointer-events-auto inline-flex items-center gap-2.5 max-w-sm rounded-full px-4 py-2.5 shadow-[0_12px_32px_rgba(17,16,14,0.2)] text-[13px] font-medium text-white backdrop-blur-md border border-white/12 ${
+                /^error/i.test(noticeShown) ? "bg-red-700/95" : "bg-[#11100E]/92"
+              }`}
+            >
+              {!/^error/i.test(noticeShown) && (
+                <span
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0"
+                >
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                </span>
+              )}
+              <span>{noticeShown}</span>
+            </button>
           </div>
         )}
       </div>

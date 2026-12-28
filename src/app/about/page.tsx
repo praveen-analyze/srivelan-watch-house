@@ -44,10 +44,10 @@ export default function AboutPage() {
             </a>{" "}
             or email{" "}
             <a
-              href="mailto:skgowtham324@gmail.com"
+              href="mailto:ssri83954@gmail.com"
               className="font-semibold text-[#11100E] underline underline-offset-4 decoration-[#FFC815] decoration-2 hover:decoration-[#11100E]"
             >
-              skgowtham324@gmail.com
+              ssri83954@gmail.com
             </a>
             .
           </p>

@@ -18,7 +18,7 @@ const HELP_LINKS = [
   { label: "My orders", href: "/account" },
 ];
 
-export const STORE_EMAIL = "skgowtham324@gmail.com";
+export const STORE_EMAIL = "ssri83954@gmail.com";
 export const INSTAGRAM_HANDLE = "@sree_velan_watchhouse_prt";
 export const INSTAGRAM_URL = "https://www.instagram.com/sree_velan_watchhouse_prt/";
 
