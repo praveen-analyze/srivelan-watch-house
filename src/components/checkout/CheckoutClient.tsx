@@ -360,7 +360,7 @@ export function CheckoutClient({
           <p className="text-sm text-[#4F4A42]">
             Order <strong>{completedOrder.orderNumber}</strong> for{" "}
             <strong>{formatINR(completedOrder.totalAmount)}</strong> is reserved for 30 minutes.
-            Scan the QR code or pay using Google Pay, PhonePe, Paytm, or any UPI app, then enter your
+            Scan the QR code with Google Pay, PhonePe, Paytm, or any UPI app, then enter your
             12-digit UPI Reference ID.
           </p>
 
@@ -379,7 +379,7 @@ export function CheckoutClient({
             }}
             className="w-full py-3.5 bg-[#1466E8] hover:bg-[#0F52C2] disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
           >
-            Open UPI QR &amp; Pay Apps ({formatINR(completedOrder.totalAmount)})
+            Open UPI QR ({formatINR(completedOrder.totalAmount)})
           </button>
 
           <button
@@ -601,7 +601,7 @@ export function CheckoutClient({
               {/* Payment Method */}
               <div className="p-6 border border-[#E7E1D5] space-y-4">
                 <h2 className="font-editorial text-2xl font-medium">
-                  {express ? "UPI QR & App Payment" : "2. Payment Method"}
+                  {express ? "UPI QR Payment" : "2. Payment Method"}
                 </h2>
 
                 <div className="p-4 border-2 border-[#1466E8] bg-blue-50/50 rounded-xl flex items-start gap-3">
@@ -609,16 +609,16 @@ export function CheckoutClient({
                   <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-[#17140F]">
-                        UPI QR &amp; Supported Apps
+                        UPI QR Payment
                       </p>
                       <span className="px-2 py-0.5 rounded-full bg-[#1466E8] text-white text-[10px] font-semibold">
                         Zero Fees
                       </span>
                     </div>
                     <p className="text-xs text-[#4F4A42]">
-                      A UPI payment popup with a scannable QR code and direct buttons for{" "}
-                      <strong>Google Pay, PhonePe, Paytm, and other UPI apps</strong> opens after you
-                      confirm your order. Enter the 12-digit UPI Reference ID (UTR) after paying.
+                      A popup with a UPI QR code opens after you confirm your order. Scan it, or save it and{" "}
+                      upload it in <strong>Google Pay, PhonePe, Paytm, or any UPI app</strong>.
+                      Then enter the 12-digit UPI Reference ID (UTR) after paying.
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {["Google Pay", "PhonePe", "Paytm", "BHIM / Others"].map((name) => (
@@ -645,7 +645,7 @@ export function CheckoutClient({
                     </div>
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1466E8]">
                       <QrCode className="w-3.5 h-3.5" />
-                      QR + App buttons on next step
+                      QR code on next step
                     </span>
                   </div>
 
