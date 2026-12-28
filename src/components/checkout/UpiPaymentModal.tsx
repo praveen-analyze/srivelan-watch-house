@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Copy, Lock, ShieldCheck, X } from "lucide-react";
 import { generateQrMatrix, qrMatrixToSvgPath } from "@/lib/qr";
-import { buildUpiLinks, formatUpiAmount, type UpiLinks } from "@/lib/upi";
+import { buildUpiLinks, formatUpiAmount, sanitizeUpiId, type UpiLinks } from "@/lib/upi";
 
 export interface UpiPaymentModalProps {
   open: boolean;
@@ -122,15 +122,17 @@ export function UpiPaymentModal({
     };
   }, [open, onClose, submitting]);
 
+  const cleanUpiId = useMemo(() => sanitizeUpiId(merchantUpiId), [merchantUpiId]);
+
   const resolvedLinks = useMemo<UpiLinks>(() => {
     if (upiLinks) return upiLinks;
     return buildUpiLinks({
-      upiId: merchantUpiId,
+      upiId: cleanUpiId,
       merchantName,
       orderNumber,
       amount,
     });
-  }, [upiLinks, merchantUpiId, merchantName, orderNumber, amount]);
+  }, [upiLinks, cleanUpiId, merchantName, orderNumber, amount]);
 
   const qrSvg = useMemo(() => {
     try {
@@ -154,9 +156,9 @@ export function UpiPaymentModal({
 
   const handleCopyUpiId = async () => {
     try {
-      await navigator.clipboard?.writeText(merchantUpiId);
+      await navigator.clipboard?.writeText(cleanUpiId);
       setCopied(true);
-      onNotify?.("UPI ID copied");
+      onNotify?.("UPI ID copied — paste it in your UPI app to pay");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       onNotify?.("Could not copy automatically — select and copy the UPI ID");
@@ -231,7 +233,7 @@ export function UpiPaymentModal({
                       viewBox={`0 0 ${qrSvg.viewBoxSize} ${qrSvg.viewBoxSize}`}
                       className="w-48 h-48 block"
                       role="img"
-                      aria-label={`UPI QR code to pay ${formattedAmount} to ${merchantUpiId}`}
+                      aria-label={`UPI QR code to pay ${formattedAmount} to ${cleanUpiId}`}
                       shapeRendering="crispEdges"
                     >
                       <rect width={qrSvg.viewBoxSize} height={qrSvg.viewBoxSize} fill="#FFFFFF" />
@@ -244,19 +246,33 @@ export function UpiPaymentModal({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void handleCopyUpiId()}
-                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 max-w-full"
-                  style={{ fontSize: "12px" }}
-                >
-                  <span className="truncate font-medium">UPI ID: {merchantUpiId}</span>
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  )}
-                </button>
+                <div className="mt-3 w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 text-left">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      Pay directly via UPI ID
+                    </span>
+                    <span className="block text-[13px] font-bold text-slate-900 select-all truncate">
+                      {cleanUpiId}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyUpiId()}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1466E8] hover:bg-[#0F52C2] text-white text-[12px] font-semibold shrink-0 transition-colors"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
               {/* Direct UPI App Buttons */}
@@ -285,9 +301,10 @@ export function UpiPaymentModal({
 
               {/* Instructions */}
               <p className="text-[11.5px] leading-relaxed text-slate-500 px-1">
-                Please scan the QR code with any UPI app to pay for your order. After payment,
-                enter the UPI Reference ID or Transaction Number (e.g. 401422121258) on the next
-                screen. We&apos;ll manually verify your payment using the provided information.
+                Scan the QR code, tap a UPI app, or <strong>copy the UPI ID above</strong> and pay{" "}
+                <strong>{formattedAmount}</strong> directly inside your app (recommended if an app
+                shows &ldquo;VPA not available&rdquo;). Then enter your 12-digit UPI Reference ID
+                (UTR) on the next screen.
               </p>
             </div>
 

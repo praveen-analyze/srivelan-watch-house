@@ -9,12 +9,30 @@
 export const DEFAULT_MERCHANT_UPI_ID = "paytm.s1w0u58@pty";
 export const DEFAULT_MERCHANT_NAME = "Sree Velan Watch House";
 
+/** Strips accidental surrounding quotes and whitespace from env-configured values. */
+export function sanitizeUpiId(raw?: string | null): string {
+  const cleaned = (raw ?? "")
+    .trim()
+    .replace(/^["'`]+|["'`]+$/g, "")
+    .replace(/\s+/g, "");
+  return cleaned || DEFAULT_MERCHANT_UPI_ID;
+}
+
+export function sanitizeMerchantName(raw?: string | null): string {
+  const cleaned = (raw ?? "")
+    .trim()
+    .replace(/^["'`]+|["'`]+$/g, "")
+    .replace(/\s+/g, " ")
+    .slice(0, 50);
+  return cleaned || DEFAULT_MERCHANT_NAME;
+}
+
 export function getMerchantUpiId(): string {
-  return process.env.UPI_ID?.trim() || DEFAULT_MERCHANT_UPI_ID;
+  return sanitizeUpiId(process.env.UPI_ID);
 }
 
 export function getMerchantName(): string {
-  return process.env.UPI_PAYEE_NAME?.trim() || DEFAULT_MERCHANT_NAME;
+  return sanitizeMerchantName(process.env.UPI_PAYEE_NAME);
 }
 
 export interface UpiLinks {
@@ -42,12 +60,14 @@ export function formatUpiAmount(amount: number): string {
 
 /** Builds the standard NPCI query string used in both QR codes and app deep links. */
 export function buildUpiQuery({ upiId, merchantName, orderNumber, amount }: BuildUpiParams): string {
-  // Keep "@" literal in pa= for maximum compatibility across Indian UPI apps (GPay, PhonePe, Paytm, BHIM).
-  const pa = encodeURIComponent(upiId.trim()).replace(/%40/gi, "@");
-  const pn = encodeURIComponent(merchantName.trim());
-  const tn = encodeURIComponent(`Order ${orderNumber}`);
+  // Keep "@" literal in pa= and use clean alphanumeric tn= for maximum compatibility across
+  // Indian UPI apps (GPay, PhonePe, Paytm, BHIM) and a smaller, easier-to-scan QR matrix.
+  const pa = encodeURIComponent(sanitizeUpiId(upiId)).replace(/%40/gi, "@");
+  const pn = encodeURIComponent(sanitizeMerchantName(merchantName));
+  const cleanRef = orderNumber.replace(/[^a-zA-Z0-9]/g, "").slice(0, 35);
   const am = formatUpiAmount(amount);
-  return `pa=${pa}&pn=${pn}&tn=${tn}&am=${am}&cu=INR`;
+  const tn = cleanRef ? `&tn=${encodeURIComponent(cleanRef)}` : "";
+  return `pa=${pa}&pn=${pn}&am=${am}&cu=INR${tn}`;
 }
 
 /** Builds QR payload + direct app-launch intent links for Google Pay, PhonePe, Paytm, and Others. */
