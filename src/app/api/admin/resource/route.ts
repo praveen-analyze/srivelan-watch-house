@@ -465,6 +465,7 @@ async function patchImpl(req: NextRequest) {
             const sendResult: EmailSendResult = await sendOrderConfirmedEmail({
               to: recipientEmail,
               orderNumber: order.orderNumber,
+              orderDate: order.createdAt ?? now,
               customerName,
               totalAmount: order.totalAmount ?? order.total ?? 0,
               subtotal: order.subtotal,

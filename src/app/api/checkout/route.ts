@@ -10,6 +10,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { shippingFor } from "@/lib/shipping";
 import { addressKey } from "@/lib/addresses";
 import { buildUpiLinks, getMerchantName, getMerchantUpiId } from "@/lib/upi";
+import { sendOrderCreatedEmail, sendOrderPlacedEmail } from "@/lib/email";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
 
@@ -385,12 +386,61 @@ export async function POST(req: NextRequest) {
       amount: totalAmount,
     });
 
+    let emailSent = false;
+    try {
+      const recipientEmail = (payload.email || user.email || "").trim().toLowerCase();
+      const customerName =
+        payload.shippingAddress.fullName || user.fullName || "Valued Customer";
+      const emailPayload = {
+        to: recipientEmail,
+        orderNumber,
+        orderDate: now,
+        customerName,
+        totalAmount,
+        subtotal,
+        discountAmount,
+        shippingAmount,
+        couponCode,
+        paymentMethod: payload.paymentMethod,
+        merchantUpiId,
+        upiRef: payload.upiRef || null,
+        items: lineItems.map((line) => ({
+          productName: line.product.name,
+          colorName: line.colorName ?? null,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          totalPrice: line.totalPrice,
+        })),
+        shippingAddress: payload.shippingAddress,
+      };
+      const sendResult = hasUtr
+        ? await sendOrderPlacedEmail(emailPayload)
+        : await sendOrderCreatedEmail(emailPayload);
+
+      if (sendResult.ok) {
+        emailSent = true;
+        await db.collection("orders").updateOne(
+          { _id: createdOrderId } as never,
+          {
+            $set: hasUtr
+              ? { orderCreatedEmailSentAt: now, orderPlacedEmailSentAt: now }
+              : { orderCreatedEmailSentAt: now },
+          }
+        );
+      } else {
+        console.error("Order placed email failed:", sendResult.error);
+      }
+    } catch (emailErr) {
+      console.error("Order placed email error (order was created):", emailErr);
+    }
+
     return NextResponse.json({
       ok: true,
       paymentMethod: payload.paymentMethod,
       orderId: createdOrderId,
       orderNumber,
       totalAmount,
+      emailSent,
       upiDeepLink: upiLinks.upi,
       upiLinks,
       merchantUpiId,

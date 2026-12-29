@@ -1,7 +1,10 @@
 import nodemailer from "nodemailer";
 
 /**
- * Gmail SMTP email helper for sending order confirmation emails once payment is verified (PAID).
+ * Gmail SMTP email helper for sending order lifecycle emails:
+ *   1. sendOrderCreatedEmail   - Immediately when a user places an order (payment pending)
+ *   2. sendOrderPlacedEmail    - When a user submits their UPI UTR (payment verification pending)
+ *   3. sendOrderConfirmedEmail - When an admin verifies payment (PAID)
  *
  * Configure in .env.local (or hosting environment variables):
  *   GMAIL_USER          - Your Gmail address (e.g. "storename@gmail.com")
@@ -21,6 +24,7 @@ export interface OrderEmailItem {
 export interface OrderConfirmedEmailData {
   to: string;
   orderNumber: string;
+  orderDate?: Date | string | null;
   customerName: string;
   totalAmount: number;
   subtotal?: number;
@@ -28,6 +32,7 @@ export interface OrderConfirmedEmailData {
   shippingAmount?: number;
   couponCode?: string | null;
   paymentMethod?: string | null;
+  merchantUpiId?: string | null;
   upiRef?: string | null;
   items: OrderEmailItem[];
   shippingAddress?: {
@@ -86,6 +91,53 @@ interface EmailVariant {
   subject: (orderNumber: string, storeName: string) => string;
 }
 
+function formatOrderDate(value?: Date | string | null): string | null {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+function getPaymentMethodLabel(paymentMethod?: string | null): string {
+  if (paymentMethod === "GPAY") return "Google Pay / UPI";
+  if (paymentMethod === "UPI") return "UPI QR & Apps";
+  return paymentMethod || "UPI";
+}
+
+function formatAddressLines(addr?: OrderConfirmedEmailData["shippingAddress"]): string[] {
+  if (!addr) return [];
+  return [
+    addr.fullName,
+    addr.addressLine1,
+    addr.addressLine2,
+    [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", "),
+    addr.country || "India",
+    addr.phone ? `Phone: ${addr.phone}` : null,
+  ].filter((line): line is string => Boolean(line && line.trim()));
+}
+
+const ORDER_CREATED_VARIANT: EmailVariant = {
+  titlePrefix: "Order Placed",
+  badgeText: "Order Placed &bull; Payment Pending",
+  leadHtml:
+    "Thank you for shopping with us! Your order has been <strong>placed</strong> and your selected watch(es) are reserved for <strong>30 minutes</strong> while we await your UPI payment.",
+  leadText:
+    "Thank you for shopping with us! Your order has been placed and your selected watch(es) are reserved for 30 minutes while we await your UPI payment.",
+  statusLabel: "ORDER PLACED &bull; PAYMENT PENDING",
+  statusColor: "#B45309",
+  totalLabel: "Total Payable",
+  noteHtml:
+    "Please complete your UPI payment and enter the <strong>12-digit UTR / UPI reference number</strong> on the checkout screen so we can verify your payment and confirm your order.",
+  noteText:
+    "Please complete your UPI payment and enter the 12-digit UTR / UPI reference number on the checkout screen so we can verify your payment and confirm your order.",
+  subject: (orderNumber, storeName) =>
+    `Order Placed: ${orderNumber} – Order Details | ${storeName}`,
+};
+
 const ORDER_PLACED_VARIANT: EmailVariant = {
   titlePrefix: "Order Placed Successfully",
   badgeText: "Order Placed Successfully",
@@ -126,37 +178,31 @@ function buildHtml(
   storeName: string,
   variant: EmailVariant
 ): string {
-  const addr = data.shippingAddress;
-  const addressLines = addr
-    ? [
-        addr.fullName,
-        addr.addressLine1,
-        addr.addressLine2,
-        [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", "),
-        addr.country || "India",
-        addr.phone ? `Phone: ${addr.phone}` : null,
-      ]
-        .filter((line): line is string => Boolean(line && line.trim()))
-        .map((line) => escapeHtml(line))
-        .join("<br />")
-    : "";
+  const addressLineList = formatAddressLines(data.shippingAddress);
+  const addressLines = addressLineList.map((line) => escapeHtml(line)).join("<br />");
+  const formattedOrderDate = formatOrderDate(data.orderDate);
 
   const itemRows = data.items
     .map((item) => {
       const title = item.colorName
         ? `${escapeHtml(item.productName)} (${escapeHtml(item.colorName)})`
         : escapeHtml(item.productName);
+      const qty = Number(item.quantity) || 1;
+      const qtyDetail =
+        typeof item.unitPrice === "number"
+          ? `Qty: ${qty} &times; ${formatINR(item.unitPrice)}`
+          : `Qty: ${qty}`;
       const lineTotal =
         typeof item.totalPrice === "number"
           ? formatINR(item.totalPrice)
           : typeof item.unitPrice === "number"
-          ? formatINR(item.unitPrice * item.quantity)
+          ? formatINR(item.unitPrice * qty)
           : "—";
       return `
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid #E7E1D5;font-size:14px;color:#17140F;">
             ${title}
-            <div style="font-size:12px;color:#6E685F;margin-top:2px;">Qty: ${Number(item.quantity) || 1}</div>
+            <div style="font-size:12px;color:#6E685F;margin-top:2px;">${qtyDetail}</div>
           </td>
           <td style="padding:10px 0;border-bottom:1px solid #E7E1D5;font-size:14px;color:#17140F;text-align:right;font-weight:600;white-space:nowrap;">
             ${lineTotal}
@@ -165,7 +211,7 @@ function buildHtml(
     })
     .join("");
 
-  const paymentMethodLabel = data.paymentMethod === "GPAY" ? "Google Pay / UPI" : data.paymentMethod === "UPI" ? "UPI QR & Apps" : escapeHtml(data.paymentMethod || "UPI");
+  const paymentMethodLabel = escapeHtml(getPaymentMethodLabel(data.paymentMethod));
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
 
   return `<!DOCTYPE html>
@@ -204,7 +250,9 @@ function buildHtml(
                 <tr>
                   <td style="padding:14px 16px;font-size:13px;color:#4F4A42;">
                     <div style="margin-bottom:4px;"><strong>Order ID:</strong> ${escapeHtml(data.orderNumber)}</div>
+                    ${formattedOrderDate ? `<div style="margin-bottom:4px;"><strong>Order Date:</strong> ${escapeHtml(formattedOrderDate)}</div>` : ""}
                     <div style="margin-bottom:4px;"><strong>Payment Method:</strong> ${paymentMethodLabel}</div>
+                    ${data.merchantUpiId && !data.upiRef ? `<div style="margin-bottom:4px;"><strong>Merchant UPI ID:</strong> <span style="font-family:monospace;">${escapeHtml(data.merchantUpiId)}</span></div>` : ""}
                     ${data.upiRef ? `<div style="margin-bottom:4px;"><strong>UPI Reference (UTR):</strong> <span style="font-family:monospace;">${escapeHtml(data.upiRef)}</span></div>` : ""}
                     <div><strong>Status:</strong> <span style="color:${variant.statusColor};font-weight:700;">${variant.statusLabel}</span></div>
                   </td>
@@ -287,6 +335,9 @@ function buildText(
   storeName: string,
   variant: EmailVariant
 ): string {
+  const formattedOrderDate = formatOrderDate(data.orderDate);
+  const addressLines = formatAddressLines(data.shippingAddress);
+
   const lines = [
     `${storeName} - ${variant.titlePrefix}`,
     "",
@@ -295,16 +346,39 @@ function buildText(
     variant.leadText,
     "",
     `Order ID: ${data.orderNumber}`,
-    `Status: ${variant.statusLabel.replace(/&bull;/g, "-").replace(/&amp;/g, "&")}`,
+    ...(formattedOrderDate ? [`Order Date: ${formattedOrderDate}`] : []),
+    `Payment Method: ${getPaymentMethodLabel(data.paymentMethod)}`,
+    ...(data.merchantUpiId && !data.upiRef ? [`Merchant UPI ID: ${data.merchantUpiId}`] : []),
     ...(data.upiRef ? [`UPI Reference (UTR): ${data.upiRef}`] : []),
-    `${variant.totalLabel}: ${formatINR(data.totalAmount)}`,
+    `Status: ${variant.statusLabel.replace(/&bull;/g, "-").replace(/&amp;/g, "&")}`,
     "",
-    "Items:",
-    ...data.items.map(
-      (i) =>
-        `- ${i.productName}${i.colorName ? ` (${i.colorName})` : ""} x ${i.quantity}` +
-        (typeof i.totalPrice === "number" ? ` - ${formatINR(i.totalPrice)}` : "")
-    ),
+    "Order Summary:",
+    ...data.items.map((i) => {
+      const qty = Number(i.quantity) || 1;
+      const lineTotal =
+        typeof i.totalPrice === "number"
+          ? formatINR(i.totalPrice)
+          : typeof i.unitPrice === "number"
+          ? formatINR(i.unitPrice * qty)
+          : null;
+      return (
+        `- ${i.productName}${i.colorName ? ` (${i.colorName})` : ""} x ${qty}` +
+        (typeof i.unitPrice === "number" ? ` (${formatINR(i.unitPrice)} each)` : "") +
+        (lineTotal ? ` - ${lineTotal}` : "")
+      );
+    }),
+    "",
+    ...(typeof data.subtotal === "number" && data.subtotal > 0
+      ? [`Subtotal: ${formatINR(data.subtotal)}`]
+      : []),
+    ...(typeof data.discountAmount === "number" && data.discountAmount > 0
+      ? [`Discount${data.couponCode ? ` (${data.couponCode})` : ""}: -${formatINR(data.discountAmount)}`]
+      : []),
+    ...(typeof data.shippingAmount === "number"
+      ? [`Insured Shipping: ${data.shippingAmount === 0 ? "Complimentary" : formatINR(data.shippingAmount)}`]
+      : []),
+    `${variant.totalLabel}: ${formatINR(data.totalAmount)}`,
+    ...(addressLines.length > 0 ? ["", "Delivery Address:", ...addressLines] : []),
     "",
     variant.noteText,
     "",
@@ -349,6 +423,12 @@ async function sendOrderEmail(
     console.error("Gmail order email error:", err);
     return { ok: false, error: message };
   }
+}
+
+export function sendOrderCreatedEmail(
+  data: OrderConfirmedEmailData
+): Promise<EmailSendResult> {
+  return sendOrderEmail(data, ORDER_CREATED_VARIANT);
 }
 
 export function sendOrderPlacedEmail(

@@ -115,6 +115,7 @@ export async function POST(req: NextRequest) {
         const sendResult = await sendOrderPlacedEmail({
           to: recipientEmail,
           orderNumber,
+          orderDate: order.createdAt ?? now,
           customerName,
           totalAmount: order.totalAmount ?? order.total ?? 0,
           subtotal: order.subtotal,

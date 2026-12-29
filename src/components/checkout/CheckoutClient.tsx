@@ -220,10 +220,14 @@ export function CheckoutClient({
         merchantName: data.merchantName ?? merchantName,
       });
       setPaymentReceived(false);
-      setOrderEmailSent(false);
+      setOrderEmailSent(Boolean(data.emailSent));
       setPaymentError(null);
       setUpiModalOpen(true);
-      showToast(`Order ${data.orderNumber} created`);
+      showToast(
+        data.emailSent
+          ? `Order ${data.orderNumber} placed — details sent to your email`
+          : `Order ${data.orderNumber} created`
+      );
       setSubmitting(false);
     } catch {
       setError("Network error while placing order.");
@@ -363,6 +367,11 @@ export function CheckoutClient({
             Scan the QR code with Google Pay, PhonePe, Paytm, or any UPI app, then enter your
             12-digit UPI Reference ID.
           </p>
+          {orderEmailSent && (
+            <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+              We sent your order details to <strong>{email}</strong>.
+            </p>
+          )}
 
           {paymentError && !upiModalOpen && (
             <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
