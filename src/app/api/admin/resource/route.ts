@@ -427,6 +427,8 @@ async function patchImpl(req: NextRequest) {
         const nextStatus = data.status ?? order.status;
         const nextPayment = data.paymentStatus ?? order.paymentStatus;
         need(!(order.stockState === "RELEASED" && nextStatus !== "CANCELLED" && nextPayment !== "FAILED"), "This order was cancelled and its stock released; ask the customer to place a new order.");
+        const movesForward = data.status !== undefined && data.status !== order.status && !["PENDING", "CANCELLED"].includes(data.status);
+        need(!movesForward || nextPayment === "PAID", "Set the payment status to PAID before confirming this order.");
 
         await db.collection("orders").updateOne(idFilter(id), {
           $set: setFields({

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendOrderPlacedEmail } from "@/lib/email";
+import { sendAdminPaymentEmail, sendOrderPlacedEmail } from "@/lib/email";
 
 const confirmSchema = z.object({
   orderNumber: z.string().trim().min(1),
@@ -99,7 +99,8 @@ export async function POST(req: NextRequest) {
     );
 
     let emailSent = Boolean(order.orderPlacedEmailSentAt);
-    if (!order.orderPlacedEmailSentAt) {
+    const notifyAdmin = order.adminNotifiedUtr !== upiRef;
+    if (!order.orderPlacedEmailSentAt || notifyAdmin) {
       try {
         const [orderItems, profileDoc] = await Promise.all([
           db.collection("order_items").find({ orderId: order._id }).toArray() as Promise<any[]>,
@@ -112,7 +113,7 @@ export async function POST(req: NextRequest) {
         const customerName =
           order.shippingAddress?.fullName || profileDoc?.fullName || "Valued Customer";
 
-        const sendResult = await sendOrderPlacedEmail({
+        const emailPayload = {
           to: recipientEmail,
           orderNumber,
           orderDate: order.createdAt ?? now,
@@ -132,15 +133,29 @@ export async function POST(req: NextRequest) {
             totalPrice: it.totalPrice,
           })),
           shippingAddress: order.shippingAddress ?? null,
-        });
+        };
 
-        if (sendResult.ok) {
-          emailSent = true;
-          await db
-            .collection("orders")
-            .updateOne({ _id: order._id }, { $set: { orderPlacedEmailSentAt: now } });
-        } else {
-          console.error("Order placed email failed:", sendResult.error);
+        if (!order.orderPlacedEmailSentAt) {
+          const sendResult = await sendOrderPlacedEmail(emailPayload);
+          if (sendResult.ok) {
+            emailSent = true;
+            await db
+              .collection("orders")
+              .updateOne({ _id: order._id }, { $set: { orderPlacedEmailSentAt: now } });
+          } else {
+            console.error("Order placed email failed:", sendResult.error);
+          }
+        }
+
+        if (notifyAdmin) {
+          const adminResult = await sendAdminPaymentEmail(emailPayload);
+          if (adminResult.ok) {
+            await db
+              .collection("orders")
+              .updateOne({ _id: order._id }, { $set: { adminNotifiedUtr: upiRef } });
+          } else {
+            console.error("Admin payment email failed:", adminResult.error);
+          }
         }
       } catch (emailErr) {
         console.error("Order placed email lookup/send error:", emailErr);

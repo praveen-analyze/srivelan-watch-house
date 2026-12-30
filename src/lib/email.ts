@@ -5,11 +5,13 @@ import nodemailer from "nodemailer";
  *   1. sendOrderCreatedEmail   - Immediately when a user places an order (payment pending)
  *   2. sendOrderPlacedEmail    - When a user submits their UPI UTR (payment verification pending)
  *   3. sendOrderConfirmedEmail - When an admin verifies payment (PAID)
+ *   4. sendAdminPaymentEmail   - To the store admin when a customer submits a UTR
  *
  * Configure in .env.local (or hosting environment variables):
  *   GMAIL_USER          - Your Gmail address (e.g. "storename@gmail.com")
  *   GMAIL_APP_PASSWORD  - 16-character Google App Password (NOT your regular Gmail password)
  *                         Create at: Google Account > Security > 2-Step Verification > App passwords
+ *   ADMIN_EMAIL         - Optional admin inbox(es), comma separated (defaults to GMAIL_USER)
  *   EMAIL_FROM_NAME     - Optional sender display name (defaults to "Sree Velan Watch House")
  */
 
@@ -23,6 +25,7 @@ export interface OrderEmailItem {
 
 export interface OrderConfirmedEmailData {
   to: string;
+  customerEmail?: string;
   orderNumber: string;
   orderDate?: Date | string | null;
   customerName: string;
@@ -89,6 +92,8 @@ interface EmailVariant {
   noteHtml: string;
   noteText: string;
   subject: (orderNumber: string, storeName: string) => string;
+  /** Sent to the store admin: shows the customer's details and links to the admin console. */
+  forAdmin?: boolean;
 }
 
 function formatOrderDate(value?: Date | string | null): string | null {
@@ -173,6 +178,25 @@ const ORDER_CONFIRMED_VARIANT: EmailVariant = {
     `Order Confirmed: ${orderNumber} – Payment Received | ${storeName}`,
 };
 
+const ADMIN_PAYMENT_VARIANT: EmailVariant = {
+  forAdmin: true,
+  titlePrefix: "Payment Submitted",
+  badgeText: "Action Required &bull; Verify Payment",
+  leadHtml:
+    "A customer has submitted a UPI payment reference. Please check it against your bank statement.",
+  leadText:
+    "A customer has submitted a UPI payment reference. Please check it against your bank statement.",
+  statusLabel: "PAYMENT VERIFICATION PENDING",
+  statusColor: "#B45309",
+  totalLabel: "Order Total",
+  noteHtml:
+    "After verifying, open the admin console and set the payment status to <strong>PAID</strong>. The order is then confirmed and the customer is emailed.",
+  noteText:
+    "After verifying, open the admin console and set the payment status to PAID. The order is then confirmed and the customer is emailed.",
+  subject: (orderNumber, storeName) =>
+    `Verify Payment: ${orderNumber} | ${storeName}`,
+};
+
 function buildHtml(
   data: OrderConfirmedEmailData,
   storeName: string,
@@ -240,7 +264,7 @@ function buildHtml(
           <tr>
             <td style="padding:28px;">
               <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
-                Hi <strong>${escapeHtml(data.customerName)}</strong>,
+                Hi <strong>${variant.forAdmin ? "Admin" : escapeHtml(data.customerName)}</strong>,
               </p>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4F4A42;">
                 ${variant.leadHtml}
@@ -250,6 +274,7 @@ function buildHtml(
                 <tr>
                   <td style="padding:14px 16px;font-size:13px;color:#4F4A42;">
                     <div style="margin-bottom:4px;"><strong>Order ID:</strong> ${escapeHtml(data.orderNumber)}</div>
+                    ${variant.forAdmin ? `<div style="margin-bottom:4px;"><strong>Customer:</strong> ${escapeHtml(data.customerName)}</div><div style="margin-bottom:4px;"><strong>Customer Email:</strong> ${escapeHtml(data.customerEmail)}</div>` : ""}
                     ${formattedOrderDate ? `<div style="margin-bottom:4px;"><strong>Order Date:</strong> ${escapeHtml(formattedOrderDate)}</div>` : ""}
                     <div style="margin-bottom:4px;"><strong>Payment Method:</strong> ${paymentMethodLabel}</div>
                     ${data.merchantUpiId && !data.upiRef ? `<div style="margin-bottom:4px;"><strong>Merchant UPI ID:</strong> <span style="font-family:monospace;">${escapeHtml(data.merchantUpiId)}</span></div>` : ""}
@@ -308,8 +333,8 @@ function buildHtml(
               ${
                 siteUrl
                   ? `<p style="margin:0;text-align:center;">
-                      <a href="${escapeHtml(siteUrl)}/account" style="display:inline-block;padding:11px 24px;background-color:#FFCD1F;color:#17140F;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">
-                        View My Orders
+                      <a href="${escapeHtml(siteUrl)}${variant.forAdmin ? "/admin" : "/account"}" style="display:inline-block;padding:11px 24px;background-color:#FFCD1F;color:#17140F;text-decoration:none;border-radius:999px;font-size:13px;font-weight:700;">
+                        ${variant.forAdmin ? "Open Admin Console" : "View My Orders"}
                       </a>
                     </p>`
                   : ""
@@ -319,7 +344,7 @@ function buildHtml(
 
           <tr>
             <td style="background-color:#F6F3EC;border-top:1px solid #E7E1D5;padding:16px 28px;text-align:center;font-size:12px;color:#6E685F;">
-              Thank you for shopping with ${escapeHtml(storeName)}. Reply to this email if you have any questions about your order.
+              ${variant.forAdmin ? "Reply to this email to contact the customer." : `Thank you for shopping with ${escapeHtml(storeName)}. Reply to this email if you have any questions about your order.`}
             </td>
           </tr>
         </table>
@@ -341,11 +366,14 @@ function buildText(
   const lines = [
     `${storeName} - ${variant.titlePrefix}`,
     "",
-    `Hi ${data.customerName},`,
+    `Hi ${variant.forAdmin ? "Admin" : data.customerName},`,
     "",
     variant.leadText,
     "",
     `Order ID: ${data.orderNumber}`,
+    ...(variant.forAdmin
+      ? [`Customer: ${data.customerName}`, `Customer Email: ${data.customerEmail ?? ""}`]
+      : []),
     ...(formattedOrderDate ? [`Order Date: ${formattedOrderDate}`] : []),
     `Payment Method: ${getPaymentMethodLabel(data.paymentMethod)}`,
     ...(data.merchantUpiId && !data.upiRef ? [`Merchant UPI ID: ${data.merchantUpiId}`] : []),
@@ -382,7 +410,7 @@ function buildText(
     "",
     variant.noteText,
     "",
-    `Thank you for shopping with ${storeName}.`,
+    ...(variant.forAdmin ? [] : [`Thank you for shopping with ${storeName}.`]),
   ];
   return lines.join("\n");
 }
@@ -412,6 +440,7 @@ async function sendOrderEmail(
     const info = await transporter.sendMail({
       from: `"${fromName.replace(/"/g, "")}" <${user}>`,
       to: data.to,
+      replyTo: variant.forAdmin ? data.customerEmail : undefined,
       subject: variant.subject(data.orderNumber, fromName),
       text: buildText(data, fromName, variant),
       html: buildHtml(data, fromName, variant),
@@ -435,6 +464,17 @@ export function sendOrderPlacedEmail(
   data: OrderConfirmedEmailData
 ): Promise<EmailSendResult> {
   return sendOrderEmail(data, ORDER_PLACED_VARIANT);
+}
+
+/** `data.to` is the customer's address; the mail itself goes to the store admin. */
+export function sendAdminPaymentEmail(
+  data: OrderConfirmedEmailData
+): Promise<EmailSendResult> {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim() || getGmailCredentials().user;
+  return sendOrderEmail(
+    { ...data, to: adminEmail, customerEmail: data.to },
+    ADMIN_PAYMENT_VARIANT
+  );
 }
 
 export function sendOrderConfirmedEmail(

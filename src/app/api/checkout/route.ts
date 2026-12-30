@@ -10,7 +10,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { shippingFor } from "@/lib/shipping";
 import { addressKey } from "@/lib/addresses";
 import { buildUpiLinks, getMerchantName, getMerchantUpiId } from "@/lib/upi";
-import { sendOrderCreatedEmail, sendOrderPlacedEmail } from "@/lib/email";
+import { sendAdminPaymentEmail, sendOrderCreatedEmail, sendOrderPlacedEmail } from "@/lib/email";
 
 const GUEST_COOKIE = "aurelia_guest_cart";
 
@@ -429,6 +429,11 @@ export async function POST(req: NextRequest) {
         );
       } else {
         console.error("Order placed email failed:", sendResult.error);
+      }
+
+      if (hasUtr) {
+        const adminResult = await sendAdminPaymentEmail(emailPayload);
+        if (!adminResult.ok) console.error("Admin payment email failed:", adminResult.error);
       }
     } catch (emailErr) {
       console.error("Order placed email error (order was created):", emailErr);
